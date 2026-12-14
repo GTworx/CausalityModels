@@ -1,0 +1,741 @@
+{
+  "meta": {
+    "title": "One Thing Leads to Another: The Essentials of Time Series Causal Discovery",
+    "short_title": "Essentials of time-series causal discovery",
+    "authors": [
+      "Kurt Butler",
+      "Damian Machlanski",
+      "Michael P.J. Camilleri",
+      "Zhihua Liu",
+      "Panagiotis Dimitrakopoulos",
+      "Feng Chen",
+      "Ricardo Silva",
+      "Sotirios A. Tsaftaris"
+    ],
+    "year": 2026,
+    "venue": "IEEE Signal Processing Magazine (accepted; arXiv:2610.13430)",
+    "source_file": "Butler_2026_TSCasualDiscovery.pdf",
+    "field": "Causal inference / signal processing",
+    "method_tags": [
+      "Granger causality",
+      "Constraint-based causal discovery",
+      "Functional causal models",
+      "Score-based causal discovery",
+      "PCMCI",
+      "Benchmarking"
+    ],
+    "domain_tags": [
+      "Time series",
+      "Earth science",
+      "Healthcare",
+      "Neuroscience",
+      "AI systems"
+    ],
+    "paper_type": "Review"
+  },
+  "tldr": "A tutorial that unifies the scattered field of time-series causal discovery (TSCD). It shows that methods differ first in what they *mean* by causation (predictive, dynamical coupling, or structural/interventional), then in how they infer it (Granger tests, transfer entropy, cross mapping, constraint-, function- or score-based search), and that every method buys identifiability with assumptions. It closes with practical advice on hyperparameters (lag window, sampling rate), evaluation metrics (precision/recall/F1, SHD, SID), benchmarking and applications.",
+  "research_question": "How can a newcomer navigate the many time-series causal discovery methods - understand what each assumes, how it works, how to tune and evaluate it, and when to choose it?",
+  "why_it_matters": "Analysts in every field that records time series - climate, medicine, finance, commodities - want to know not just what predicts what, but what drives what. Methods to answer this have grown up separately in econometrics (Granger), physics/ecology (cross mapping), and machine learning (Pearl-style graphs), each with its own definition of causality. Picking a method without understanding its assumptions can give confident but wrong graphs. A unified map of principles, assumptions and evaluation practice lets practitioners choose deliberately and read the literature critically (source: Butler_2026_TSCasualDiscovery.pdf, Sections I and VII).",
+  "at_a_glance": [
+    {
+      "label": "Paper type",
+      "value": "Tutorial / review",
+      "note": "IEEE Signal Processing Magazine, 2026"
+    },
+    {
+      "label": "Definitions of causality",
+      "value": "3",
+      "note": "predictive, coupled dynamics, structural (Section II-D)"
+    },
+    {
+      "label": "Representative methods",
+      "value": "9",
+      "note": "GC, Neural GC, transfer entropy, CCM, PCMCI, LPCMCI, VARLiNGAM, TiMINo, DYNOTEARS (Table I)"
+    },
+    {
+      "label": "Evaluation metrics",
+      "value": "5",
+      "note": "precision, recall, F1, SHD, SID (Table II)"
+    },
+    {
+      "label": "Benchmark types",
+      "value": "3",
+      "note": "simulated, semi-synthetic, real-world (Table III)"
+    },
+    {
+      "label": "Application domains",
+      "value": "3",
+      "note": "agriculture & Earth science, health & biology, AI (Fig. 3)"
+    }
+  ],
+  "data": {
+    "description": "No new dataset - this is a tutorial. The paper uses a deterministic two-species logistic map (Eq. 4) to show how Granger causality can detect the wrong direction in deterministic systems, a hypothetical ICU-patient graph (Fig. 1) to illustrate graph types, and published applications (rice-plot eDNA, Moroccan wheat yields, U.S. precipitation, flash droughts, ICU data, EEG, gene expression) to show where each method family is used.",
+    "period": "Not applicable (review)",
+    "frequency": "Not applicable; discrete time t = 1..T for d series",
+    "variables": [
+      {
+        "name": "Illustrative coupled logistic map",
+        "detail": "X_t = 3.9 X_{t-1}(1 − X_{t-1});  Y_t = 3.7 Y_{t-1}(1 − Y_{t-1} − 0.2 X_{t-1}) (Eq. 4)"
+      },
+      {
+        "name": "Hypothetical ICU system",
+        "detail": "patient state, two sensors and an intravenous drug flow (Fig. 1)"
+      },
+      {
+        "name": "Cited applications",
+        "detail": "e.g. BETS gene network ~2,800 genes and 30,000+ edges; REACT kidney-injury alerts 16 h earlier; flash-drought predictability up to 4 weeks ahead"
+      }
+    ],
+    "sources": [
+      "Literature reviewed by the authors",
+      "Companion repository: github.com/CHAI-UK/Awesome-Time-Series-Causal-Discovery"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Know which definition of causality a method uses",
+      "detail": "An edge can mean 'helps prediction' (Granger), 'dynamics are synchronised' (cross mapping) or 'intervening on X changes Y' (structural, do-operator). These agree in common cases but not always; choosing a method starts with choosing the definition.",
+      "evidence": "Section II-D, Fig. 2"
+    },
+    {
+      "headline": "Granger causality can point the wrong way in deterministic systems",
+      "detail": "In the coupled logistic map where X drives Y only, X_t can be written as a function of Y_t and Y_{t-1}, so Y appears to Granger-cause X - a false positive. Convergent cross mapping exploits exactly this reverse cross-map.",
+      "evidence": "Eqs. 4-6, Section III-B"
+    },
+    {
+      "headline": "Every method trades assumptions for identifiability",
+      "detail": "Causal sufficiency (no hidden common drivers), faithfulness and causal stationarity underpin most methods; sufficiency is untestable. LPCMCI, SVAR-FCI and tsFCI relax it at higher computational cost and weaker conclusions.",
+      "evidence": "Sections II-E, III-D, IV-C; Table I"
+    },
+    {
+      "headline": "Lag window and sampling rate can make or break results",
+      "detail": "Too short a window misses slow effects; too long adds noise and false discoveries. Over-aggressive downsampling turns lagged effects into instantaneous ones and can make the structure underdetermined.",
+      "evidence": "Section IV-A, Eq. 11"
+    },
+    {
+      "headline": "Benchmark on semi-synthetic or real data, not just simulations",
+      "detail": "Simulators can be gamed (e.g. via marginal variances), and most methods underperform on the real-world CausalRivers benchmark; there is no universal winner.",
+      "evidence": "Sections IV-D, VI; Table III"
+    }
+  ],
+  "contributions": [
+    "A unified taxonomy (Fig. 2) linking three definitions of causality to six inference principles across statistics, dynamical systems and machine learning.",
+    "A side-by-side comparison of representative methods by graph type, dynamics and causal-sufficiency assumption (Table I).",
+    "Practical guidance on hyperparameters (window length, sampling rate), evaluation metrics (Table II) and benchmark design (Table III).",
+    "A survey of applications in agriculture/Earth science, health/biology and AI, explaining why each domain favours certain method families.",
+    "A maintained companion repository of code packages and resources."
+  ],
+  "paper_mindmap": {
+    "label": "Time-series causal discovery",
+    "note": "Butler et al. 2026 tutorial",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "How to navigate TSCD?",
+            "note": "Fragmented field across communities"
+          },
+          {
+            "label": "Which method when?",
+            "note": "Match assumptions to the problem"
+          }
+        ]
+      },
+      {
+        "label": "Foundations",
+        "children": [
+          {
+            "label": "Graph types",
+            "children": [
+              {
+                "label": "Full graph",
+                "note": "All variables at all times; intractable"
+              },
+              {
+                "label": "Summary graph",
+                "note": "Who causes whom, no lags; may have cycles"
+              },
+              {
+                "label": "Window graph",
+                "note": "Minimal time span; default representation"
+              }
+            ]
+          },
+          {
+            "label": "Interventions & do-operator",
+            "note": "do(X_t = x) clamps X and cuts incoming edges"
+          },
+          {
+            "label": "Three definitions",
+            "note": "Predictive, coupled dynamics, structural"
+          },
+          {
+            "label": "Core assumptions",
+            "children": [
+              {
+                "label": "Causal sufficiency",
+                "note": "No hidden common causes"
+              },
+              {
+                "label": "Faithfulness",
+                "note": "Independence implies graph separation"
+              },
+              {
+                "label": "Causal stationarity",
+                "note": "Same mechanism at all t"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Predictive causality",
+            "children": [
+              {
+                "label": "Granger causality",
+                "note": "Does X's past reduce Y's prediction error?"
+              },
+              {
+                "label": "Transfer entropy",
+                "note": "Uncertainty reduction; nonparametric GC"
+              }
+            ]
+          },
+          {
+            "label": "Dynamical systems",
+            "children": [
+              {
+                "label": "Convergent cross mapping",
+                "note": "Takens' embedding; reverse cross-map"
+              }
+            ]
+          },
+          {
+            "label": "Structural causality",
+            "children": [
+              {
+                "label": "Constraint-based: PCMCI",
+                "note": "PC1 parent preselection + MCI test"
+              },
+              {
+                "label": "Function-based: VARLiNGAM, TiMINo",
+                "note": "Non-Gaussian or additive-noise asymmetry"
+              },
+              {
+                "label": "Score-based: DYNOTEARS",
+                "note": "Continuous optimisation with acyclicity penalty"
+              }
+            ]
+          },
+          {
+            "label": "Latent confounding",
+            "note": "LPCMCI, SVAR-FCI, tsFCI output PAGs"
+          }
+        ]
+      },
+      {
+        "label": "Best practices",
+        "children": [
+          {
+            "label": "Hyperparameters",
+            "note": "Window length Q, sampling rate"
+          },
+          {
+            "label": "Metrics",
+            "note": "Precision, recall, F1, SHD, SID"
+          },
+          {
+            "label": "No free lunch",
+            "note": "Assumptions always needed; some untestable"
+          },
+          {
+            "label": "Benchmarking",
+            "note": "Simulated, semi-synthetic, real-world"
+          }
+        ]
+      },
+      {
+        "label": "Applications",
+        "children": [
+          {
+            "label": "Agriculture & Earth science",
+            "note": "Wheat yields, precipitation, flash droughts"
+          },
+          {
+            "label": "Health & biology",
+            "note": "ICU, EEG, gene networks"
+          },
+          {
+            "label": "AI systems",
+            "note": "Causal inputs for neural models"
+          }
+        ]
+      },
+      {
+        "label": "Limitations & outlook",
+        "children": [
+          {
+            "label": "Selective coverage",
+            "note": "Missing data, irregular sampling, non-stationarity excluded"
+          },
+          {
+            "label": "Methods underperform real benchmarks",
+            "note": "e.g. CausalRivers"
+          },
+          {
+            "label": "New paradigms",
+            "note": "Ordering methods, amortised, foundation models"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "note": "How to do TSCD, as taught in the tutorial",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Define causation first",
+            "note": "Predictive vs coupling vs interventional"
+          },
+          {
+            "label": "State assumptions",
+            "note": "Sufficiency, faithfulness, stationarity, linearity, noise type"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Pick graph representation",
+            "note": "Summary vs window graph"
+          },
+          {
+            "label": "Match method to setting",
+            "children": [
+              {
+                "label": "Stochastic, no hidden drivers",
+                "note": "GC, PCMCI, VARLiNGAM"
+              },
+              {
+                "label": "Deterministic, low noise",
+                "note": "Cross mapping (CCM)"
+              },
+              {
+                "label": "Hidden confounders likely",
+                "note": "LPCMCI, SVAR-FCI, tsFCI"
+              },
+              {
+                "label": "Many variables",
+                "note": "GC / DYNOTEARS scale better"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Choose sampling rate",
+            "note": "Avoid collapsing lags to zero-lag links"
+          },
+          {
+            "label": "Choose window length Q",
+            "note": "Match longest physical delay"
+          },
+          {
+            "label": "Check scale sensitivity",
+            "note": "DYNOTEARS not scale-invariant"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Pairwise tests",
+            "note": "F-test on lagged coefficients (GC)"
+          },
+          {
+            "label": "Conditional independence pruning",
+            "note": "PCMCI: rival causes + cause's own history"
+          },
+          {
+            "label": "Asymmetry of noise",
+            "note": "ICA un-mixing (VARLiNGAM); residual independence (TiMINo)"
+          },
+          {
+            "label": "Score optimisation",
+            "note": "Least squares + L1 + h(W) acyclicity"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Edge metrics",
+            "note": "Precision, recall, F1"
+          },
+          {
+            "label": "Graph metrics",
+            "children": [
+              {
+                "label": "SHD",
+                "note": "Count of edge insertions/deletions"
+              },
+              {
+                "label": "SID",
+                "note": "Count of wrong interventional predictions"
+              }
+            ]
+          },
+          {
+            "label": "Benchmark ladder",
+            "note": "Simulations diagnose; semi-synthetic/real prove impact"
+          },
+          {
+            "label": "Hyperparameter sensitivity",
+            "note": "Vary α, τ_max, Q, ρ"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Graph is assumption-conditional",
+            "note": "Unjustified if assumptions ignored"
+          },
+          {
+            "label": "PAG edges ≠ identified confounder",
+            "note": "Only existence of hidden driver"
+          },
+          {
+            "label": "Use graph downstream",
+            "note": "Effect estimation, feature selection, intervention planning"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Define what 'cause' means for your question",
+      "what": "Decide whether you need predictive causality (does X help forecast Y?), coupled dynamics (are X and Y on a shared attractor?) or structural causality (would intervening on X change Y?).",
+      "why": "Different definitions give different graphs on the same data; e.g. Granger finds Y -> X in the logistic-map example where truly only X drives Y.",
+      "tools": [
+        "Taxonomy (Fig. 2)"
+      ],
+      "output": "A target notion of causality"
+    },
+    {
+      "title": "State and check assumptions",
+      "what": "List causal sufficiency, faithfulness, causal stationarity and model-class assumptions (linearity, non-Gaussian noise, determinism) and test those that can be tested.",
+      "why": "No method works without assumptions; using one whose assumptions are violated (e.g. hidden drivers) produces confident false edges.",
+      "tools": [
+        "Table I",
+        "Stationarity/linearity checks"
+      ],
+      "output": "Short-list of admissible method families"
+    },
+    {
+      "title": "Choose representation and method",
+      "what": "Pick a summary or window graph and a method: GC/transfer entropy, CCM, PCMCI, VARLiNGAM/TiMINo, DYNOTEARS, or a latent-confounder method such as LPCMCI.",
+      "why": "Window graphs encode lags and suffice under causal stationarity; summary graphs are compact but lose timing and may contain cycles.",
+      "tools": [
+        "GC",
+        "CCM",
+        "PCMCI",
+        "VARLiNGAM",
+        "DYNOTEARS",
+        "LPCMCI"
+      ],
+      "output": "Analysis plan"
+    },
+    {
+      "title": "Set temporal hyperparameters",
+      "what": "Choose maximum lag / window length (Q, τ_max, embedding dimension ρ), significance level α and any downsampling factor k.",
+      "why": "Too-short windows miss slow effects; too-long windows add noise and false discoveries; heavy downsampling turns lagged effects into instantaneous ones and can make direction unrecoverable.",
+      "tools": [
+        "Domain knowledge of delays",
+        "Sensitivity runs"
+      ],
+      "output": "Tuned settings"
+    },
+    {
+      "title": "Run discovery",
+      "what": "Estimate the graph, e.g. PCMCI: PC1 preselects candidate parents, then the MCI test keeps a lagged link only if it survives conditioning on rival causes and on the cause's own parents.",
+      "why": "Conditioning on the cause's own history removes autocorrelation-driven false positives; a small, targeted conditioning set preserves statistical power.",
+      "tools": [
+        "Partial correlation",
+        "Kernel CI tests",
+        "ICA",
+        "Gradient-based optimisation"
+      ],
+      "output": "Estimated causal graph (DAG, summary graph or PAG)"
+    },
+    {
+      "title": "Evaluate against ground truth",
+      "what": "On data with known structure compute precision, recall, F1, SHD and SID.",
+      "why": "Edge metrics say how many links are right; SID says whether the graph would give the right answers to intervention questions, which matters most for decisions.",
+      "tools": [
+        "Precision/Recall/F1",
+        "SHD",
+        "SID"
+      ],
+      "output": "Accuracy profile of the method"
+    },
+    {
+      "title": "Benchmark across data types",
+      "what": "Test on simulations (diagnosis), semi-synthetic data such as CausalTime (realism with known truth) and real-world benchmarks such as CausalRivers (impact).",
+      "why": "Simulators can be gamed via statistical artefacts; only realistic benchmarks show practical robustness.",
+      "tools": [
+        "CausalTime",
+        "CausalRivers"
+      ],
+      "output": "Map of where the method works and fails"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Window graph as default representation",
+      "instead_of": "Summary graph or full time-unrolled graph",
+      "why": "The full graph is intractable for long series; the summary graph loses lag information and can contain cycles; the window graph is minimal yet, under causal stationarity, fully characterises the process."
+    },
+    {
+      "choice": "Structural (interventional) definition of causality for decision problems",
+      "instead_of": "Purely predictive (Granger) causality",
+      "why": "Different data-generating processes can produce the same distribution, so prediction alone cannot tell what would happen under intervention; where interventions matter (treatment, policy), structural notions are preferred."
+    },
+    {
+      "choice": "PCMCI's MCI conditioning on rival causes and the cause's own history",
+      "instead_of": "Standard PC with large conditioning sets over all lags",
+      "why": "Large conditioning sets in standard PC lose power as lags grow; autocorrelation creates false positives unless the cause's own past is controlled."
+    },
+    {
+      "choice": "Latent-confounder methods (LPCMCI, PAG output)",
+      "instead_of": "Assuming causal sufficiency",
+      "why": "In observational settings like ICU data, unmeasured drivers are likely; PAGs flag possible hidden confounding (↔ edges) instead of inventing direct links, at the cost of more computation and weaker conclusions."
+    },
+    {
+      "choice": "SID alongside SHD",
+      "instead_of": "SHD alone",
+      "why": "SHD treats all mistakes equally; SID counts mistakes that change interventional conclusions, which is what practitioners care about."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Granger (predictive) causality",
+      "plain": "X Granger-causes Y if past values of X improve forecasts of Y beyond what Y's own past (and other variables) provide.",
+      "intuition": "If knowing yesterday's rainfall improves your forecast of tomorrow's river level, rainfall 'Granger-causes' river level.",
+      "formula": "M1: Y_t = Σ α_q Y_{t-q} + ε_t;  M2: Y_t = Σ α_q Y_{t-q} + Σ β_q X_{t-q} + ε_t;  F-test H0: all β_q = 0",
+      "in_this_paper": "The historical starting point and still widely used (e.g. neuroscience, gene networks). Its limits: it is about prediction, not intervention, and it fails in deterministic systems."
+    },
+    {
+      "concept": "Interventions and the do-operator",
+      "plain": "do(X = x) means forcing X to value x from outside, cutting whatever normally causes X. Structural causality means p(Y | do(X = x)) changes with x.",
+      "intuition": "Observing that patients on a drug are sicker (they were prescribed it because they were sick) differs from giving the drug at random; do() describes the second.",
+      "formula": "p(Y | do(X = x), Z = z) = p(Y | X = x, Z = z) for a valid adjustment set Z",
+      "in_this_paper": "Defines the modern (Pearlian) notion of causation behind constraint-, function- and score-based methods, and explains why observational data can still answer interventional questions under assumptions."
+    },
+    {
+      "concept": "Causal sufficiency, faithfulness, causal stationarity",
+      "plain": "Sufficiency: no unobserved variable drives two observed ones. Faithfulness: every independence in the data reflects the graph, not a coincidental cancellation. Causal stationarity: the causal mechanism is the same at every time point.",
+      "intuition": "If an unmeasured factor (say, a policy change) moves two prices together, a method assuming sufficiency will draw a false link between them.",
+      "in_this_paper": "Shared assumptions of most TSCD methods. Note that causal stationarity is not statistical stationarity: a random walk is causally stationary but its variance grows."
+    },
+    {
+      "concept": "Convergent cross mapping (CCM) and Takens' theorem",
+      "plain": "In a deterministic dynamical system, lagged copies of one variable can reconstruct the whole system's state. If X drives Y, Y's history contains information to reconstruct X - a 'cross map' runs from effect back to cause.",
+      "intuition": "Watching a shadow puppet's movements over time lets you reconstruct the hand behind it; the shadow 'contains' the hand, not vice versa.",
+      "formula": "m^Y_t = [Y_t, Y_{t−τ}, ..., Y_{t−(ρ−1)τ}]  (delay embedding)",
+      "in_this_paper": "Covers Granger's blind spot for deterministic, low-noise systems but is sensitive to noise, stochastic dynamics, non-stationarity, ρ and τ, and can show bidirectional links under strong forcing."
+    },
+    {
+      "concept": "Constraint-based discovery and PCMCI",
+      "plain": "Start from a fully connected graph and delete an edge whenever two variables become conditionally independent given some others. PCMCI adapts this to time series in two stages: PC1 picks candidate parents; MCI tests each lagged link conditioning on rival causes and the cause's own parents.",
+      "intuition": "To check whether last month's oil price drives today's metal price, first account for other suspected drivers and for the oil price's own momentum; if the link survives, keep it.",
+      "formula": "X_{i,t−τ} ⊥ X_{j,t} | B(X_{j,t}) \\ {X_{i,t−τ}}, B(X_{i,t−τ})  → remove link",
+      "in_this_paper": "Presented as the standard method in Earth science; key hyperparameters are α and τ_max; scales polynomially in the number of variables and lags."
+    },
+    {
+      "concept": "Function-based (LiNGAM-type) and score-based (NOTEARS-type) discovery",
+      "plain": "Function-based methods restrict the model class (e.g. linear with non-Gaussian noise, or additive noise) so only the true direction fits with independent residuals. Score-based methods search for the graph with the best fit score subject to acyclicity.",
+      "intuition": "With non-Gaussian noise, cause and effect leave asymmetric 'fingerprints'; score-based methods are like fitting the best wiring diagram with a penalty for unnecessary wires and loops.",
+      "formula": "DYNOTEARS: min L(W, A_1..A_Q) + λ_W‖W‖₁ + Σ λ_A‖A_q‖₁ + ρ·h(W),  h(W) = Tr(e^{W∘W}) − d",
+      "in_this_paper": "VARLiNGAM captures instantaneous plus lagged effects; TiMINo returns 'don't know' rather than a false positive; DYNOTEARS scales well but is not scale-invariant."
+    },
+    {
+      "concept": "Evaluation metrics: precision, recall, F1, SHD, SID",
+      "plain": "Precision = share of found edges that are real; recall = share of real edges found; F1 = their harmonic mean. SHD counts edge additions/deletions needed to fix the graph. SID counts cause-effect pairs whose interventional distribution the graph gets wrong.",
+      "intuition": "Precision guards against false alarms, recall against missed links; SID asks 'would this graph mislead me about what happens if I intervene?'.",
+      "formula": "P = TP/(TP+FP);  R = TP/(TP+FN);  F1 = 2PR/(P+R);  SHD = |E \\ Ê| + |Ê \\ E|",
+      "in_this_paper": "Table II summarises ranges: P, R, F1 in [0, 1]; SHD in [0, p²]; SID in [0, p(p−1)], with p = (Q+1)d nodes in a window graph."
+    }
+  ],
+  "background_business": {
+    "context": "Commodity and financial markets generate exactly the kind of data this tutorial is about: many interacting time series with lags, feedback and unobserved drivers (policy, sentiment, weather). Traders, miners and risk managers routinely ask 'does X drive Y?' - does the dollar lead gold, does Chinese steel output lead iron ore, do inventories lead copper spreads (general background). The tutorial's message for these users is that the answer depends on which definition of causation and which assumptions you accept, and that a lead-lag (Granger) result is not the same as a lever you could pull.\n\nThe paper's examples come from Earth science, healthcare and AI rather than markets, but its decision axes transfer directly: are interventions possible (rarely, in markets), are hidden drivers likely (usually), and how many variables must be handled (often many). Those answers point toward constraint-based methods with latent-confounder variants and toward careful sampling-frequency choices (daily vs monthly data) (source: Butler_2026_TSCasualDiscovery.pdf, Sections IV-V).",
+    "stakeholders": [
+      {
+        "who": "Quant researchers and commodity analysts",
+        "use": "Choose between Granger, PCMCI, LiNGAM-type or latent-confounder methods based on the assumption checklist rather than habit."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Treat discovered 'drivers' as conditional on untestable assumptions (no hidden confounders); stress-test conclusions under alternative lags and sampling frequencies."
+      },
+      {
+        "who": "Data-science leads",
+        "use": "Use the evaluation (SHD, SID) and benchmarking guidance to validate causal tools before deploying them in forecasting or feature-selection pipelines."
+      },
+      {
+        "who": "Policy makers and central banks",
+        "use": "Distinguish predictive lead-lag evidence from structural evidence before assuming a policy lever will move a target variable."
+      }
+    ],
+    "decisions": [
+      "Which causal discovery method to adopt for a market-driver study, given likely hidden factors and the number of series.",
+      "What data frequency to use (daily vs weekly vs monthly) so that lagged effects are not collapsed into instantaneous ones.",
+      "Whether a discovered causal graph is reliable enough to drive feature selection in a forecasting model.",
+      "How to benchmark vendor or in-house causal-analytics tools before trusting them."
+    ]
+  },
+  "walkthrough": "The tutorial is built like a decision guide, and the best way to read it is in the order you would make decisions.\n\n**Step 1 - What do you mean by 'cause'?** The authors show that the field uses three definitions. *Predictive causality* (Granger, 1969) says X causes Y if X's past improves forecasts of Y, also after conditioning on other series. *Coupled dynamics* (cross mapping) says X causes Y if Y's history encodes X's state, as happens in deterministic dynamical systems. *Structural causality* (Pearl) says X causes Y if intervening on X - written do(X = x) - would change Y's distribution. These often agree, but not always. The coupled logistic map in Eq. 4 is the cautionary tale: X drives Y only, yet X can be computed exactly from Y_t and Y_{t-1}, so a Granger test declares that Y causes X.\n\n**Step 2 - What do you represent?** A full time-unrolled graph is exact but huge; a summary graph (who causes whom, no lags) is compact but loses timing and may contain cycles; a window graph shows each variable at a few lags and, under causal stationarity, describes the whole process. The tutorial defaults to window graphs.\n\n**Step 3 - Which assumptions can you live with?** Most methods assume causal sufficiency (no hidden common drivers), faithfulness (independence in data reflects the graph) and causal stationarity (mechanisms don't change over time). Without some assumptions causal discovery is impossible - any two dependent variables can be explained by either direction. The question is which assumptions fit your system.\n\n**Step 4 - Pick a family.** Granger tests fit two autoregressive models, with and without X's lags, and test whether X's coefficients are zero; transfer entropy generalises this to any dependence using entropy. CCM builds delay vectors from Y, predicts X from them with nearest neighbours and checks whether prediction skill converges as data grow. PCMCI first preselects plausible parents (PC1), then tests each lagged link while conditioning on the target's other parents and on the cause's own parents - the second part is what removes autocorrelation artefacts. VARLiNGAM exploits non-Gaussian noise to orient even same-time links, TiMINo uses additive-noise models and abstains when unsure, DYNOTEARS turns graph search into smooth optimisation with an acyclicity penalty h(W) = Tr(e^{W∘W}) − d. If hidden confounders are plausible, LPCMCI, SVAR-FCI or tsFCI output partial ancestral graphs whose ↔ edges flag a hidden common cause.\n\n**Step 5 - Tune the time axis.** Choose the window length to cover the longest real delay but no more, because extra lags add noise and false discoveries. Be careful with downsampling: mild smoothing can help, but if the delay becomes shorter than one time step, a clear lagged effect turns into an instantaneous link whose direction may be unrecoverable.\n\n**Step 6 - Evaluate honestly.** Use precision, recall and F1 for edges, SHD for overall structure, and SID for whether the graph gives the right answer to intervention questions. Test on simulations to diagnose failure modes, then on semi-synthetic (CausalTime) or real benchmarks (CausalRivers) to show practical value - simulators can be gamed by artefacts such as differing variances.\n\nThe application section shows the logic at work: Earth scientists use PCMCI because interventions on climate are impossible; ICU researchers need confounder-robust methods; genomics uses Granger-type methods because they scale to thousands of genes.",
+  "results_explained": "As a tutorial, the paper has no single empirical result; its 'results' are the comparative judgements in Tables I-III and the evidence from applications.\n\nTable I is the most useful artefact. It shows that most methods assume causal sufficiency; only CCM (by its different theoretical basis) and LPCMCI relax it - and the text warns that CCM can still be fooled by a strong unobserved common driver. It also shows which methods return a summary graph (GC, Neural GC, transfer entropy, CCM, TiMINo) and which return a lag-resolved window graph (PCMCI, LPCMCI, VARLiNGAM, DYNOTEARS). For anyone who needs to know *at which lag* one market affects another, that distinction matters.\n\nThe application survey gives concrete numbers on what TSCD has achieved: causal effect networks from nearly four decades of data that predict regional flash droughts up to four weeks ahead; a Granger-style system (REACT) flagging acute kidney injury 16 hours earlier than existing pathways; PCMCI recovering 21 leader-to-follower and 13 reverse inter-brain paths in EEG hyperscanning; and a sparse-VAR Granger method recovering a network of nearly 2,800 genes and over 30,000 edges.\n\nThe sobering result is in the outlook: most methods underperform on the real-world CausalRivers benchmark, and it is unknown whether better methods or fundamental limits are to blame. Together with the 'no free lunch' argument - causal sufficiency is untestable - the practical conclusion is that there is no general-purpose TSCD method, and that results should always be reported together with the assumptions and hyperparameters that produced them.",
+  "limitations": [
+    "Authors: the tutorial is selective - only a few representative methods per family; specialised methods for missing data, irregular sampling and non-stationarity are not covered.",
+    "Authors: multiple-realisation settings are out of scope; the tutorial assumes a single set of time series.",
+    "Authors: open problems include scalability, non-stationarity, unobserved confounding, anticipatory systems and poor performance on real benchmarks.",
+    "Reviewer: no new head-to-head experiment is run, so the comparison of methods is qualitative; readers must go to benchmark papers for quantitative trade-offs.",
+    "Reviewer: no finance or commodity applications are discussed; issues typical of markets (heavy tails, volatility clustering, regime shifts, structural breaks) are only implicitly covered.",
+    "Reviewer: the MCI condition in Eq. 7 is printed with the same index i for cause and target (X_{i,t−τ} and X_{i,t}); from context it should read X_{j,t} for the target, as in the original PCMCI paper.",
+    "Reviewer: the text announces 'two' common assumptions but then defines three (sufficiency, faithfulness, causal stationarity)."
+  ],
+  "practical_takeaways": [
+    "Before running any causal tool, write down which definition of causality you need and which assumptions you are willing to make.",
+    "A Granger lead-lag result tells you about predictability, not about what would happen if you intervened.",
+    "If hidden market-wide drivers are plausible, prefer methods that allow latent confounders (LPCMCI-type) or treat discovered links as provisional.",
+    "Choose the maximum lag from domain knowledge of delays, and check sensitivity to data frequency; aggregating daily to monthly can create spurious instantaneous links.",
+    "Validate causal tools on semi-synthetic or real benchmarks and report SHD/SID as well as F1."
+  ],
+  "study_questions": [
+    {
+      "q": "In the coupled logistic map (Eq. 4), X drives Y only. Why does a Granger test conclude that Y causes X?",
+      "a": "Because the system is deterministic, X_t can be reconstructed exactly from Y_t and Y_{t-1}; Y's past therefore improves prediction of X, which is all Granger causality checks."
+    },
+    {
+      "q": "Why does PCMCI condition on the parents of the cause, not only on other causes of the target?",
+      "a": "To remove the effect of the cause's own autocorrelated history, which otherwise produces spurious lagged links and inflated false-positive rates."
+    },
+    {
+      "q": "What can go wrong if you downsample daily data to monthly before causal discovery?",
+      "a": "Delays shorter than a month become instantaneous links; direction may become unidentifiable and the structure causally underdetermined."
+    },
+    {
+      "q": "Why is causal stationarity different from statistical stationarity?",
+      "a": "Causal stationarity means the mechanism is the same over time; a random walk has a constant mechanism but a growing variance, so it is causally but not statistically stationary."
+    },
+    {
+      "q": "When would SID be a more informative metric than SHD?",
+      "a": "When the goal is to predict effects of interventions; SID counts errors that change interventional conclusions, while SHD weights all edge errors equally."
+    },
+    {
+      "q": "Why do LPCMCI and FCI-type methods output PAGs, and what is the cost?",
+      "a": "PAGs can express possible hidden confounding with ↔ edges, avoiding false direct links; but they do not identify the confounder, compute more slowly and support weaker downstream effect estimation."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "TSCD",
+      "definition": "Time-series causal discovery."
+    },
+    {
+      "term": "DGP",
+      "definition": "Data-generating process."
+    },
+    {
+      "term": "DAG",
+      "definition": "Directed acyclic graph."
+    },
+    {
+      "term": "PAG",
+      "definition": "Partial ancestral graph; can express latent confounding with ↔ edges."
+    },
+    {
+      "term": "GC",
+      "definition": "Granger causality."
+    },
+    {
+      "term": "CCM",
+      "definition": "Convergent cross mapping."
+    },
+    {
+      "term": "PCMCI",
+      "definition": "PC algorithm + Momentary Conditional Independence test, for time series."
+    },
+    {
+      "term": "LPCMCI",
+      "definition": "Latent PCMCI; allows unobserved confounders."
+    },
+    {
+      "term": "VARLiNGAM",
+      "definition": "Vector-autoregressive linear non-Gaussian acyclic model."
+    },
+    {
+      "term": "TiMINo",
+      "definition": "Time-series models with independent noise (additive-noise based)."
+    },
+    {
+      "term": "DYNOTEARS",
+      "definition": "Score-based, continuous-optimisation structure learning for time series."
+    },
+    {
+      "term": "SHD / SID",
+      "definition": "Structural Hamming Distance / Structural Intervention Distance."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Original PCMCI paper (reference [11]); the constraint-based method the tutorial explains in most detail."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Original LPCMCI paper (reference [12]); the tutorial's example of a method relaxing causal sufficiency."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Extends PCMCI to contemporaneous links - the instantaneous-causation issue the tutorial discusses under sampling rate."
+    },
+    {
+      "file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+      "relation": "Benchmarking of causal discovery on synthetic data; complements the tutorial's benchmarking section."
+    },
+    {
+      "file": "HUang_etal_2020_CausalDiscovery.pdf",
+      "relation": "CD-NOD handles non-stationary/heterogeneous data, a topic this tutorial explicitly leaves out of scope."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Regime-dependent PCMCI; a specialised method for the non-stationarity the tutorial lists as an open challenge."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Applies (time-varying) Granger causality to gold - a predictive-causality application whose interpretation the tutorial's taxonomy clarifies."
+    },
+    {
+      "file": "Nair_2026_ExplainableCausalDL.pdf",
+      "relation": "Uses PC, GES and LiNGAM on crypto time series; the tutorial explains why lag-aware variants would be more appropriate."
+    }
+  ]
+}

@@ -1,0 +1,672 @@
+{
+  "meta": {
+    "title": "Should gold be stored in chaotic eras?",
+    "short_title": "Gold and geopolitical risk causality",
+    "authors": [
+      "Meng Qin",
+      "Chi-Wei Su",
+      "Xin-Zhou Qi",
+      "Lin-Na Hao"
+    ],
+    "year": 2020,
+    "venue": "Economic Research-Ekonomska Istrazivanja 33(1):224-242",
+    "doi": "10.1080/1331677X.2019.1661789",
+    "source_file": "Qin_2020_ShouldGoldBeStored.pdf",
+    "field": "Financial econometrics",
+    "method_tags": [
+      "Granger causality",
+      "Bootstrap",
+      "VAR",
+      "Time-varying Granger causality",
+      "Structural break testing"
+    ],
+    "domain_tags": [
+      "Gold",
+      "Geopolitical risk"
+    ],
+    "paper_type": "Empirical"
+  },
+  "tldr": "Does gold reliably rise when the world becomes more dangerous? Using monthly data from 1979 to 2018 (480 observations), the authors find that over the whole sample geopolitical risk and the gold price do not Granger-cause each other at all, but that this is because the relationship keeps changing. A 24-month rolling-window bootstrap causality test finds geopolitical risk pushed gold up in some periods (1998-99, 2016-17), pushed it in the opposite direction in others (2007, 2010-11, 2013-14), and gold in turn predicted higher geopolitical risk in 1995-96 and 2014-15.",
+  "research_question": "Is there a stable causal (predictive) relationship between global geopolitical risk and the gold price, and in which periods and directions does it operate - i.e. is it always worth holding gold in 'chaotic eras'?",
+  "why_it_matters": "Gold is widely held as insurance against wars and political crises, and countries keep large shares of reserves in gold (the paper notes gold-to-FX-reserve ratios of 71.9% for the US, 68.4% for Germany and 67% for Italy). If gold does not reliably rise when geopolitical risk rises, that insurance can fail exactly when it is needed - the paper cites the 1991 Gulf War, when gold fell sharply.\n\nEarlier studies mostly measured geopolitics with 0/1 event dummies and used a single full-sample causality test. Both choices can hide the truth: a dummy ignores how intense an event is, and a full-sample test assumes one relationship for 40 years. The paper addresses both by using a continuous geopolitical risk index and a rolling, sub-sample causality test.",
+  "at_a_glance": [
+    {
+      "label": "Sample",
+      "value": "1979:M1 - 2018:M12",
+      "note": "monthly, 480 observations (Table 1)"
+    },
+    {
+      "label": "Full-sample causality",
+      "value": "None",
+      "note": "bootstrap LR p = 0.439 (GPR->GP), 0.613 (GP->GPR), Table 2"
+    },
+    {
+      "label": "Parameter stability",
+      "value": "Rejected",
+      "note": "Sup-F for VAR system 26.774, p = 0.004 (Table 3)"
+    },
+    {
+      "label": "Rolling window",
+      "value": "24 months",
+      "note": "robust to 20, 28, 32 months; 10,000 bootstrap reps"
+    },
+    {
+      "label": "GPR -> gold periods",
+      "value": "5 significant",
+      "note": "2 positive, 3 negative, at 10% (Figs. 2-3)"
+    },
+    {
+      "label": "Gold -> GPR periods",
+      "value": "2 significant",
+      "note": "1995:M12-1996:M6 and 2014:M9-2015:M6, both positive (Figs. 4-5)"
+    }
+  ],
+  "data": {
+    "description": "Two monthly series. Geopolitical risk is the Caldara & Iacoviello (2017) GPR index, built by counting articles on military tensions, nuclear tensions, war and terrorist threats and actual adverse events in 11 major English-language newspapers; it measures intensity, not just whether an event happened. The gold price is the monthly average USD price from the World Gold Council. The start date (1979) is chosen because the UK abolished foreign exchange controls in October 1979 and several major geopolitical events (China-Vietnam war, Soviet-Afghan war) occurred that year. GPR is used in natural logs (to reduce heteroskedasticity); gold is used as log first differences (returns) to remove non-stationarity. Both series are strongly non-normal (Jarque-Bera 1337.8 for GPR and 108.3 for gold, significant at 1%), which motivates bootstrap rather than standard asymptotic tests.",
+    "period": "January 1979 - December 2018",
+    "frequency": "Monthly (480 observations)",
+    "variables": [
+      {
+        "name": "GPR",
+        "detail": "Geopolitical Risk index (Caldara & Iacoviello 2017), natural log; mean 96.5, median 83.6, max 455.0, skewness 2.08, kurtosis 10.05 (Table 1)"
+      },
+      {
+        "name": "GP",
+        "detail": "Monthly average gold price, USD/oz, log first-differenced; mean 632.4, median 406.0, max 1771.9, min 227.3 (Table 1)"
+      }
+    ],
+    "sources": [
+      "policyuncertainty.com/gpr.html (GPR index)",
+      "World Gold Council (gold price)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Full-sample test finds no causality either way",
+      "detail": "A bivariate VAR(2) (lag chosen by SIC) with residual-based bootstrap LR tests gives statistics of 1.700 (p = 0.439) for GPR -> gold and 0.921 (p = 0.613) for gold -> GPR.",
+      "evidence": "Table 2"
+    },
+    {
+      "headline": "Parameters are unstable, so the full-sample result is unreliable",
+      "detail": "Sup-F rejects stability for GPR (39.697, p = 0.000), the VAR system (26.774, p = 0.004) and gold at 10% (13.004, p = 0.071); Ave-F and Exp-F agree for GPR and the system, and the Lc test (3.285, p = 0.059) also points to unstable VAR parameters.",
+      "evidence": "Table 3"
+    },
+    {
+      "headline": "Geopolitical risk raised gold in 1998-99 and 2016-17",
+      "detail": "Positive GPR -> gold effects in 1998:M4-1999:M9 (Eritrea war, US strikes on Iraq, Kosovo) and 2016:M12-2017:M9 (terror attacks, US-North Korea tensions) - here gold behaved as a safe haven, consistent with the paper's CAPM-style model.",
+      "evidence": "Figs. 2-3, Sect. 6.4"
+    },
+    {
+      "headline": "Negative GPR -> gold effects in three periods",
+      "detail": "In 2007:M6-2007:M12 and 2010:M8-2011:M4 gold rose while GPR was low (driven by the subprime and euro debt crises); in 2013:M4-2014:M8 GPR rose (Syria, Crimea, ISIS) while gold fell (Cyprus gold sales, lower bank forecasts, Fed tapering and a stronger dollar).",
+      "evidence": "Figs. 2-3, Sect. 6.4"
+    },
+    {
+      "headline": "Gold predicts geopolitical risk in two periods",
+      "detail": "Gold Granger-causes GPR positively in 1995:M12-1996:M6 and 2014:M9-2015:M6, which the authors read as gold being a leading indicator of geopolitical risk.",
+      "evidence": "Figs. 4-5"
+    }
+  ],
+  "contributions": [
+    "Uses a continuous, intensity-based geopolitical risk index instead of event dummies.",
+    "Studies the gold - geopolitical risk link at the global level rather than for a single region or conflict.",
+    "Shows formally (parameter-stability tests) why a full-sample Granger test is misleading here, and applies a rolling-window bootstrap causality test to recover time-varying, signed effects in both directions.",
+    "Offers a simple CAPM-style model with informed and feedback traders that predicts a positive GPR -> gold effect, and documents when the data contradict it."
+  ],
+  "paper_mindmap": {
+    "label": "Gold and geopolitical risk",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Store gold in chaotic eras?",
+            "note": "Does gold rise when geopolitical risk rises?"
+          },
+          {
+            "label": "Two-way relationship",
+            "note": "GPR -> gold and gold -> GPR."
+          },
+          {
+            "label": "Time-varying or stable?",
+            "note": "Is one full-sample answer valid?"
+          }
+        ]
+      },
+      {
+        "label": "Theory",
+        "children": [
+          {
+            "label": "CAPM with two trader types",
+            "note": "Informed traders price GPR risk; feedback traders chase past prices."
+          },
+          {
+            "label": "Predicts positive GPR -> gold",
+            "note": "Total coefficient (1 - c·GP_{t-1}) > 0."
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Monthly 1979-2018, 480 obs"
+          },
+          {
+            "label": "GPR index, logged",
+            "note": "Newspaper-based, 11 papers, measures intensity."
+          },
+          {
+            "label": "Gold price, log returns",
+            "note": "World Gold Council USD monthly average."
+          },
+          {
+            "label": "Fat tails, non-normal",
+            "note": "Jarque-Bera 1337.8 (GPR), 108.3 (gold)."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Bivariate VAR, lag 2 (SIC)"
+          },
+          {
+            "label": "Bootstrap LR Granger test",
+            "note": "Residual-based bootstrap, 10,000 reps."
+          },
+          {
+            "label": "Parameter stability tests",
+            "children": [
+              {
+                "label": "Sup-F, Ave-F, Exp-F",
+                "note": "Andrews (1993), Andrews & Ploberger (1994)."
+              },
+              {
+                "label": "Nyblom-Hansen Lc",
+                "note": "Random-walk parameter alternative."
+              }
+            ]
+          },
+          {
+            "label": "Rolling-window bootstrap causality",
+            "note": "24-month windows, Balcilar et al. (2010)."
+          },
+          {
+            "label": "Sum of rolling coefficients",
+            "note": "Sign of effect with 90% bootstrap band."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "No full-sample causality",
+            "note": "p = 0.439 and 0.613 (Table 2)."
+          },
+          {
+            "label": "Parameters unstable",
+            "note": "Sup-F system p = 0.004 (Table 3)."
+          },
+          {
+            "label": "Positive GPR->gold periods",
+            "children": [
+              {
+                "label": "1998:M4-1999:M9",
+                "note": "Eritrea, Iraq strikes, Kosovo."
+              },
+              {
+                "label": "2016:M12-2017:M9",
+                "note": "Terror attacks, North Korea."
+              }
+            ]
+          },
+          {
+            "label": "Negative GPR->gold periods",
+            "children": [
+              {
+                "label": "2007 and 2010-11",
+                "note": "Economic crises lift gold while GPR is low."
+              },
+              {
+                "label": "2013:M4-2014:M8",
+                "note": "GPR high, gold falls: dollar, taper."
+              }
+            ]
+          },
+          {
+            "label": "Gold->GPR positive",
+            "note": "1995-96 and 2014-15."
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Intensity index, not dummies"
+          },
+          {
+            "label": "Global perspective"
+          },
+          {
+            "label": "Time-varying, signed causality"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Bivariate model only",
+            "note": "Dollar, rates, crises omitted from VAR."
+          },
+          {
+            "label": "10% significance, many windows",
+            "note": "Multiple-testing risk."
+          },
+          {
+            "label": "Narrative explanations post hoc",
+            "note": "Events assigned after seeing results."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "H: GPR raises gold",
+            "note": "From the CAPM-style model (Eq. 4)."
+          },
+          {
+            "label": "H: gold predicts GPR",
+            "note": "Gold shocks affect national interests and uncertainty."
+          },
+          {
+            "label": "H0 in each direction: no Granger causality"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Bivariate time-series design"
+          },
+          {
+            "label": "Full sample, then sub-samples",
+            "note": "Test stability before trusting full sample."
+          },
+          {
+            "label": "Event narratives to interpret windows"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Log GPR",
+            "note": "Reduce heteroskedasticity."
+          },
+          {
+            "label": "Log-difference gold",
+            "note": "Remove non-stationarity; becomes returns."
+          },
+          {
+            "label": "Normality check",
+            "note": "Jarque-Bera rejects -> use bootstrap."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "VAR(2) chosen by SIC"
+          },
+          {
+            "label": "Residual-based bootstrap LR",
+            "note": "Shukur & Mantalos: better size/power in small samples."
+          },
+          {
+            "label": "Rolling 24-month windows",
+            "note": "T - l + 1 sub-samples, each re-tested."
+          },
+          {
+            "label": "Bootstrap mean of summed coefficients",
+            "note": "Sign and size of effect, 5th-95th percentile band."
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Sup-F / Ave-F / Exp-F",
+            "note": "Sudden vs gradual parameter change."
+          },
+          {
+            "label": "Lc test",
+            "note": "Random-walk parameters."
+          },
+          {
+            "label": "Windows 20, 28, 32 months",
+            "note": "Results consistent (note 6)."
+          },
+          {
+            "label": "10,000 bootstrap repetitions"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Significant at 10% in rolling p-values",
+            "note": "Figs. 2 and 4."
+          },
+          {
+            "label": "Sign from coefficient sums",
+            "note": "Figs. 3 and 5."
+          },
+          {
+            "label": "Link to historical events",
+            "note": "Wars, crises, Fed policy, dollar."
+          },
+          {
+            "label": "Compare with CAPM prediction",
+            "note": "Positive periods support it; negative ones contradict it."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Motivate with a simple pricing model",
+      "what": "A CAPM-style model (after Cifarelli & Paladino 2010) with informed traders, who demand gold according to geopolitical risk, and feedback traders, who buy after price rises.",
+      "why": "Gives a testable benchmark: the model implies GPR always raises the expected gold price, because the net coefficient on GPR (1 - c·GP_{t-1}) stays positive. Deviations in the data then become informative.",
+      "tools": [
+        "CAPM",
+        "Informed vs feedback traders"
+      ],
+      "output": "Prediction: positive GPR -> gold"
+    },
+    {
+      "title": "Prepare the series",
+      "what": "Monthly 1979-2018: log GPR; gold as log first differences; descriptive statistics and Jarque-Bera tests.",
+      "why": "Differencing gold removes its trend (a Granger test on trending prices can give spurious results). The strong non-normality (Table 1) means standard chi-square critical values may be wrong.",
+      "tools": [
+        "Log transform",
+        "Differencing",
+        "Jarque-Bera"
+      ],
+      "output": "480 observations, fat-tailed series"
+    },
+    {
+      "title": "Full-sample bootstrap Granger test",
+      "what": "Bivariate VAR with lag 2 (Schwarz criterion); test zero restrictions on cross-lag coefficients with a residual-based bootstrap modified LR statistic (10,000 replications).",
+      "why": "Bootstrap critical values are built from the model's own residuals, so they remain accurate with non-normal errors and modest sample sizes.",
+      "tools": [
+        "VAR",
+        "SIC",
+        "Bootstrap LR test"
+      ],
+      "output": "No causality either way (p = 0.439, 0.613)"
+    },
+    {
+      "title": "Test whether parameters are stable",
+      "what": "Sup-F (sudden break), Ave-F and Exp-F (gradual change) for each equation and the whole VAR; Nyblom-Hansen Lc test for random-walk parameters.",
+      "why": "A full-sample test assumes one relationship for 40 years. If parameters shift, positive and negative periods can cancel, producing a false 'no causality' result.",
+      "tools": [
+        "Andrews Sup-F",
+        "Andrews-Ploberger Ave-F / Exp-F",
+        "Nyblom-Hansen Lc"
+      ],
+      "output": "Instability confirmed (e.g. system Sup-F p = 0.004)"
+    },
+    {
+      "title": "Rolling-window bootstrap causality",
+      "what": "Re-run the bootstrap Granger test on every 24-month window as it slides from 1979 to 2018, recording p-values (Figs. 2, 4).",
+      "why": "Pinpoints *when* causality is present. 24 months follows the advice (Pesaran & Timmermann 2005) that windows should be at least 20 observations when parameters change; larger windows are more precise but less able to detect short episodes.",
+      "tools": [
+        "Balcilar et al. (2010) rolling bootstrap"
+      ],
+      "output": "Five GPR->gold windows and two gold->GPR windows significant at 10%"
+    },
+    {
+      "title": "Measure the sign of the effect",
+      "what": "For each window, average the bootstrap sum of cross-lag coefficients and show a 90% band (5th-95th percentiles) (Figs. 3, 5).",
+      "why": "A Granger test says *whether* there is predictive content, not its direction; the coefficient sum tells whether higher GPR is followed by higher or lower gold returns.",
+      "tools": [
+        "Bootstrap coefficient sums"
+      ],
+      "output": "Positive vs negative episodes"
+    },
+    {
+      "title": "Interpret with historical events and robustness",
+      "what": "Link significant windows to wars, crises, central-bank actions and dollar moves; re-check with 20, 28 and 32-month windows.",
+      "why": "Turns statistical episodes into an economic story and checks results are not an artefact of the window width.",
+      "tools": [
+        "Event narratives"
+      ],
+      "output": "Gold is not always worth storing in chaotic eras"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Continuous GPR index",
+      "instead_of": "0/1 dummies for geopolitical events",
+      "why": "A dummy treats a minor incident like a major war; if many small events have no effect, the dummy can wrongly suggest geopolitics never matters. The index captures intensity."
+    },
+    {
+      "choice": "Residual-based bootstrap LR test",
+      "instead_of": "Standard asymptotic Wald / LR Granger test",
+      "why": "Both series are strongly non-normal (Jarque-Bera, Table 1); bootstrap critical values keep the test's size and power accurate in that case and in short rolling windows."
+    },
+    {
+      "choice": "Rolling-window sub-sample tests",
+      "instead_of": "A single full-sample Granger test",
+      "why": "Stability tests reject constant parameters (Table 3); a single test then averages opposite effects and found nothing, while rolling windows uncover significant episodes."
+    },
+    {
+      "choice": "24-month window",
+      "instead_of": "Longer windows (e.g. 60 months)",
+      "why": "Short windows detect brief episodes linked to specific events; the authors cite a minimum of 20 observations and confirm with 20, 28 and 32 months. The cost is low power and noisy estimates in each window."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Granger causality",
+      "plain": "X Granger-causes Y if knowing past X improves the forecast of Y beyond what Y's own past provides. It is about prediction, not proof of a physical cause.",
+      "intuition": "Dark clouds Granger-cause rain: they help you predict it, even though the clouds are part of the same weather system.",
+      "formula": "GP_t = b20 + Σ b21,k GPR_{t-k} + Σ b22,k GP_{t-k} + e2t ; H0: b21,1 = ... = b21,p = 0",
+      "in_this_paper": "Tested in both directions between GPR and gold, first over the full sample and then in every 24-month window."
+    },
+    {
+      "concept": "Vector autoregression (VAR) and lag selection",
+      "plain": "A VAR models each variable as a function of past values of itself and the other variables. The lag length p is chosen with an information criterion such as the Schwarz criterion (SIC/BIC), which balances fit against the number of parameters.",
+      "intuition": "Each series is forecast using a short memory of both series' recent history.",
+      "formula": "X_t = b0 + b1 X_{t-1} + ... + bp X_{t-p} + e_t , X_t = (GPR_t, GP_t)'",
+      "in_this_paper": "A bivariate VAR(2) is the workhorse for both the full-sample and rolling tests."
+    },
+    {
+      "concept": "Bootstrap hypothesis testing",
+      "plain": "Instead of relying on a textbook distribution for the test statistic, re-sample the model's own residuals many times to simulate how the statistic behaves when the null hypothesis is true, then read the p-value off that simulated distribution.",
+      "intuition": "Rather than trusting a printed table of critical values, you build your own table by rerunning history thousands of times with shuffled shocks.",
+      "in_this_paper": "10,000 bootstrap repetitions; chosen because GPR and gold are strongly non-normal and rolling windows are short (24 observations)."
+    },
+    {
+      "concept": "Parameter stability (structural break) tests",
+      "plain": "Sup-F looks for the single biggest break in the coefficients at an unknown date; Ave-F and Exp-F average evidence across all possible break dates to detect gradual change; the Nyblom-Hansen Lc test checks whether parameters drift like a random walk.",
+      "intuition": "Checking whether the rules of the game changed suddenly (a referee change) or slowly (rules evolving).",
+      "in_this_paper": "All tests point to unstable parameters (Table 3), which is why the 'no causality' full-sample result is rejected as unreliable."
+    },
+    {
+      "concept": "Rolling-window analysis",
+      "plain": "Estimate the model on a fixed-length window (here 24 months), then slide the window one month forward and repeat, giving a sequence of estimates through time.",
+      "intuition": "A moving spotlight on history: each position shows only the last two years.",
+      "in_this_paper": "Produces the time paths of p-values (Figs. 2, 4) and signed effects (Figs. 3, 5). Window length trades precision (longer) against responsiveness (shorter)."
+    },
+    {
+      "concept": "Stationarity and differencing",
+      "plain": "A non-stationary series (like a price level with a trend) can create spurious relationships. Taking first differences of logs turns prices into returns, which are usually stationary.",
+      "intuition": "Two unrelated trending lines will look correlated; their month-to-month changes will not.",
+      "formula": "r_t = ln(GP_t) - ln(GP_{t-1})",
+      "in_this_paper": "Gold is used as log returns; GPR in log levels (it is mean-reverting). No formal unit-root test results are reported."
+    },
+    {
+      "concept": "Hedge vs safe haven",
+      "plain": "A hedge moves independently of (or against) a risk on average; a safe haven gains value specifically when that risk materialises.",
+      "intuition": "A hedge is a long-term counterweight; a safe haven is the lifeboat in the storm.",
+      "in_this_paper": "The 'positive' windows are where gold acts as a safe haven against geopolitical risk; the 'negative' windows show it does not always do so."
+    },
+    {
+      "concept": "Geopolitical Risk (GPR) index",
+      "plain": "A monthly index built from the share of newspaper articles mentioning military tensions, nuclear threats, war and terrorist threats and actual adverse events (here 11 newspapers).",
+      "intuition": "A 'fear-of-war' meter computed from headlines.",
+      "in_this_paper": "Used as a continuous measure of 'chaotic eras' instead of event dummies."
+    }
+  ],
+  "background_business": {
+    "context": "Gold is bought as crisis insurance by investors and kept as a reserve asset by central banks; it is a common belief in markets that wars and political crises push gold up. This paper's evidence is that the belief holds only some of the time: over 1979-2018 geopolitical risk was a significant driver of gold in only a few windows, and in some of them the relation went the 'wrong' way because economic forces (financial crises, a stronger dollar, central-bank gold sales, Fed tapering) dominated.\n\nFor practitioners the message is that a geopolitical headline is not on its own a reliable buy signal for gold; the macro-financial backdrop must be assessed at the same time. The paper also suggests the gold market can act as an early indicator of rising geopolitical risk in some periods.",
+    "stakeholders": [
+      {
+        "who": "Gold investors and traders",
+        "use": "Treat geopolitical risk as a conditional, time-varying driver; combine it with dollar, monetary-policy and crisis indicators before buying gold as protection."
+      },
+      {
+        "who": "Central banks and reserve managers",
+        "use": "Gold's protective value against geopolitical risk is episodic; reserve allocation should account for economic drivers too (Sect. 7)."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Do not assume a fixed positive gold-geopolitics correlation in stress scenarios; test both signs."
+      },
+      {
+        "who": "Policy and geopolitical analysts",
+        "use": "Monitor gold price moves as a possible leading signal of rising geopolitical risk (evidence in 1995-96 and 2014-15)."
+      },
+      {
+        "who": "Gold miners",
+        "use": "Do not rely on geopolitical events to support prices in budgets; economic factors such as the dollar can dominate (general background)."
+      }
+    ],
+    "decisions": [
+      "Whether to add gold to a portfolio when geopolitical tension rises.",
+      "How much weight to give geopolitical risk vs the dollar and monetary policy in a gold outlook.",
+      "Whether to use gold-price signals in geopolitical early-warning dashboards.",
+      "How to design stress scenarios involving war or terrorism for gold-exposed portfolios."
+    ]
+  },
+  "walkthrough": "**1. Turn a policy question into a testable one.** 'Should gold be stored in chaotic eras?' becomes: does geopolitical risk (GPR) Granger-cause the gold price (GP), with a positive sign? The authors also test the reverse direction, because large swings in gold can affect national interests and reserves and might themselves signal or fuel geopolitical tension.\n\n**2. Write down what theory expects.** A small CAPM-style model has two kinds of gold traders. Informed traders demand gold according to its expected return over a risk-free benchmark, scaled by a risk term that increases with GPR. Feedback traders simply buy after price rises and sell after falls. Combining them (Eq. 4), the coefficient on GPR is (1 - c·GP_{t-1}), which stays positive because the feedback share is below one. So theory predicts: more geopolitical risk -> higher gold price. Any negative episode in the data is therefore a meaningful deviation.\n\n**3. Prepare the data.** Monthly GPR and gold, 1979-2018 (480 observations). GPR is logged; gold is log-differenced into returns to remove its trend, because a Granger test on trending prices can find spurious links. The Jarque-Bera statistics (1337.8 and 108.3) show strong non-normality, so standard critical values are not trusted.\n\n**4. Run a full-sample test - and distrust it.** A VAR with 2 lags (chosen by the Schwarz criterion) is estimated and the cross-lag coefficients are tested with a residual-based bootstrap likelihood-ratio statistic (10,000 replications). Bootstrapping means the authors simulate the null distribution of the test using the model's own residuals, which is robust to fat tails. The result: no causality in either direction (p = 0.439 and 0.613). That contradicts both theory and earlier literature, so the next question is whether the test's key assumption - constant parameters - holds.\n\n**5. Check parameter stability.** Sup-F looks for one sharp break, Ave-F and Exp-F for gradual change, and the Lc test for random-walk drift. They reject stability for GPR and for the VAR system (e.g. Sup-F 26.774, p = 0.004). If the relationship switches sign over time, positive and negative episodes cancel in a full-sample test, which explains the null result.\n\n**6. Slide a window through history.** The bootstrap Granger test is rerun on every 24-month window (Balcilar et al. 2010), giving a p-value for each end-month. 24 months respects the guideline of at least 20 observations under parameter change while staying short enough to detect episodes tied to specific events; 20, 28 and 32-month windows give consistent results. Significance is judged at 10%.\n\n**7. Find the sign.** A significant Granger test does not say whether the effect is positive or negative, so for each window the authors compute the bootstrap average of the sum of the cross-lag coefficients, with a 90% band. Positive sums mean higher GPR is followed by higher gold returns.\n\n**8. Interpret with history.** Each significant window is matched with events (Kosovo, US-North Korea tensions, subprime and euro crises, Syria and Crimea, Fed tapering) to explain why the effect was positive or negative. The answer to the title question becomes 'sometimes': gold is worth holding against geopolitical risk only when economic forces do not overwhelm it.",
+  "results_explained": "The full-sample result (Table 2) is a cautionary tale. Taken at face value, it says geopolitical risk and gold are unrelated over 40 years. The stability tests (Table 3) show why this is misleading: the coefficients of the VAR change over time (system Sup-F p = 0.004, Ave-F p = 0.008, Exp-F p = 0.005), so a single average can hide offsetting episodes.\n\nThe rolling tests reveal five windows where GPR Granger-causes gold at 10%. Two are **positive**: 1998:M4-1999:M9 (Eritrea-Ethiopia border war, US strikes on Iraq, Kosovo) and 2016:M12-2017:M9 (Berlin and London attacks, US-North Korea threats). Here gold behaved as the theory says - a safe haven bought when geopolitical fear rises.\n\nThree are **negative**, and they have two different explanations. In 2007:M6-2007:M12 and 2010:M8-2011:M4 geopolitical risk was low but gold rose, because investors were hedging the subprime and euro-debt crises - gold still worked as crisis insurance, just not against geopolitics. In 2013:M4-2014:M8 geopolitical risk soared (Syria, Crimea, ISIS) but gold fell sharply; the authors attribute this to Cyprus selling central-bank gold, banks cutting gold forecasts, and above all the Fed's exit from quantitative easing and a stronger dollar. These episodes contradict the CAPM-style prediction.\n\nIn the other direction, gold Granger-causes GPR positively in 1995:M12-1996:M6 and 2014:M9-2015:M6, which the authors interpret as gold being a useful predictor of geopolitical risk. This interpretation should be held lightly: two short windows at 10% significance, out of hundreds of rolling tests, could partly be chance. Overall, the robust message is that the gold-geopolitics link is episodic and conditional on the economic backdrop, not a constant law.",
+  "limitations": [
+    "Authors: gold's response depends on economic factors (global economic situation, value of other assets) that must be considered alongside geopolitics (Sect. 7).",
+    "Reviewer: the VAR is bivariate, so the dollar, interest rates, inflation and financial-crisis indicators - which the authors themselves use to explain negative episodes - are omitted; some 'GPR effects' may be proxies for these.",
+    "Reviewer: hundreds of overlapping rolling-window tests judged at 10% create a multiple-testing problem; some significant windows could be false positives.",
+    "Reviewer: 24-observation windows with a VAR(2) leave few degrees of freedom; estimates are noisy and lag length is fixed from the full sample.",
+    "Reviewer: event explanations are assigned after observing which windows are significant (post hoc narratives), and the 'negative effect' in 2007 and 2010-11 is really 'gold up while GPR low', which is not the same as GPR pushing gold down.",
+    "Reviewer: no formal unit-root tests are reported; gold is differenced but GPR is kept in log levels without documented justification.",
+    "Reviewer: the CAPM-style model is stylised and only predicts the sign; it is not estimated or tested quantitatively.",
+    "Reviewer: data end in 2018, so the COVID-19 and Russia-Ukraine periods are not covered."
+  ],
+  "practical_takeaways": [
+    "A full-sample 'no relationship' result can be an artefact of unstable parameters - test stability before trusting it.",
+    "Geopolitical risk lifts gold only in some periods; when the dollar strengthens or monetary policy tightens, gold can fall despite high geopolitical risk (2013-14).",
+    "Gold still served as a hedge against economic crises (2007, 2010-11) even when geopolitical risk was low.",
+    "Use bootstrap tests when series are fat-tailed or windows are short.",
+    "Report both whether a link exists (p-values) and its sign (coefficient sums) - the sign can flip.",
+    "Gold price moves may carry information about future geopolitical risk, but evidence is limited to two short windows."
+  ],
+  "study_questions": [
+    {
+      "q": "Why can a full-sample Granger test find 'no causality' even if strong causal episodes exist?",
+      "a": "If the relationship is positive in some periods and negative in others, a single set of constant coefficients averages them towards zero. Parameter-stability tests reveal this problem."
+    },
+    {
+      "q": "Why do the authors use a bootstrap instead of standard chi-square critical values?",
+      "a": "Both series are highly non-normal (Jarque-Bera 1337.8 and 108.3) and rolling windows are short, so asymptotic distributions are unreliable; residual bootstrapping builds the null distribution from the data."
+    },
+    {
+      "q": "What is the trade-off in choosing the rolling-window width?",
+      "a": "Wider windows give more precise estimates but blur short episodes and react slowly; narrower windows detect brief episodes but are noisy. The authors use 24 months and check 20, 28 and 32."
+    },
+    {
+      "q": "Why does a significant rolling p-value not tell you whether gold rises with geopolitical risk?",
+      "a": "Granger tests detect predictive content, not direction. The sign comes from the sum of cross-lag coefficients (Figs. 3 and 5)."
+    },
+    {
+      "q": "What happened in 2013-14, and why does it matter for investors?",
+      "a": "Geopolitical risk was high (Syria, Crimea, ISIS) but gold fell, mainly due to the Fed exiting QE and a stronger dollar. It shows macro forces can overwhelm the safe-haven effect."
+    },
+    {
+      "q": "Why might a continuous GPR index give different conclusions than event dummies?",
+      "a": "Dummies treat small and large events equally; many minor events with no price impact dilute the estimated effect. An intensity index weights major crises more heavily."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GPR",
+      "definition": "Geopolitical Risk index (Caldara & Iacoviello), newspaper-text based."
+    },
+    {
+      "term": "GP",
+      "definition": "Gold price (monthly average, USD)."
+    },
+    {
+      "term": "VAR",
+      "definition": "Vector autoregression."
+    },
+    {
+      "term": "SIC",
+      "definition": "Schwarz Information Criterion, used to select the lag order."
+    },
+    {
+      "term": "RB-based modified LR",
+      "definition": "Likelihood-ratio Granger test with residual-based bootstrap critical values (Shukur & Mantalos)."
+    },
+    {
+      "term": "Sup-F / Ave-F / Exp-F",
+      "definition": "Andrews / Andrews-Ploberger tests for parameter instability with unknown break date."
+    },
+    {
+      "term": "Lc",
+      "definition": "Nyblom-Hansen test of whether parameters follow a random walk."
+    },
+    {
+      "term": "CAPM",
+      "definition": "Capital Asset Pricing Model; here a variant with informed and feedback traders."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Revisits geopolitical risk and gold with the same GPR index, a TVP-VAR-SV and time-varying Granger causality on 2001-2024 data, adding real interest rates and threats vs acts; also finds a time-varying, sometimes negative link."
+    },
+    {
+      "file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+      "relation": "Another gold-price causality study using a constant-parameter VAR / Granger framework (gold and AUD/USD); illustrates the full-sample approach this paper argues can mislead."
+    },
+    {
+      "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+      "relation": "Models gold price drivers; geopolitical risk is a candidate predictor whose time-varying role is documented here."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Causal discovery allowing causal links to differ across regimes - a more formal treatment of the changing causality found here by rolling windows."
+    },
+    {
+      "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+      "relation": "Tests of conditional predictive ability, relevant to judging whether predictive (Granger) relations like those found here hold out of sample and vary over time."
+    }
+  ]
+}

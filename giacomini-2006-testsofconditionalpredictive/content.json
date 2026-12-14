@@ -1,0 +1,696 @@
+{
+ "meta": {
+  "title": "Tests of Conditional Predictive Ability",
+  "short_title": "Conditional Predictive Ability Tests",
+  "authors": [
+   "Raffaella Giacomini",
+   "Halbert White"
+  ],
+  "year": 2006,
+  "venue": "Econometrica, Vol. 74, No. 6, pp. 1545-1578",
+  "doi": "10.1111/j.1468-0262.2006.00718.x",
+  "source_file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+  "field": "Econometrics (forecast evaluation)",
+  "method_tags": [
+   "Forecast evaluation",
+   "Monte Carlo simulation",
+   "Regression"
+  ],
+  "domain_tags": [
+   "Macroeconomic forecasting",
+   "Inflation",
+   "Industrial production"
+  ],
+  "paper_type": "Methodological"
+ },
+ "tldr": "Giacomini and White give forecasters a test for the question \"is forecast A really better than forecast B, or is the gap just luck?\" that still works when the models are wrong, nested or estimated in unusual ways. They judge the whole forecasting *method* (model + estimation + data window), not an idealised model. They also add a *conditional* version that asks whether today's information can predict which forecast will win next time, and turn it into a simple rule for switching between forecasts.",
+ "research_question": "How can we test, out of sample, whether two competing forecasting methods are equally accurate - on average and conditionally on current information - when the models may be misspecified and their parameters are estimated with a finite rolling window?",
+ "why_it_matters": "Almost every applied forecasting paper ends with a table of error metrics (RMSE, MAE, MAPE) showing that the new model 'wins'. Without a valid statistical test, small differences on a short test sample can be pure noise. Before this paper, the standard tests (Diebold-Mariano 1995 and West 1996, 'DMW') compared models at their true population parameters, could not handle nested models (a small model inside a bigger one), and ignored the cost of estimating many parameters. In practice forecasters compare procedures - a model, an estimator, a window length - and the model is almost always misspecified. The Giacomini-White (GW) test matches that reality, is easy to compute with an ordinary regression, and adds a new question: can we predict *when* one forecast will beat another, e.g. in recessions or after it has recently done well? (source: Giacomini_2006_TestsofConditionalPredictive.pdf)",
+ "at_a_glance": [
+  {
+   "label": "Monte Carlo replications",
+   "value": "5,000",
+   "note": "per design; windows m and test sizes n in {25, 75, 125, 150} (Sec. 5)"
+  },
+  {
+   "label": "Test size (quadratic loss)",
+   "value": "0.024-0.073",
+   "note": "nominal 5%; vs up to 0.525 rejections for Clark-McCracken test (Table I)"
+  },
+  {
+   "label": "Application data",
+   "value": "146 series, 1959-1998",
+   "note": "Stock-Watson monthly US panel; T = 468 (Sec. 6)"
+  },
+  {
+   "label": "Rolling vs expanding MSE",
+   "value": "ratios down to 0.01",
+   "note": "rolling window often far more accurate (Table II)"
+  },
+  {
+   "label": "Switching-rule forecast",
+   "value": "26 of 30 cases",
+   "note": "at least as accurate as both forecasts in the pair (Table V)"
+  },
+  {
+   "label": "Best for real activity",
+   "value": "Bayesian shrinkage",
+   "note": "e.g. beats AR for 1-month IP: MSE ratio 0.8, p = 0.002 (Table IV)"
+  }
+ ],
+ "data": {
+  "description": "Two kinds of data. (1) Simulated data for the Monte Carlo study, built on an actual series - the second log difference of monthly US CPI (1959:1-1998:12) - so the experiments look like real macro data. (2) The 'balanced panel' of Stock and Watson (2002): 146 monthly US macroeconomic series used to forecast four targets with five competing methods. This is a good testbed because parameter-reduction methods (selection, factors, shrinkage) produce nested and non-standard forecasts that earlier tests could not compare. (source: Giacomini_2006_TestsofConditionalPredictive.pdf)",
+  "period": "1959:1 - 1998:12 (first estimation sample 1960:1 - 1972:6+τ; out-of-sample n = 318 - τ)",
+  "frequency": "Monthly",
+  "variables": [
+   {
+    "name": "Industrial production (IP)",
+    "detail": "real activity target"
+   },
+   {
+    "name": "Real personal income less transfers",
+    "detail": "real activity target"
+   },
+   {
+    "name": "Consumer price index (CPI)",
+    "detail": "price index target"
+   },
+   {
+    "name": "Producer price index (PPI)",
+    "detail": "price index target"
+   },
+   {
+    "name": "145 predictors",
+    "detail": "rest of the Stock-Watson panel; groups with correlation > 0.98 averaged, leaving 130 regressors for the sequential method"
+   },
+   {
+    "name": "Simulated Y_t",
+    "detail": "Y_t = c + CPI_t + ε_t, ε ~ N(0, 0.1²), with c chosen so two models have equal expected loss"
+   }
+  ],
+  "sources": [
+   "Stock and Watson (2002) balanced panel",
+   "US CPI (for the Monte Carlo design)"
+  ]
+ },
+ "key_findings": [
+  {
+   "headline": "GW test is well sized where older tests over-reject",
+   "detail": "With quadratic loss the unconditional GW test rejects a true null 2.4%-7.3% of the time at a 5% nominal level; the Clark-McCracken (CM) test rejects in favour of the bigger model up to 52.5% of the time (m = 25, n = 150) even though the bigger model's forecasts are not better.",
+   "evidence": "Table I, Sec. 5.1"
+  },
+  {
+   "headline": "Conditional test detects predictable, state-dependent performance",
+   "detail": "When two forecasts tie on average but one wins in booms and the other in recessions, or relative performance is persistent, the conditional test has power while the unconditional test stays flat at its size (or is distorted by serial correlation).",
+   "evidence": "Figures 1-2, Sec. 5.2"
+  },
+  {
+   "headline": "Rolling windows can beat expanding windows dramatically",
+   "detail": "Rolling-window MSE relative to expanding-window MSE falls as low as 0.01-0.03 for the sequential method and 0.11-0.12 for Bayesian shrinkage at 12 months; otherwise ratios are about 1 (at most 1.07, one exception at 3.38).",
+   "evidence": "Table II"
+  },
+  {
+   "headline": "Bayesian shrinkage best for real variables; nothing beats AR for prices",
+   "detail": "For IP and personal income, Bayesian shrinkage and diffusion indexes mostly beat the AR and random-walk benchmarks (e.g. Bayes vs AR for 1-month IP: unconditional p = 0.002, MSE ratio 0.8; conditional p = 0.001, Bayes chosen 93% of the time). For CPI and PPI the big-data methods generally do not beat a simple AR.",
+   "evidence": "Tables III-IV"
+  },
+  {
+   "headline": "General-to-specific selection performs worst",
+   "detail": "The simplified Hoover-Perez sequential method is the worst performer, probably because it often keeps 40+ predictors (over-fitting).",
+   "evidence": "Sec. 6.3"
+  },
+  {
+   "headline": "Simple switching rule adds value",
+   "detail": "Switching between two forecasts using the fitted conditional-test regression gives an MSE at least as low as both originals in 26 of 30 industrial-production comparisons.",
+   "evidence": "Table V, Sec. 6.4"
+  }
+ ],
+ "contributions": [
+  "Re-frames forecast comparison as evaluating a forecasting *method* (model + estimator + window), so estimation error and parsimony count - a small biased model can legitimately tie with a big correct one.",
+  "Asymptotics with a finite (rolling or fixed) estimation window and a growing test sample: this keeps estimation uncertainty in the limit and makes one test valid for nested and non-nested models alike.",
+  "A *conditional* predictive ability test (a Wald test, computable as n·R² from a regression) that asks whether current information predicts which forecast will win; the Diebold-Mariano test becomes its unconditional special case, with primitive conditions that allow heterogeneous data and structural breaks.",
+  "A two-step decision rule that turns a rejection into a forecast-selection (switching) strategy.",
+  "An application comparing parameter-reduction methods (sequential selection, diffusion indexes, Bayesian shrinkage) that no earlier test could formally compare."
+ ],
+ "paper_mindmap": {
+  "label": "Conditional Predictive Ability Tests",
+  "children": [
+   {
+    "label": "Question",
+    "children": [
+     {
+      "label": "Is forecast A really better?",
+      "note": "Out-of-sample test of equal accuracy under a general loss function."
+     },
+     {
+      "label": "Can we predict the winner?",
+      "note": "Conditional objective: use today's information to forecast which method wins at t+τ."
+     },
+     {
+      "label": "Valid under misspecification",
+      "note": "Unmodelled dynamics, heterogeneity, wrong functional form, structural breaks."
+     }
+    ]
+   },
+   {
+    "label": "Data",
+    "children": [
+     {
+      "label": "Monte Carlo on real CPI",
+      "note": "Second log difference of US CPI 1959-1998 drives simulated Y_t; 5,000 replications."
+     },
+     {
+      "label": "Stock-Watson panel",
+      "note": "146 monthly US series, 1959:1-1998:12, T = 468."
+     },
+     {
+      "label": "Four targets",
+      "note": "IP, real personal income, CPI, PPI; horizons 1, 6, 12 months."
+     }
+    ]
+   },
+   {
+    "label": "Methods",
+    "children": [
+     {
+      "label": "Method-level null hypothesis",
+      "note": "E[L(f̂) - L(ĝ) | G_t] = 0 with estimated, not true, parameters."
+     },
+     {
+      "label": "Rolling-window asymptotics",
+      "note": "Window m stays finite, test sample n grows: estimation noise never vanishes."
+     },
+     {
+      "label": "Conditional Wald test",
+      "note": "Regress loss difference on test function h_t; statistic n·Z̄'Ω̂⁻¹Z̄ ~ χ²_q."
+     },
+     {
+      "label": "Unconditional DM-type t-test",
+      "note": "Mean loss difference over HAC standard error ~ N(0,1)."
+     },
+     {
+      "label": "Two-step switching rule",
+      "note": "If rejected, choose g when δ̂'h_T > 0, else f."
+     }
+    ]
+   },
+   {
+    "label": "Findings",
+    "children": [
+     {
+      "label": "Correct size, nested models",
+      "note": "2.4%-7.3% rejections vs CM up to 52.5% (Table I)."
+     },
+     {
+      "label": "Power to detect state dependence",
+      "note": "Conditional test catches regime/persistence effects (Figs 1-2)."
+     },
+     {
+      "label": "Rolling beats expanding often",
+      "note": "MSE ratios as low as 0.01 (Table II)."
+     },
+     {
+      "label": "Bayesian shrinkage wins real series",
+      "note": "Prices: AR hard to beat (Tables III-IV)."
+     },
+     {
+      "label": "Switching rule helps",
+      "note": "26 of 30 cases at least as good (Table V)."
+     }
+    ]
+   },
+   {
+    "label": "Contributions",
+    "children": [
+     {
+      "label": "Evaluate methods, not models",
+      "note": "Includes estimator and window choice."
+     },
+     {
+      "label": "One test for nested/non-nested",
+      "note": "Non-vanishing estimation error avoids singular variance."
+     },
+     {
+      "label": "Any estimator allowed",
+      "note": "Bayesian, semi- and non-parametric forecasts."
+     },
+     {
+      "label": "Easy regression implementation",
+      "note": "n·R² from an artificial regression."
+     }
+    ]
+   },
+   {
+    "label": "Limitations",
+    "children": [
+     {
+      "label": "No expanding windows",
+      "note": "Ruled out by assumption (except discounted weights)."
+     },
+     {
+      "label": "Test-function choice matters",
+      "note": "Power only in directions included in h_t."
+     },
+     {
+      "label": "Unit roots excluded",
+      "note": "Short-memory data assumed; difference series first."
+     },
+     {
+      "label": "Unconditional HAC sensitivity",
+      "note": "Over-rejects with highly autocorrelated loss differences."
+     }
+    ]
+   }
+  ]
+ },
+ "methodology_mindmap": {
+  "label": "Methodology",
+  "children": [
+   {
+    "label": "Hypotheses",
+    "children": [
+     {
+      "label": "H0 conditional",
+      "note": "E[ΔL_{m,t+τ} | F_t] = 0: no current information predicts the winner."
+     },
+     {
+      "label": "H0 unconditional",
+      "note": "E[ΔL_{m,t+τ}] = 0: equal accuracy on average (DM-type)."
+     },
+     {
+      "label": "Alternative",
+      "note": "Loss differences correlate with test function h_t."
+     }
+    ]
+   },
+   {
+    "label": "Research design",
+    "children": [
+     {
+      "label": "Theory: asymptotic tests",
+      "note": "Theorems 1-4 give null distributions and consistency."
+     },
+     {
+      "label": "Monte Carlo: size",
+      "note": "Nested models with equal expected loss by construction."
+     },
+     {
+      "label": "Monte Carlo: power",
+      "note": "AR(1) loss differences; two-state economy."
+     },
+     {
+      "label": "Empirical horse race",
+      "note": "5 methods x 4 targets x 3 horizons."
+     }
+    ]
+   },
+   {
+    "label": "Data preparation",
+    "children": [
+     {
+      "label": "Stock-Watson transformations",
+      "note": "Each series made stationary as in SW Appendix B."
+     },
+     {
+      "label": "Collinearity averaging",
+      "note": "Groups with correlation > 0.98 averaged -> 130 regressors."
+     },
+     {
+      "label": "Rolling window m = 150+τ",
+      "note": "First sample 1960:1-1972:6+τ; n = 318-τ forecasts."
+     }
+    ]
+   },
+   {
+    "label": "Estimation / identification",
+    "children": [
+     {
+      "label": "Forecasting methods",
+      "children": [
+       {
+        "label": "Sequential selection (Seq.)",
+        "note": "Simplified Hoover-Perez; tests at α = 0.01."
+       },
+       {
+        "label": "Diffusion indexes (DI)",
+        "note": "PCA factors (1-12) + lags, chosen by BIC."
+       },
+       {
+        "label": "Bayesian shrinkage (Bay)",
+        "note": "Litterman prior, w = λ = 0.2."
+       },
+       {
+        "label": "AR and random walk",
+        "note": "Benchmarks; AR lags 0-6 by BIC."
+       }
+      ]
+     },
+     {
+      "label": "Loss differences",
+      "note": "Squared error loss; linex in simulations."
+     },
+     {
+      "label": "Test statistics",
+      "children": [
+       {
+        "label": "Conditional Wald",
+        "note": "h_t = (1, ΔL_t)'; χ²_2 critical values."
+       },
+       {
+        "label": "Unconditional t",
+        "note": "HAC with truncation lag τ-1."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "label": "Validation & robustness",
+    "children": [
+     {
+      "label": "Size vs Clark-McCracken",
+      "note": "GW near 5%; CM up to 52.5%."
+     },
+     {
+      "label": "Linex loss check",
+      "note": "Slightly oversized, 4.6%-7.7%."
+     },
+     {
+      "label": "Multiple comparisons",
+      "note": "Hochberg-Bonferroni p-value bounds."
+     },
+     {
+      "label": "Rolling vs expanding MSE",
+      "note": "Table II ratios."
+     }
+    ]
+   },
+   {
+    "label": "Inference & interpretation",
+    "children": [
+     {
+      "label": "Pairwise p-values",
+      "note": "Tables III (conditional) and IV (unconditional)."
+     },
+     {
+      "label": "Win frequency I_{n,c}",
+      "note": "Share of periods the rule picks the column method."
+     },
+     {
+      "label": "Hybrid forecast check",
+      "note": "26/30 cases at least as accurate (Table V)."
+     }
+    ]
+   }
+  ]
+ },
+ "approach_pipeline": [
+  {
+   "title": "Define the forecasting methods",
+   "what": "Specify each competitor completely: model, estimator (OLS, Bayesian, PCA + OLS...), estimation window length m and any weighting.",
+   "why": "The null hypothesis is about methods with estimated parameters. Two methods that share a model but use different windows are different methods - which is exactly what a practitioner chooses between.",
+   "tools": [
+    "Seq.",
+    "DI",
+    "Bay",
+    "AR",
+    "RW"
+   ],
+   "output": "Five fully specified forecasting procedures"
+  },
+  {
+   "title": "Generate rolling out-of-sample forecasts",
+   "what": "Estimate on the last m observations, forecast τ steps ahead, roll forward one period, repeat; this yields n = T - τ - m + 1 forecasts per method.",
+   "why": "A finite window keeps estimation uncertainty alive in the asymptotics (so nested models do not give a degenerate test) and lets a misspecified model track a changing world. An expanding window is ruled out by the theory.",
+   "tools": [
+    "Rolling window m = 150+τ"
+   ],
+   "output": "n = 318-τ forecasts per method and horizon"
+  },
+  {
+   "title": "Compute loss differences",
+   "what": "For each date, ΔL_{t+τ} = L(Y_{t+τ}, f̂_t) - L(Y_{t+τ}, ĝ_t), with squared-error loss (or any loss: absolute, linex, direction-of-change, log score).",
+   "why": "Everything is reduced to one series: positive values mean f did worse. The loss can be economically meaningful (profit, utility), not just statistical.",
+   "tools": [
+    "Squared error",
+    "Linex"
+   ],
+   "output": "Series of loss differences"
+  },
+  {
+   "title": "Choose the test function h_t",
+   "what": "Pick variables known at time t that might predict which method wins, e.g. a constant and the last loss difference, h_t = (1, ΔL_t)', or a business-cycle indicator.",
+   "why": "The test only has power in the directions included in h_t; too few variables miss predictability, too many dilute power.",
+   "tools": [
+    "Lagged loss difference",
+    "Regime indicator"
+   ],
+   "output": "q x 1 vector h_t"
+  },
+  {
+   "title": "Run the conditional and unconditional tests",
+   "what": "Conditional: Wald statistic T = n·Z̄'Ω̂⁻¹Z̄ with Z_t = h_t·ΔL_{t+τ}, compared with χ²_q (equivalently n·R² of regressing 1 on Z_t). Unconditional: t = mean(ΔL)/(σ̂/√n) with a HAC σ̂, compared with N(0,1).",
+   "why": "Under the conditional null the loss differences behave like a martingale difference (or are (τ-1)-dependent for τ-step forecasts), so variance estimation is simple and power higher. The unconditional version is the Diebold-Mariano test placed on firmer ground.",
+   "tools": [
+    "Wald / n·R²",
+    "Newey-West HAC"
+   ],
+   "output": "Pairwise p-values (Tables III-IV)"
+  },
+  {
+   "title": "Control for many comparisons",
+   "what": "Combine the pairwise p-values for each reference method with Hochberg's (1988) modified Bonferroni bound.",
+   "why": "Comparing five methods pairwise means ten tests per panel; some would reject by chance.",
+   "tools": [
+    "Hochberg-Bonferroni"
+   ],
+   "output": "'Bound' rows in Tables III-IV"
+  },
+  {
+   "title": "Turn rejection into a decision",
+   "what": "Regress ΔL on h_t to get δ̂; at time T use g if δ̂'h_T > c (e.g. c = 0), else f. Track how often each is chosen and the MSE of the resulting 'hybrid' forecast.",
+   "why": "A rejection of the conditional null means the winner is predictable, so ignoring that information wastes accuracy.",
+   "tools": [
+    "Two-step decision rule"
+   ],
+   "output": "Hybrid forecast at least as good in 26/30 cases (Table V)"
+  }
+ ],
+ "method_choices": [
+  {
+   "choice": "Test forecasting methods with estimated parameters",
+   "instead_of": "Test models at their population parameters (Diebold-Mariano/West)",
+   "why": "Users of forecasts live with estimation error. A small misspecified model (biased, low variance) can forecast as well as a large correct model (unbiased, high variance); a model-level test always favours the larger model, as the CM rejection rates of up to 52.5% show."
+  },
+  {
+   "choice": "Finite rolling estimation window",
+   "instead_of": "Expanding window with both samples growing",
+   "why": "Keeps estimation uncertainty from vanishing, which prevents the variance from collapsing to zero for nested models; also suits misspecified models facing structural change, and Table II shows rolling MSE ratios as low as 0.01 relative to expanding windows."
+  },
+  {
+   "choice": "Conditional null E[ΔL | F_t] = 0",
+   "instead_of": "Only the unconditional mean E[ΔL] = 0",
+   "why": "Two methods may tie on average but differ predictably by state of the economy or show persistence; only a conditional test can see this and support switching."
+  },
+  {
+   "choice": "Exploit martingale-difference structure for the variance",
+   "instead_of": "Always use a HAC estimator",
+   "why": "Under the conditional null the sample variance is consistent; a HAC estimator would inflate the variance under realistic alternatives (positively autocorrelated losses) and lower power."
+  }
+ ],
+ "background_technical": [
+  {
+   "concept": "Out-of-sample forecast evaluation",
+   "plain": "Judge a forecasting procedure only on data it did not see when it was estimated, by repeatedly forecasting forward and recording the errors.",
+   "intuition": "Like grading a student on a new exam rather than on the homework they already saw the answers to.",
+   "formula": "Rolling: estimate on [t-m+1, t], forecast Y_{t+τ}, move t forward; n = T - τ - m + 1 forecasts",
+   "in_this_paper": "All tests are built on sequences of out-of-sample loss differences; the window size m is part of the method being judged."
+  },
+  {
+   "concept": "Loss function and loss differential",
+   "plain": "A loss function scores each forecast error (squared error, absolute error, or an economic cost). The loss differential is the score of forecast A minus the score of forecast B on the same date.",
+   "intuition": "If over-forecasting demand costs you more than under-forecasting, an asymmetric loss (like linex) captures that; squared error treats both equally.",
+   "formula": "ΔL_{t+τ} = L(Y_{t+τ}, f̂_t) - L(Y_{t+τ}, ĝ_t); linex: L(e) = exp(e) - e - 1",
+   "in_this_paper": "The test works for any loss; simulations use squared and linex loss, the application uses squared error."
+  },
+  {
+   "concept": "Diebold-Mariano (DM) test",
+   "plain": "The classic test of whether the average loss differential is zero: divide its mean by a standard error that allows for autocorrelation.",
+   "intuition": "A paired t-test on forecast errors, made robust to the fact that errors on consecutive dates are related.",
+   "formula": "t = mean(ΔL) / (σ̂_HAC / √n) ~ N(0,1) under H0",
+   "in_this_paper": "GW's unconditional test has the same statistic, but they prove it is valid with estimated parameters, rolling windows and heterogeneous data."
+  },
+  {
+   "concept": "Nested vs non-nested models",
+   "plain": "Two models are nested when one is a special case of the other (e.g. AR(2) inside AR(2) + oil price). Non-nested models are not special cases of each other.",
+   "intuition": "Testing whether adding an ingredient improves a recipe (nested) versus comparing two different recipes (non-nested).",
+   "formula": "M1: Y = βX + u  is nested in  M2: Y = δ + γX + u",
+   "in_this_paper": "Under DMW, nested models make the test's variance zero at true parameters, so the test breaks; GW's finite window keeps the variance positive, giving one test for both cases."
+  },
+  {
+   "concept": "Bias-variance trade-off and estimation uncertainty",
+   "plain": "A bigger model removes bias but adds noise from estimating more parameters; a smaller model is biased but steadier. Forecast accuracy depends on both.",
+   "intuition": "A recipe with 30 precisely measured spices made by a nervous cook may taste worse than a simple 3-spice version.",
+   "formula": "Expected MSE ≈ bias² + estimation variance + noise variance",
+   "in_this_paper": "The Monte Carlo builds a case where a small wrong model ties with a big right one; GW correctly finds a tie, CM wrongly favours the big model."
+  },
+  {
+   "concept": "Conditional expectation and martingale difference",
+   "plain": "A conditional expectation is the best guess of something given current information. A martingale difference sequence is one whose best guess, given the past, is always zero - it cannot be predicted.",
+   "intuition": "If yesterday's winner is no more likely to win today, the loss differential is unpredictable (a martingale difference).",
+   "formula": "H0: E[ΔL_{t+1} | F_t] = 0  ⇒  E[h_t ΔL_{t+1}] = 0 for any h_t known at t",
+   "in_this_paper": "This is the conditional null; it is tested through the moment condition with a chosen test function h_t."
+  },
+  {
+   "concept": "Wald test and test function",
+   "plain": "A Wald test checks whether several sample averages are jointly zero, scaling by their estimated covariance; the test function h_t picks which pieces of current information to check.",
+   "intuition": "Ask several questions at once ('does a constant predict the loss gap? does last period's gap?') and add up the squared surprises.",
+   "formula": "T = n Z̄' Ω̂⁻¹ Z̄,  Z_t = h_t ΔL_{t+τ},  T ~ χ²_q; equals n·R² from regressing 1 on Z_t",
+   "in_this_paper": "The core statistic; the application uses h_t = (1, ΔL_t)', so q = 2."
+  },
+  {
+   "concept": "HAC standard errors and multiple testing",
+   "plain": "HAC (heteroskedasticity and autocorrelation consistent) estimators, e.g. Newey-West, give valid standard errors when observations are correlated over time. Multiple-testing corrections adjust p-values when many tests are run.",
+   "intuition": "Overlapping 12-month-ahead forecasts share 11 months of news, so their errors are correlated; and if you run ten tests, one may 'succeed' by chance.",
+   "formula": "Hochberg bound = min_j (r - j + 1) p_(j) over ordered p-values",
+   "in_this_paper": "τ-step tests use HAC with lag τ-1; Hochberg-Bonferroni bounds summarise each column of Tables III-IV."
+  }
+ ],
+ "background_business": {
+  "context": "Every desk that buys or builds forecasts - commodity price outlooks, demand forecasts for a smelter, inflation forecasts for a treasury team - eventually has to decide which forecast to trust. Vendors and papers usually show a lower RMSE over some test period. Giacomini and White provide the statistical referee: is the improvement large relative to its noise, and does it hold for the forecasting procedure you would actually run (same window, same estimator)? Their conditional view matters for practice: model A may be better in calm markets and model B in turbulent ones, and a desk can switch between them using information it already has. The paper's own application is US macro data (inflation, industrial production), which drive commodity demand and interest-rate expectations (general background). The test is now a standard tool in forecasting research, including commodity price studies, and is available in common econometrics software (general background).",
+  "stakeholders": [
+   {
+    "who": "Commodity traders and analysts",
+    "use": "Test whether a new price model (e.g. a machine-learning gold or coal model) genuinely beats a random walk or AR benchmark before risking capital on it."
+   },
+   {
+    "who": "Risk managers",
+    "use": "Validate forecasting models with a loss that reflects actual cost (e.g. asymmetric losses) and check that apparent improvements are statistically real."
+   },
+   {
+    "who": "Miners and procurement teams",
+    "use": "Choose between price/demand forecasts for budgeting, and decide whether to switch forecasts by market state (boom vs downturn)."
+   },
+   {
+    "who": "Central banks and macro strategists",
+    "use": "Compare big-data methods (factors, shrinkage) against simple benchmarks; the paper finds simple AR models hard to beat for price indexes."
+   },
+   {
+    "who": "Model validators / quants",
+    "use": "Use the switching rule and win-frequency statistics to build hybrid forecasts and to report how often each model should be used."
+   }
+  ],
+  "decisions": [
+   "Adopt a new forecasting model only if a GW/DM test rejects equal accuracy against the incumbent or a naive benchmark.",
+   "Choose the estimation window (rolling vs expanding, window length) as part of the forecasting method, not as an afterthought.",
+   "Switch between two forecasts depending on recent relative performance or the business cycle when the conditional test rejects.",
+   "For inflation-type targets, keep a simple autoregressive benchmark in the toolkit; large-panel methods did not beat it here."
+  ]
+ },
+ "walkthrough": "**Step 1 - What exactly is being compared?** The paper's key move is philosophical. Earlier tests (Diebold-Mariano 1995, West 1996) asked whether two *models* would be equally accurate if we knew their true parameters. Giacomini and White ask whether two *forecasting methods* are equally accurate as actually used: model plus estimator plus data window. Why? Because a practitioner never has the true parameters. A large model may be correct but noisy to estimate; a small one may be wrong but stable. Only a method-level comparison lets that bias-variance trade-off count.\n\n**Step 2 - Rolling windows and why they matter for the maths.** Each method re-estimates its parameters on the last m observations and forecasts τ steps ahead, rolling forward through the sample. The theory keeps m fixed while the number of forecasts n grows. This is not just convenience: with a fixed window, estimation noise never disappears, so the loss differential between nested models keeps a positive variance and the test does not degenerate. In DMW theory, nested models make that variance zero, which is why West's test cannot handle them. A fixed window also helps a misspecified model follow a changing world. The authors' example: forecasting an AR(1) series with only a constant, the expanding-window forecast is the overall sample mean and tracks nothing, while a moving average of recent data tracks the series.\n\n**Step 3 - The loss differential.** For each forecast date compute ΔL = loss of f minus loss of g. Any loss works: squared error, absolute error, an asymmetric linex loss, a direction-of-change score or a profit measure. Everything that follows is a test about this one series.\n\n**Step 4 - Unconditional versus conditional nulls.** The unconditional null says the average of ΔL is zero (which method was better on average?). The conditional null says ΔL cannot be predicted from anything known today (can we tell which method will win next period?). The authors' analogy: regress ΔL on a constant only - the unconditional test asks whether the intercept is zero; the conditional test asks whether there is predictable structure, such as serial correlation, in what is left.\n\n**Step 5 - The conditional test in practice.** Choose a test function h_t of variables known at t, typically a constant and the latest loss differential, h_t = (1, ΔL_t)'. Under the null, h_t·ΔL_{t+1} has mean zero. Average it over the test sample and form a Wald statistic T = n·Z̄'Ω̂⁻¹Z̄, which is χ² with q degrees of freedom (q = number of elements of h_t). It can be computed as n times the R² of a simple regression. For one-step forecasts the null implies the products are unpredictable, so the plain sample variance is enough; for τ-step forecasts a short HAC correction with τ-1 lags handles the overlap. The unconditional test is the familiar DM t-statistic, now justified for estimated parameters and data with structural breaks.\n\n**Step 6 - Checking the tests by simulation.** For size, they build simulated data from real CPI where a misspecified small model and a correct larger model have *exactly* equal expected loss (Propositions 5-6). A good test should reject about 5% of the time. For power, they simulate loss differences that are persistent (AR(1)) or depend on a two-state economy.\n\n**Step 7 - From test to decision.** If the conditional test rejects, the fitted regression δ̂'h_T predicts the next loss differential. Use g when it is positive and f otherwise. The share of periods each method is picked, and the accuracy of the resulting hybrid forecast, show whether the predictability can be used.",
+ "results_explained": "**Size.** In Table I the GW unconditional test rejects a true null 2.4%-7.3% of the time under quadratic loss (nominal 5%), best when the window m is small relative to the test sample n. Under linex loss it is slightly oversized (4.6%-7.7%). The Clark-McCracken test answers a different, model-level question and rejects in favour of the larger model up to 52.5% of the time (m = 25, n = 150). The lesson: a test built on true parameters tells you the big model is 'better' even when, estimated as you would really use it, it is not. The two tests agree only when m is about equal to n.\n\n**Power.** Fig. 1: if relative performance is persistent, the conditional test detects it, and it loses little power when there is no persistence. The unconditional test over-rejects as serial correlation rises, because its HAC lag is set to zero. Fig. 2: if each forecast wins in a different state but they tie on average, only the conditional test notices.\n\n**Application.** Rolling windows often beat expanding windows: MSE ratios as low as 0.01 for the sequential method and 0.11-0.12 for Bayesian shrinkage at 12 months (Table II). Across Tables III-IV, Bayesian shrinkage is the best method for real activity. For example, for 1-month IP it beats the AR with unconditional p = 0.002 and an MSE ratio of 0.8, and the conditional rule picks it 93% of the time (p = 0.001). For CPI and PPI, the large-panel methods generally do not beat a univariate AR. The sequential general-to-specific method is the worst, often keeping 40+ predictors. Some pairs, such as DI vs AR for CPI, tie on average but differ conditionally. Some unconditional rejections are not matched by conditional ones, which the authors attribute to mild oversizing of the unconditional test. Finally, the switching forecast is at least as accurate as both originals in 26 of 30 cases (Table V).",
+ "limitations": [
+  "Expanding-window forecasts are ruled out by the assumptions (only fixed or rolling windows, or schemes that discount old data); results depend on the window choice (authors).",
+  "Power depends on the test function h_t: important alternatives outside h_t go undetected, and too many weak elements dilute power (authors).",
+  "Short memory is assumed; unit-root (I(1)) series must be transformed first (authors, footnote 3).",
+  "The unconditional test can over-reject when loss differences are highly serially correlated; HAC lag selection matters (authors, Sec. 5.2 and Conclusion).",
+  "Multiple comparisons are handled only with Hochberg-Bonferroni bounds; more powerful 'reality check'-type corrections are left for future work (authors).",
+  "Reviewer: the decision-rule evaluation (Table V) covers only industrial production and proceeds to Step 2 regardless of the test result, so it is a light-touch illustration rather than a full evaluation.",
+  "Reviewer: asymptotics assume many out-of-sample points (n → ∞). Applied commodity papers with a few dozen test observations (e.g. annual data) will have unreliable p-values.",
+  "Reviewer: the extracted text cites 'Theorem 5/6' for tests listed as Theorems 3/4 - a numbering inconsistency in the source that readers should not let confuse them."
+ ],
+ "practical_takeaways": [
+  "Never declare a forecasting 'winner' from an RMSE table alone - run a DM/GW test of equal predictive ability on the out-of-sample loss differentials.",
+  "Compare the method you will actually run (same window, same estimator); nested comparisons such as 'benchmark vs benchmark + new variable' are fine under GW.",
+  "Try a rolling window: if the world changes, recent data can beat all history (MSE ratios down to 0.01 in Table II).",
+  "Run the conditional test with h_t = (1, last loss differential) or a regime indicator; if it rejects, a switching rule can beat both forecasts.",
+  "Always include naive benchmarks (random walk, AR): for price indexes they were not beaten by 145-predictor methods.",
+  "Correct for multiple comparisons when testing many models."
+ ],
+ "study_questions": [
+  {
+   "q": "Why does the GW test treat the estimation window as part of the forecasting method?",
+   "a": "Because accuracy as used depends on estimation error, which depends on the window. Two forecasts from the same model with different windows can differ in accuracy, and the null is about estimated, not true, parameters."
+  },
+  {
+   "q": "Why do DMW-style tests fail for nested models, and how does GW avoid it?",
+   "a": "At the true parameters, nested models give identical forecasts under the null, so the loss differential's variance is zero and the statistic degenerates. With a finite window, estimation noise keeps the variance positive."
+  },
+  {
+   "q": "Two forecasts have identical average MSE. Can the conditional test still reject? What would that mean?",
+   "a": "Yes. If one wins in booms and the other in recessions, or wins persist, the loss differential is predictable from h_t. You could then switch forecasts to beat both."
+  },
+  {
+   "q": "In Table I, the Clark-McCracken test rejects up to 52.5% of the time. Is that a size problem?",
+   "a": "Not exactly: CM tests a different null (equal accuracy at population parameters). It shows that a model-level test favours the larger model even when its estimated forecasts are no better."
+  },
+  {
+   "q": "How would you use this paper to check a claim that a deep learning model beats ARIMA for coal prices?",
+   "a": "Collect both out-of-sample error series, form loss differentials and run the unconditional DM/GW t-test (HAC lag τ-1). Optionally run the conditional test with lagged differentials. With few test points, treat p-values cautiously."
+  },
+  {
+   "q": "Why might too many variables in h_t hurt the test?",
+   "a": "Irrelevant elements add degrees of freedom to the χ² critical value without adding signal, which dilutes power."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "DMW",
+   "definition": "Diebold-Mariano (1995) and West (1996): the earlier framework for testing equal predictive ability at population parameters."
+  },
+  {
+   "term": "GW test",
+   "definition": "Giacomini-White test of equal (conditional or unconditional) predictive ability of forecasting methods."
+  },
+  {
+   "term": "CM test",
+   "definition": "Clark-McCracken (2001) / McCracken (1999) test for nested models with non-standard critical values."
+  },
+  {
+   "term": "MSE",
+   "definition": "Mean squared (forecast) error."
+  },
+  {
+   "term": "HAC",
+   "definition": "Heteroskedasticity and autocorrelation consistent variance estimator (e.g. Newey-West)."
+  },
+  {
+   "term": "MDS",
+   "definition": "Martingale difference sequence: a series whose conditional mean given the past is zero."
+  },
+  {
+   "term": "Linex loss",
+   "definition": "Asymmetric loss exp(e) - e - 1 that penalises errors in one direction more."
+  },
+  {
+   "term": "DI",
+   "definition": "Diffusion indexes: principal-component factors from many predictors (Stock-Watson)."
+  },
+  {
+   "term": "BIC",
+   "definition": "Bayesian information criterion, used to choose lags and number of factors."
+  },
+  {
+   "term": "Litterman prior",
+   "definition": "'Minnesota' Bayesian prior shrinking coefficients toward zero/simple dynamics."
+  }
+ ],
+ "related_in_collection": [
+  {
+   "file": "Luo_2026_forecasting.pdf",
+   "relation": "Compares a deep-learning coal price model with ARIMA/VAR/LSTM using RMSE/R² only; the GW/DM test is the tool to check whether those gaps are statistically real."
+  },
+  {
+   "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+   "relation": "Ranks 75 gold-price regressions by R²/MAPE on a tiny test set; GW explains why such rankings need formal predictive-ability tests (and enough out-of-sample points)."
+  },
+  {
+   "file": "Oikonomou_2025_shorttermForecastingBaseMetals.pdf",
+   "relation": "Short-term forecasting of LME base-metal prices; competing commodity forecasts like these are exactly what DM/GW-type tests are designed to compare."
+  },
+  {
+   "file": "Andreani_2025_TVGC_gold.pdf",
+   "relation": "Granger causality is a predictive notion; GW's conditional, time-varying view of relative forecast performance is the forecast-evaluation counterpart of time-varying Granger causality."
+  }
+ ]
+}

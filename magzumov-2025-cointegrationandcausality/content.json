@@ -1,0 +1,732 @@
+{
+  "meta": {
+    "title": "Cointegration and causality testing in time series for multivariate analysis through minerals industry case studies",
+    "short_title": "Causality tests for the minerals industry",
+    "authors": [
+      "Zhanbolat Magzumov",
+      "Mustafa Kumral"
+    ],
+    "year": 2025,
+    "venue": "Mineral Economics, 38, 21-35 (published online 2024)",
+    "doi": "10.1007/s13563-024-00435-0",
+    "source_file": "Magzumov_2025_CointegrationandCausality.pdf",
+    "field": "Mineral economics / mining engineering",
+    "method_tags": [
+      "Granger causality",
+      "Cointegration",
+      "VAR",
+      "Toda-Yamamoto causality",
+      "Variable-lag Granger causality"
+    ],
+    "domain_tags": [
+      "Nickel",
+      "Base metals",
+      "Government bonds",
+      "Mineral processing",
+      "SAG mill throughput"
+    ],
+    "paper_type": "Applied (method comparison)"
+  },
+  "tldr": "The authors compare four tools - Johansen cointegration, classic Granger causality (GC), Toda-Yamamoto (TY) causality and variable-lag Granger causality (VLGC) - on two mining problems: what drives the nickel price (198 monthly observations, 2005-2022) and what drives SAG-mill throughput at a real mine (2018-2020). The tests often disagree: GC finds the most links, TY and VLGC fewer, so the paper argues that mining analysts should use several causality tests together rather than rely on correlations.",
+  "research_question": "Can cointegration and causality tests (GC, TY, VLGC) reveal useful, directional relationships between variables in the minerals industry - for commodity prices and for plant operations - and how do the tests compare?",
+  "why_it_matters": "Mine valuation, risk analysis and plant optimisation all rely on how variables move together, yet the industry mostly uses correlation, which is instantaneous, symmetric and can be spurious. A strong correlation does not say which variable leads, and a weak correlation can hide a delayed but important effect. Causality tests based on time ordering can tell a planner whether, say, bond yields lead nickel prices, or whether ore hardness or mill speed drives throughput - information that changes forecasts, hedges and operating set-points (source: Magzumov_2025_CointegrationandCausality.pdf, Introduction).",
+  "at_a_glance": [
+    {
+      "label": "Case 1 sample",
+      "value": "198 months",
+      "note": "Oct 2005 - Mar 2022; nickel vs 8 variables; CPI-deflated"
+    },
+    {
+      "label": "Case 2 sample",
+      "value": "Jan 2018 - Feb 2020",
+      "note": "16 mine/plant variables; frequency not stated; confidential"
+    },
+    {
+      "label": "Cointegration",
+      "value": "4 vectors",
+      "note": "Johansen trace test, 9 price variables (Table 3); max-eigenvalue says 2"
+    },
+    {
+      "label": "Strongest GC",
+      "value": "Zn -> Ni, F = 15.05",
+      "note": "p = 0.0001 (Table 5)"
+    },
+    {
+      "label": "Placebo",
+      "value": "Coffee: no link",
+      "note": "Not GC (p = 0.078/0.501) nor TY (p = 0.105/0.451)"
+    },
+    {
+      "label": "Throughput driver (TY)",
+      "value": "Mill rotation, chi2 = 46.4",
+      "note": "p < 0.001 (Table 11)"
+    }
+  ],
+  "data": {
+    "description": "Two case studies. **Case 1 (market data):** monthly nickel price and eight candidate related variables - three base metals, Brent oil, coffee futures (deliberately unrelated, a placebo to detect spurious causality) and 10-year government bond prices of Australia, Canada and the US (major nickel-producing economies). Prices deflated by US CPI (base March 2021), all in US$. **Case 2 (operational data):** a mine and processing plant data set linking ore properties, blast fragmentation and SAG (semi-autogenous grinding) mill operating variables to plant throughput; frequency and number of observations are not reported and the data are confidential.",
+    "period": "Case 1: Oct 2005 - Mar 2022 (198 obs). Case 2: 20 Jan 2018 - 20 Feb 2020",
+    "frequency": "Case 1 monthly; Case 2 not stated ('continuous' plant data)",
+    "variables": [
+      {
+        "name": "Ni, Cu, Pb, Zn",
+        "detail": "LME prices, deflated (Case 1)"
+      },
+      {
+        "name": "Brent oil",
+        "detail": "US EIA (Case 1)"
+      },
+      {
+        "name": "Coffee futures",
+        "detail": "Placebo 'spurious' variable (Case 1)"
+      },
+      {
+        "name": "Aus10, Ca10, US10",
+        "detail": "10-year government bond prices (Case 1)"
+      },
+      {
+        "name": "Ore properties",
+        "detail": "Intrusive A, intrusive B, actinolite-tremolite, serpentine-magnetite, hardness (Case 2)"
+      },
+      {
+        "name": "Plant feed size",
+        "detail": "F80, fines (<2.5 cm), intermediate (2.5-10 cm), coarse (>10 cm) (Case 2)"
+      },
+      {
+        "name": "SAG mill operations",
+        "detail": "Throughput (t/h), power (MW), discharge pressure (kPa), rotation (rpm), crusher output, recycled material (Case 2)"
+      }
+    ],
+    "sources": [
+      "London Metal Exchange",
+      "US Energy Information Administration",
+      "US Bureau of Labor Statistics (CPI)",
+      "Mine SAG-mill plant information system (confidential)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Nickel and its drivers share a long-run equilibrium",
+      "detail": "All nine price variables are I(1) (Table 1). The Johansen trace test finds four cointegrating relations (r <= 3: 120.77 vs 5% critical value 117.71, p = 0.032), the max-eigenvalue test two; the authors follow the trace test.",
+      "evidence": "Tables 1, 3, 4"
+    },
+    {
+      "headline": "Classic GC: zinc and bond prices lead nickel",
+      "detail": "Zn -> Ni (F = 15.05, p = 0.0001), Ca10 -> Ni (F = 9.43, p = 0.0001), US10 -> Ni (F = 9.34, p = 0.0001), Ni <-> Aus10, and Ni -> Pb (F = 6.64, p = 0.002), Ni -> Brent oil (F = 4.78, p = 0.010). No GC link with copper or coffee.",
+      "evidence": "Table 5"
+    },
+    {
+      "headline": "Different tests, different answers for nickel",
+      "detail": "TY finds two-way links Ni <-> Pb and Ni <-> Zn, Ni -> Cu (chi2 = 17.29, p = 0.016) and all three bond prices -> Ni, but no oil link. VLGC finds only Zn, Ca10 and US10 -> Ni. Zn -> Ni and Ca10/US10 -> Ni are the links all three tests agree on.",
+      "evidence": "Tables 5-7"
+    },
+    {
+      "headline": "Placebo coffee shows no causality",
+      "detail": "Coffee futures, chosen to be unrelated to nickel, show no GC (p = 0.078 and 0.501) or TY (p = 0.105 and 0.451) link, which the authors read as evidence that the tests can separate genuine from spurious links - although correlation with metals was positive (Fig. 4).",
+      "evidence": "Tables 5, 6; Fig. 4"
+    },
+    {
+      "headline": "Mill operating variables drive throughput",
+      "detail": "GC finds many two-way links (e.g. rotation -> throughput F = 17.13, power -> throughput F = 9.50). TY keeps only SAG-mill variables: rotation (chi2 = 46.4), power (23.4), crusher output (6.4, p = 0.040) -> throughput, and throughput -> discharge pressure (23.1). VLGC detects intrusive B ore -> throughput (p = 0.0037).",
+      "evidence": "Tables 10, 11; Case Study 2 text"
+    }
+  ],
+  "contributions": [
+    "Side-by-side comparison of cointegration, GC, Toda-Yamamoto and variable-lag Granger causality on the same mining data sets.",
+    "First application of VLGC (dynamic-time-warping-based causality) in the minerals industry, to the authors' knowledge.",
+    "Quantifies causal (predictive) relationships between nickel and other base metals, oil and producer-country bond prices, including a placebo variable.",
+    "Shows that causality tests can uncover operational drivers of SAG-mill throughput that a correlation matrix does not reveal."
+  ],
+  "paper_mindmap": {
+    "label": "Causality tests for mining",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Correlation is not enough",
+            "note": "Instantaneous, symmetric, can be spurious"
+          },
+          {
+            "label": "Which variables lead which?",
+            "note": "Direction and lag of relationships"
+          },
+          {
+            "label": "Which test works best?",
+            "note": "Compare cointegration, GC, TY, VLGC"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Case 1: nickel market",
+            "children": [
+              {
+                "label": "198 monthly obs, 2005-2022",
+                "note": "Oct 2005 - Mar 2022, CPI-deflated"
+              },
+              {
+                "label": "Cu, Pb, Zn, Brent oil",
+                "note": "LME and EIA prices"
+              },
+              {
+                "label": "Aus, Can, US 10y bonds",
+                "note": "Nickel-producer economies"
+              },
+              {
+                "label": "Coffee as placebo",
+                "note": "Should show no causality"
+              }
+            ]
+          },
+          {
+            "label": "Case 2: mine and SAG mill",
+            "children": [
+              {
+                "label": "Ore type and hardness",
+                "note": "Geology, not controllable"
+              },
+              {
+                "label": "Blast fragmentation sizes",
+                "note": "F80, fines, intermediate, coarse"
+              },
+              {
+                "label": "Mill operating variables",
+                "note": "Power, pressure, rotation, crusher, recycle"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "ADF unit-root tests",
+            "note": "Decide levels vs differences"
+          },
+          {
+            "label": "Lag choice AIC/BIC/HQ",
+            "note": "Lag 2 (Case 1), lag 1 (Case 2)"
+          },
+          {
+            "label": "Johansen cointegration",
+            "note": "Trace and max-eigenvalue"
+          },
+          {
+            "label": "Granger causality (F-test)",
+            "note": "Pairwise, on differenced data"
+          },
+          {
+            "label": "Toda-Yamamoto (Wald)",
+            "note": "VAR(k + dmax) in levels"
+          },
+          {
+            "label": "Variable-lag GC",
+            "note": "Dynamic time warping alignment, BIC"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "4 cointegrating vectors (trace)",
+            "note": "Long-run links among 9 prices"
+          },
+          {
+            "label": "Zn and bonds lead Ni",
+            "note": "Agreed by GC, TY and VLGC"
+          },
+          {
+            "label": "Coffee placebo: no link",
+            "note": "Supports test validity"
+          },
+          {
+            "label": "GC finds most links",
+            "note": "TY and VLGC are stricter"
+          },
+          {
+            "label": "Mill variables drive throughput",
+            "note": "Rotation, power, crusher output (TY)"
+          },
+          {
+            "label": "Intrusive B -> throughput (VLGC)",
+            "note": "Missed by GC and TY"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Four-test comparison in mining",
+            "note": "Same data, different answers"
+          },
+          {
+            "label": "First VLGC use in minerals",
+            "note": "Variable lags via DTW"
+          },
+          {
+            "label": "Operational causality example",
+            "note": "Plant data, not just prices"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Bivariate tests only",
+            "note": "Omitted common drivers"
+          },
+          {
+            "label": "No multiple-testing control",
+            "note": "Many pairwise p-values"
+          },
+          {
+            "label": "Some method claims imprecise",
+            "note": "TY is linear and parametric"
+          },
+          {
+            "label": "Case 2 details missing",
+            "note": "Frequency, sample size, confidential"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "H0: X does not GC Y",
+            "note": "Lagged X adds nothing to Y forecast"
+          },
+          {
+            "label": "H0: no cointegration (rank 0)",
+            "note": "No long-run equilibrium"
+          },
+          {
+            "label": "Placebo hypothesis",
+            "note": "Coffee should not cause nickel"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Two case studies",
+            "note": "Market prices and plant operations"
+          },
+          {
+            "label": "Target variable per case",
+            "note": "Nickel price; SAG throughput"
+          },
+          {
+            "label": "Four tests on same data",
+            "note": "Compare agreement and disagreement"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "CPI deflation, US$",
+            "note": "Base March 2021 (Case 1)"
+          },
+          {
+            "label": "ADF in levels and differences",
+            "children": [
+              {
+                "label": "Case 1: all I(1)",
+                "note": "Stationary after differencing (Table 1)"
+              },
+              {
+                "label": "Case 2: all I(0)",
+                "note": "Stationary in levels (Table 8)"
+              }
+            ]
+          },
+          {
+            "label": "Correlation matrices",
+            "note": "Benchmark to compare with causality"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Lag selection",
+            "children": [
+              {
+                "label": "Case 1: AIC 6, BIC/HQ 2",
+                "note": "Lag 2 chosen (Table 2)"
+              },
+              {
+                "label": "Case 2: AIC 2, BIC/HQ 1",
+                "note": "Lag 1 chosen (Table 9)"
+              }
+            ]
+          },
+          {
+            "label": "Johansen VECM rank",
+            "note": "Trace test preferred (small sample)"
+          },
+          {
+            "label": "GC restricted vs unrestricted",
+            "note": "F-test on SSR difference"
+          },
+          {
+            "label": "TY: VAR(k + dmax), Wald on k lags",
+            "note": "Valid for I(0), I(1), cointegrated"
+          },
+          {
+            "label": "VLGC: DTW alignment + BIC",
+            "note": "R package VLGC"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Placebo variable",
+            "note": "Coffee: no causality found"
+          },
+          {
+            "label": "Cross-test agreement",
+            "note": "Links found by several tests"
+          },
+          {
+            "label": "Trace vs max-eigenvalue",
+            "note": "4 vs 2 cointegrating vectors"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Bond links possibly spurious",
+            "note": "2008 flight-to-safety story"
+          },
+          {
+            "label": "Controllable vs uncontrollable",
+            "note": "Mill settings vs geology"
+          },
+          {
+            "label": "Use tests jointly",
+            "note": "Each has strengths and weaknesses"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Frame the target and candidate drivers",
+      "what": "Case 1: nickel price with eight candidates (Cu, Pb, Zn, Brent, coffee placebo, three 10-year bond prices). Case 2: SAG-mill throughput with 15 ore, fragmentation and mill variables.",
+      "why": "Causality tests answer pairwise questions about a target; including a deliberately irrelevant placebo (coffee) gives a built-in check for spurious findings.",
+      "tools": [
+        "LME",
+        "EIA",
+        "BLS CPI",
+        "Plant information system"
+      ],
+      "output": "Two multivariate time-series data sets"
+    },
+    {
+      "title": "Test for unit roots",
+      "what": "Apply the augmented Dickey-Fuller test (intercept, and trend + intercept) in levels and first differences.",
+      "why": "Classic GC and the Johansen procedure need to know the integration order; regressing trending series on each other gives spurious results.",
+      "tools": [
+        "ADF"
+      ],
+      "output": "Case 1: all I(1) (Table 1). Case 2: all stationary in levels (Table 8)"
+    },
+    {
+      "title": "Choose the lag length",
+      "what": "Compare AIC, BIC and Hannan-Quinn up to lag 6 (Case 1) or 7 (Case 2); take the lag two criteria agree on.",
+      "why": "GC results change with the lag; too few lags miss effects, too many waste degrees of freedom and invite overfitting or p-hacking.",
+      "tools": [
+        "AIC",
+        "BIC",
+        "HQC"
+      ],
+      "output": "Lag 2 for Case 1 (Table 2), lag 1 for Case 2 (Table 9)"
+    },
+    {
+      "title": "Test for cointegration (Case 1 only)",
+      "what": "Johansen trace and maximum-eigenvalue tests on the nine I(1) prices; estimate the cointegrating vector normalised on nickel.",
+      "why": "Cointegration reveals whether non-stationary prices are tied by a long-run equilibrium; it is not run in Case 2 because those data are already stationary.",
+      "tools": [
+        "Johansen trace",
+        "Max-eigenvalue"
+      ],
+      "output": "Trace: 4 cointegrating relations; max-eigen: 2; trace adopted (Tables 3-4)"
+    },
+    {
+      "title": "Run classic Granger causality",
+      "what": "For each pair, fit a restricted model (own lags) and an unrestricted model (own lags + lags of the other variable) and compare them with an F-test, in both directions.",
+      "why": "The baseline: if adding X's past significantly reduces forecast errors of Y, X Granger-causes Y.",
+      "tools": [
+        "EViews",
+        "F-test"
+      ],
+      "output": "Tables 5 and 10"
+    },
+    {
+      "title": "Run Toda-Yamamoto causality",
+      "what": "Fit a VAR in levels with k + dmax lags (k optimal lag, dmax maximum integration order) and apply a modified Wald test to the first k lags only.",
+      "why": "TY stays valid whether variables are stationary, integrated or cointegrated, removing the risk that a wrong pre-test invalidates the causality test.",
+      "tools": [
+        "VAR",
+        "Modified Wald (chi-square)"
+      ],
+      "output": "Tables 6 and 11"
+    },
+    {
+      "title": "Run variable-lag Granger causality",
+      "what": "Align the two series with dynamic time warping to allow the delay between cause and effect to vary, regress on the aligned lags, and compare residual fits via BIC.",
+      "why": "Real effects in markets and plants may arrive after varying delays; a fixed-lag test can miss them.",
+      "tools": [
+        "R package VLGC",
+        "Dynamic time warping",
+        "BIC"
+      ],
+      "output": "Table 7 (Case 1); intrusive B -> throughput, p = 0.0037 (Case 2)"
+    },
+    {
+      "title": "Compare and interpret",
+      "what": "Contrast the links each test finds, check the placebo, and separate controllable (mill) from uncontrollable (geology) drivers.",
+      "why": "Agreement across tests strengthens a finding; disagreement signals sensitivity to assumptions about lags, linearity and stationarity.",
+      "tools": [
+        "Expert judgment"
+      ],
+      "output": "Recommendation to use GC, TY and VLGC jointly"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Johansen trace test result (4 vectors)",
+      "instead_of": "Maximum-eigenvalue result (2 vectors)",
+      "why": "The two tests disagree; following Cheung & Lai (1993) and Lutkepohl et al. (2001), the trace test is preferred, with small samples and skewed size distributions cited as reasons for the discrepancy."
+    },
+    {
+      "choice": "Lag 2 (Case 1) and lag 1 (Case 2)",
+      "instead_of": "AIC choice (lag 6 and lag 2)",
+      "why": "BIC and Hannan-Quinn agreed on the shorter lag, and smaller lags are recommended for short samples (198 months) to avoid overfitting."
+    },
+    {
+      "choice": "Toda-Yamamoto alongside classic GC",
+      "instead_of": "GC on differenced data only",
+      "why": "With cointegrated I(1) data, GC on differences ignores the long-run link; TY's lag augmentation gives a valid Wald test in levels regardless of integration or cointegration."
+    },
+    {
+      "choice": "Variable-lag GC with dynamic time warping",
+      "instead_of": "Fixed-lag GC only",
+      "why": "Cause-effect delays in mining (e.g. ore change reaching the mill) need not be constant; VLGC lets the lag vary over time."
+    },
+    {
+      "choice": "Coffee futures as a placebo variable",
+      "instead_of": "No negative control",
+      "why": "A variable with no plausible link to nickel should not show causality; if it did, the tests would be producing spurious results."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Correlation versus causality",
+      "plain": "Correlation measures how strongly two variables move together at the same moment. It says nothing about which one leads, and it can be produced by a shared trend or a third factor.",
+      "intuition": "Ice-cream sales and drownings are correlated because both rise in summer, not because one causes the other.",
+      "formula": "ρ_XY = cov(X, Y) / (σ_X σ_Y)",
+      "in_this_paper": "Case 1 shows high correlations among metals and with coffee (Fig. 4), yet coffee has no causal link with nickel; in Case 2 the correlation matrix shows no throughput links (Fig. 6), yet causality tests find several."
+    },
+    {
+      "concept": "Stationarity and order of integration I(d)",
+      "plain": "A stationary series has stable mean and variance. A series that must be differenced d times to become stationary is integrated of order d, I(d). Unit-root tests such as ADF check this.",
+      "intuition": "A price that drifts like a random walk is I(1): its level wanders, but its month-to-month change is stable.",
+      "formula": "x ~ I(1) if Δx_t = x_t - x_t-1 is stationary",
+      "in_this_paper": "Case 1 prices are I(1) (Table 1), so cointegration and lag-augmented tests are relevant; Case 2 plant data are stationary in levels (Table 8), so no cointegration test is needed."
+    },
+    {
+      "concept": "Cointegration (Johansen test)",
+      "plain": "Two or more I(1) series are cointegrated if some weighted combination of them is stationary: they can wander individually but not drift apart forever. Johansen's test estimates how many such long-run relations (the rank r) exist.",
+      "intuition": "A drunk walking a dog on a leash: each path wanders, but the distance between them stays bounded.",
+      "formula": "x, y ~ CI(d, b) if αx + βy ~ I(d - b), b > 0; trace statistic tests H0: rank <= r",
+      "in_this_paper": "The trace test finds four cointegrating relations among the nine Case 1 prices (Table 3), indicating long-run ties between nickel, other metals, oil and bonds."
+    },
+    {
+      "concept": "Granger causality (GC)",
+      "plain": "X Granger-causes Y if adding past values of X to a model with past values of Y significantly reduces forecast error. It is tested by comparing a restricted and an unrestricted regression with an F-test.",
+      "intuition": "If knowing last month's zinc price helps you predict this month's nickel price better than nickel's own history, zinc Granger-causes nickel.",
+      "formula": "Y_t = Σ a_i Y_t-i + Σ b_j X_t-j + ε_t ; F = [(SSR_R - SSR_U)/p] / [SSR_U/(N - 2p - 1)]",
+      "in_this_paper": "Applied pairwise between nickel (or throughput) and each candidate, at lag 2 (Case 1) or lag 1 (Case 2), Tables 5 and 10."
+    },
+    {
+      "concept": "Toda-Yamamoto (TY) causality",
+      "plain": "TY fits a VAR in levels with k + dmax lags, where dmax is the highest order of integration, and tests only the first k lags with a Wald test. The extra lags make the test's chi-square distribution valid whatever the integration or cointegration status.",
+      "intuition": "Like adding ballast to a boat: the extra lags carry the trending behaviour so the test on the real lags stays stable.",
+      "formula": "X_t = α_0 + Σ_{i=1..k+d} α_1i X_t-i + Σ_{j=1..k+d} α_2j Y_t-j + η_t ; Wald test on α_2j, j = 1..k",
+      "in_this_paper": "TY finds bidirectional Ni-Pb and Ni-Zn links and bonds -> Ni in Case 1 (Table 6), and only mill operating variables -> throughput in Case 2 (Table 11). Note: TY is still a linear, parametric test, despite the paper describing it as nonparametric."
+    },
+    {
+      "concept": "Variable-lag Granger causality and dynamic time warping",
+      "plain": "VLGC relaxes the fixed-lag assumption: dynamic time warping (DTW) stretches and compresses the time axis of one series to best match the other, so the delay between cause and effect may vary. Causality is then judged by whether the aligned past of X improves the fit of Y (via BIC).",
+      "intuition": "Matching two people saying the same sentence at different speeds: DTW lines up the words even if one speaker pauses longer.",
+      "formula": "r*_YX = Y(t) - Σ_{i=1..δmax} (α_i Y(t-i) + β_i X*(t-i)), X* = DTW-aligned X",
+      "in_this_paper": "VLGC finds Zn, Ca10 and US10 -> Ni (Table 7) and intrusive B ore -> throughput (p = 0.0037), a link GC and TY missed."
+    },
+    {
+      "concept": "Lag-length selection (AIC, BIC, HQ)",
+      "plain": "Information criteria trade off fit against number of parameters; the lag with the lowest criterion is chosen. BIC penalises extra lags most, AIC least.",
+      "intuition": "Choosing how far back to look: too short misses delayed effects, too long fits noise.",
+      "formula": "BIC = -2 ln L + k ln N ; AIC = -2 ln L + 2k",
+      "in_this_paper": "AIC picks lag 6 vs BIC/HQ lag 2 in Case 1 (Table 2); AIC lag 2 vs BIC/HQ lag 1 in Case 2 (Table 9). Shorter lags chosen."
+    }
+  ],
+  "background_business": {
+    "context": "Mining is capital-intensive and exposed to price, financial, geological and operational uncertainty. Mine valuation and risk models need to know how inputs relate: does the nickel price follow other metals, oil or interest rates? Which plant variables actually drive throughput? The paper argues that the industry's habit of reading correlation matrices can mislead decisions, and demonstrates how time-ordered causality tests give direction and timing (source: Magzumov_2025_CointegrationandCausality.pdf).\n\nComminution (crushing and grinding) uses roughly half of a mine's energy, according to Norgate & Haque (2010) as cited in the paper, so knowing which controllable mill settings drive throughput has direct cost implications.",
+    "stakeholders": [
+      {
+        "who": "Mining company strategists and valuation teams",
+        "use": "Use cointegration and causal links (e.g. zinc and bond prices leading nickel) to build more realistic correlated price scenarios for NPV and risk models."
+      },
+      {
+        "who": "Commodity traders and analysts",
+        "use": "Treat zinc -> nickel and producer-country bond -> nickel as candidate leading indicators, checked across several tests before use."
+      },
+      {
+        "who": "Plant metallurgists and mill operators",
+        "use": "Focus control on SAG-mill rotation speed, power and crusher output, which TY identifies as throughput drivers; monitor intrusive B ore, which VLGC flags."
+      },
+      {
+        "who": "Mine planners and blasting engineers",
+        "use": "Fragmentation (F80, fines) shows two-way GC links with throughput, supporting blast design as a lever on mill performance."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Recognise that different tests give different answers; use agreement across tests as a robustness filter before acting."
+      }
+    ],
+    "decisions": [
+      "Which leading indicators to include in nickel price forecasting and hedging models",
+      "Which mill set-points (rotation, power) to prioritise in throughput optimisation",
+      "Whether ore-type scheduling (e.g. intrusive B blending) is needed to protect throughput",
+      "Whether to replace correlation-based assumptions in valuation and risk models with causality-informed ones"
+    ]
+  },
+  "walkthrough": "**Why not just correlations?** Correlation tells you that two variables move together at the same time, but not which one leads, and it can be created by a shared trend. The paper's idea is to use time order: a cause must come before its effect and carry information the effect does not already contain. That is Granger's definition.\n\n**Step 1 - check whether the data trend.** The augmented Dickey-Fuller test is applied in levels and first differences. In Case 1 all nine monthly prices (nickel, copper, lead, zinc, Brent, coffee, three bond prices) are non-stationary in levels and stationary after differencing, i.e. I(1) (Table 1). In Case 2 all plant variables are already stationary (Table 8). This step decides which tests are valid: classic GC needs stationary inputs, cointegration only makes sense for I(1) data.\n\n**Step 2 - choose how many lags to look back.** AIC, BIC and Hannan-Quinn are compared. When two of the three agree, that lag is used: lag 2 for the monthly prices, lag 1 for the plant data. Results of causality tests depend on this choice, so it is made before testing.\n\n**Step 3 - test for a long-run equilibrium (Case 1).** The Johansen procedure estimates how many independent stationary combinations exist among the nine I(1) prices. The trace test says four, the maximum-eigenvalue test two; the authors follow the trace test, citing literature on small samples. A long-run relation means the prices cannot drift apart indefinitely, which is also a hint that some Granger causality must exist in at least one direction.\n\n**Step 4 - classic Granger causality.** For each pair the authors fit a restricted regression of Y on its own lags and an unrestricted one that adds lags of X, then compare the residual sums of squares with an F-test. Rejecting the null means X helps forecast Y. In Case 1 this is done on the differenced (stationary) data, and in both directions.\n\n**Step 5 - Toda-Yamamoto.** A weakness of Step 4 is that it relies on correct pre-tests, and differencing throws away long-run information. TY instead estimates a VAR in levels with k + dmax lags (here dmax = 1 for I(1) prices) and Wald-tests only the first k. The extra lag keeps the chi-square distribution valid whatever the integration or cointegration status.\n\n**Step 6 - variable-lag Granger causality.** Both GC and TY assume a fixed delay. VLGC first aligns the two series with dynamic time warping, which can stretch time so that a cause that sometimes acts after one period and sometimes after three is still matched. A regression on the aligned past is compared with the baseline using BIC.\n\n**Step 7 - compare and sanity-check.** The coffee placebo should show no causality; it does not, which supports the tests. Links found by several tests (Zn -> Ni, Ca10/US10 -> Ni) are treated as most credible, and in Case 2 the authors separate controllable mill variables from uncontrollable geology when interpreting results.",
+  "results_explained": "**Nickel (Case 1).** The long-run picture is one of strong ties: four cointegrating relations (Table 3). In the vector normalised on nickel (Table 4), copper and the US bond carry one sign and the other variables the opposite sign; the authors read copper and US bonds as positively associated with nickel. Short-run causality depends on the test. Classic GC (Table 5) says zinc leads nickel (F = 15.05), Canadian and US bonds lead nickel (F about 9.4, p = 0.0001), nickel leads lead and oil, and nickel and Australian bonds lead each other. TY (Table 6) adds two-way nickel-lead and nickel-zinc links and nickel -> copper, confirms bonds -> nickel, but drops oil. VLGC (Table 7) keeps only zinc, Canadian and US bonds -> nickel. The consistent message across all three tests is that **zinc and North American bond prices lead nickel**.\n\nThe authors themselves suspect the bond links may be spurious: before and during the 2008 crisis nickel collapsed while investors fled to safe-haven bonds, and later both rose for different reasons. The coffee placebo shows no causality under GC or TY, which supports the tests' ability to reject unrelated variables.\n\n**Mill throughput (Case 2).** GC (Table 10) finds many links, often two-way: fragmentation (F80, fines) and almost all mill variables with throughput, and two ore types (intrusive A, actinolite-tremolite) -> throughput. TY (Table 11) is much stricter: only mill rotation (chi2 = 46.4), power (23.4) and crusher output (6.4) -> throughput, and throughput -> discharge pressure (23.1). VLGC, applied only to the ore type the company suspected, finds intrusive B -> throughput (p = 0.0037) although GC (p = 0.906) and TY (p = 0.298) did not. The practical reading: controllable mill settings are the dominant short-run levers, and the tests disagree enough that no single test should be trusted alone.",
+  "limitations": [
+    "Author: the tests are applied to historical data and statistical methods cannot fully capture true causal mechanisms; they should be combined with other tools. Bayesian networks and Bayesian causal methods are proposed as next steps.",
+    "Author: VLGC is computationally heavier, can overfit with poor lag choices and can produce false positives; TY tends to overfit and is inefficient in small samples.",
+    "Reviewer: all causality tests are bivariate, so common drivers (global demand, the US dollar, the 2008 crisis) can create apparent links; the authors' own spurious-bond story illustrates this. A multivariate conditional approach would be more convincing.",
+    "Reviewer: many pairwise tests (16 in Case 1, about 30 in Case 2, per method) are run without correcting for multiple testing; several p-values are near 0.03-0.05.",
+    "Reviewer: some method descriptions are inaccurate - Toda-Yamamoto is a linear, parametric VAR-based Wald test, not nonparametric, and it does not detect nonlinear relationships as the conclusions suggest.",
+    "Reviewer: with cointegrated I(1) prices, GC on differenced data omits the error-correction term and can miss long-run causality; a VECM-based test would be the standard alternative.",
+    "Reviewer: in Case 2 all variables are I(0), so dmax = 0 and TY should essentially coincide with a levels VAR Granger test; the large differences between Tables 10 and 11 are not explained (different system size or lags may be the reason).",
+    "Reviewer: Case 2 reports no sampling frequency or number of observations, the text mentions five rock types but lists four, the GC table omits the coarse-size row, and the data are confidential, so results cannot be replicated. Lead and zinc levels look trend-stationary in the ADF trend specification (p = 0.006), which is not discussed."
+  ],
+  "practical_takeaways": [
+    "Do not base risk or valuation assumptions on correlation matrices alone; test for lead-lag direction and long-run ties.",
+    "Run more than one causality test; trust links that survive GC, TY and VLGC (here zinc and North American bonds -> nickel).",
+    "Include a placebo variable to check that your tests do not flag unrelated series.",
+    "Check stationarity and lag length first - they change which tests are valid and what they find.",
+    "In plant optimisation, causality tests can point to controllable levers (mill rotation, power, crusher output) even when correlations look weak.",
+    "Treat Granger-type results as predictive evidence, then confirm with domain knowledge or structural (e.g. Bayesian network) models before acting."
+  ],
+  "study_questions": [
+    {
+      "q": "Why do the authors not run a cointegration test in Case 2?",
+      "a": "All plant variables are stationary in levels (Table 8). Cointegration is only defined for non-stationary (integrated) series that share a common stochastic trend."
+    },
+    {
+      "q": "Why might Toda-Yamamoto find a nickel -> copper link that classic GC misses?",
+      "a": "GC was run on differenced data, discarding long-run (levels) information; TY works in levels with lag augmentation, so it can pick up causality that operates through the long-run relationship."
+    },
+    {
+      "q": "What does the coffee placebo test, and what would a significant coffee -> nickel result have meant?",
+      "a": "It tests whether the procedures produce spurious causality. A significant result would suggest the tests flag unrelated series, e.g. because of shared trends or the 2008 crisis."
+    },
+    {
+      "q": "Why could Canadian and US bond prices appear to Granger-cause nickel without any real causal mechanism?",
+      "a": "Both reacted to the 2008 crisis at different speeds - bonds rose quickly as safe havens, nickel fell and recovered later - so bond movements predict nickel through timing of a common shock, not a direct effect."
+    },
+    {
+      "q": "What advantage does dynamic time warping give VLGC?",
+      "a": "It allows the delay between cause and effect to vary over time, matching patterns that occur faster or slower in one series, which a fixed-lag GC test would miss."
+    },
+    {
+      "q": "If GC finds many throughput drivers but TY only mill variables, which would you act on first, and why?",
+      "a": "The links supported by the stricter TY test and that are controllable - rotation speed, power, crusher output - because they are more robust and can actually be changed by operators."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GC",
+      "definition": "Granger causality: past X improves the forecast of Y."
+    },
+    {
+      "term": "TY",
+      "definition": "Toda-Yamamoto causality test: Wald test in a lag-augmented VAR(k + dmax) in levels."
+    },
+    {
+      "term": "VLGC",
+      "definition": "Variable-lag Granger causality using dynamic time warping alignment (Amornbunchornvej et al., 2019)."
+    },
+    {
+      "term": "DTW",
+      "definition": "Dynamic time warping: algorithm that aligns two series by stretching the time axis."
+    },
+    {
+      "term": "ADF",
+      "definition": "Augmented Dickey-Fuller unit-root test."
+    },
+    {
+      "term": "SAG mill",
+      "definition": "Semi-autogenous grinding mill, the main grinding unit in many concentrators."
+    },
+    {
+      "term": "F80",
+      "definition": "Particle size through which 80% of the mill feed passes."
+    },
+    {
+      "term": "AIC / BIC / HQC",
+      "definition": "Akaike, Bayesian (Schwarz) and Hannan-Quinn information criteria for lag selection."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Esposti_2024_WhoMoveFirstResourcePrice.pdf",
+      "relation": "Uses the same lag-augmented VAR idea as Toda-Yamamoto but makes it time-varying and adds bootstrap critical values; also studies base-metal price causality, including nickel, copper and zinc."
+    },
+    {
+      "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+      "relation": "Another metals-pricing study combining cointegration (VECM) with causal analysis, going beyond Granger tests to contemporaneous causal graphs (PC, LiNGAM)."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Time-varying Granger causality on gold; extends the fixed-sample Granger and Toda-Yamamoto tests used here."
+    },
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Multivariate causal discovery (PCMCI) that conditions on other variables, addressing the bivariate confounding problem of pairwise GC tests used here."
+    },
+    {
+      "file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+      "relation": "Mining-economics study of relationships between a mined commodity (iron ore) and other variables; same applied audience."
+    },
+    {
+      "file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+      "relation": "Mining-economics study of a commodity price and a macro-financial variable relationship, similar in spirit to the nickel-bond analysis."
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conditional Predictive Ability Tests - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Econometrics (forecast evaluation)</div>
+  <h1>Tests of Conditional Predictive Ability</h1>
+  <div class="by">Raffaella Giacomini, Halbert White · Econometrica, Vol. 74, No. 6, pp. 1545-1578 · 2006 · <a href="https://doi.org/10.1111/j.1468-0262.2006.00718.x" style="color:#fff">doi:10.1111/j.1468-0262.2006.00718.x</a></div>
+  <div class="tags"><span class="tag m">Forecast evaluation</span><span class="tag m">Monte Carlo simulation</span><span class="tag m">Regression</span><span class="tag">Macroeconomic forecasting</span><span class="tag">Inflation</span><span class="tag">Industrial production</span><span class="tag">Methodological</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Giacomini and White give forecasters a test for the question &quot;is forecast A really better than forecast B, or is the gap just luck?&quot; that still works when the models are wrong, nested or estimated in unusual ways. They judge the whole forecasting <i>method</i> (model + estimation + data window), not an idealised model. They also add a <i>conditional</i> version that asks whether today&#x27;s information can predict which forecast will win next time, and turn it into a simple rule for switching between forecasts.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How can we test, out of sample, whether two competing forecasting methods are equally accurate - on average and conditionally on current information - when the models may be misspecified and their parameters are estimated with a finite rolling window?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Monte Carlo replications</div><div class="v">5,000</div><div class=nt>per design; windows m and test sizes n in {25, 75, 125, 150} (Sec. 5)</div></div><div class="stat"><div class="l">Test size (quadratic loss)</div><div class="v">0.024-0.073</div><div class=nt>nominal 5%; vs up to 0.525 rejections for Clark-McCracken test (Table I)</div></div><div class="stat"><div class="l">Application data</div><div class="v">146 series, 1959-1998</div><div class=nt>Stock-Watson monthly US panel; T = 468 (Sec. 6)</div></div><div class="stat"><div class="l">Rolling vs expanding MSE</div><div class="v">ratios down to 0.01</div><div class=nt>rolling window often far more accurate (Table II)</div></div><div class="stat"><div class="l">Switching-rule forecast</div><div class="v">26 of 30 cases</div><div class=nt>at least as accurate as both forecasts in the pair (Table V)</div></div><div class="stat"><div class="l">Best for real activity</div><div class="v">Bayesian shrinkage</div><div class=nt>e.g. beats AR for 1-month IP: MSE ratio 0.8, p = 0.002 (Table IV)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Two kinds of data. (1) Simulated data for the Monte Carlo study, built on an actual series - the second log difference of monthly US CPI (1959:1-1998:12) - so the experiments look like real macro data. (2) The &#x27;balanced panel&#x27; of Stock and Watson (2002): 146 monthly US macroeconomic series used to forecast four targets with five competing methods. This is a good testbed because parameter-reduction methods (selection, factors, shrinkage) produce nested and non-standard forecasts that earlier tests could not compare. (source: Giacomini_2006_TestsofConditionalPredictive.pdf)</p><div class="var"><b>Period</b><span>1959:1 - 1998:12 (first estimation sample 1960:1 - 1972:6+τ; out-of-sample n = 318 - τ)</span></div><div class="var"><b>Frequency</b><span>Monthly</span></div><div class="var"><b>Industrial production (IP)</b><span>real activity target</span></div><div class="var"><b>Real personal income less transfers</b><span>real activity target</span></div><div class="var"><b>Consumer price index (CPI)</b><span>price index target</span></div><div class="var"><b>Producer price index (PPI)</b><span>price index target</span></div><div class="var"><b>145 predictors</b><span>rest of the Stock-Watson panel; groups with correlation &gt; 0.98 averaged, leaving 130 regressors for the sequential method</span></div><div class="var"><b>Simulated Y_t</b><span>Y_t = c + CPI_t + ε_t, ε ~ N(0, 0.1²), with c chosen so two models have equal expected loss</span></div><div class="var"><b>Sources</b><span>Stock and Watson (2002) balanced panel, US CPI (for the Monte Carlo design)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">GW test is well sized where older tests over-reject</div><div class="dt">With quadratic loss the unconditional GW test rejects a true null 2.4%-7.3% of the time at a 5% nominal level; the Clark-McCracken (CM) test rejects in favour of the bigger model up to 52.5% of the time (m = 25, n = 150) even though the bigger model&#x27;s forecasts are not better.</div><div class=ev>Evidence: Table I, Sec. 5.1</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Conditional test detects predictable, state-dependent performance</div><div class="dt">When two forecasts tie on average but one wins in booms and the other in recessions, or relative performance is persistent, the conditional test has power while the unconditional test stays flat at its size (or is distorted by serial correlation).</div><div class=ev>Evidence: Figures 1-2, Sec. 5.2</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Rolling windows can beat expanding windows dramatically</div><div class="dt">Rolling-window MSE relative to expanding-window MSE falls as low as 0.01-0.03 for the sequential method and 0.11-0.12 for Bayesian shrinkage at 12 months; otherwise ratios are about 1 (at most 1.07, one exception at 3.38).</div><div class=ev>Evidence: Table II</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Bayesian shrinkage best for real variables; nothing beats AR for prices</div><div class="dt">For IP and personal income, Bayesian shrinkage and diffusion indexes mostly beat the AR and random-walk benchmarks (e.g. Bayes vs AR for 1-month IP: unconditional p = 0.002, MSE ratio 0.8; conditional p = 0.001, Bayes chosen 93% of the time). For CPI and PPI the big-data methods generally do not beat a simple AR.</div><div class=ev>Evidence: Tables III-IV</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">General-to-specific selection performs worst</div><div class="dt">The simplified Hoover-Perez sequential method is the worst performer, probably because it often keeps 40+ predictors (over-fitting).</div><div class=ev>Evidence: Sec. 6.3</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Simple switching rule adds value</div><div class="dt">Switching between two forecasts using the fitted conditional-test regression gives an MSE at least as low as both originals in 26 of 30 industrial-production comparisons.</div><div class=ev>Evidence: Table V, Sec. 6.4</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>Re-frames forecast comparison as evaluating a forecasting <i>method</i> (model + estimator + window), so estimation error and parsimony count - a small biased model can legitimately tie with a big correct one.</li><li>Asymptotics with a finite (rolling or fixed) estimation window and a growing test sample: this keeps estimation uncertainty in the limit and makes one test valid for nested and non-nested models alike.</li><li>A <i>conditional</i> predictive ability test (a Wald test, computable as n·R² from a regression) that asks whether current information predicts which forecast will win; the Diebold-Mariano test becomes its unconditional special case, with primitive conditions that allow heterogeneous data and structural breaks.</li><li>A two-step decision rule that turns a rejection into a forecast-selection (switching) strategy.</li><li>An application comparing parameter-reduction methods (sequential selection, diffusion indexes, Bayesian shrinkage) that no earlier test could formally compare.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Never declare a forecasting &#x27;winner&#x27; from an RMSE table alone - run a DM/GW test of equal predictive ability on the out-of-sample loss differentials.</li><li>Compare the method you will actually run (same window, same estimator); nested comparisons such as &#x27;benchmark vs benchmark + new variable&#x27; are fine under GW.</li><li>Try a rolling window: if the world changes, recent data can beat all history (MSE ratios down to 0.01 in Table II).</li><li>Run the conditional test with h_t = (1, last loss differential) or a regime indicator; if it rejects, a switching rule can beat both forecasts.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Almost every applied forecasting paper ends with a table of error metrics (RMSE, MAE, MAPE) showing that the new model &#x27;wins&#x27;. Without a valid statistical test, small differences on a short test sample can be pure noise. Before this paper, the standard tests (Diebold-Mariano 1995 and West 1996, &#x27;DMW&#x27;) compared models at their true population parameters, could not handle nested models (a small model inside a bigger one), and ignored the cost of estimating many parameters. In practice forecasters compare procedures - a model, an estimator, a window length - and the model is almost always misspecified. The Giacomini-White (GW) test matches that reality, is easy to compute with an ordinary regression, and adds a new question: can we predict <i>when</i> one forecast will beat another, e.g. in recessions or after it has recently done well? (source: Giacomini_2006_TestsofConditionalPredictive.pdf)</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Out-of-sample forecast evaluation</h4><p><span class="k">In plain words</span>Judge a forecasting procedure only on data it did not see when it was estimated, by repeatedly forecasting forward and recording the errors.</p><p><span class="k">Intuition</span>Like grading a student on a new exam rather than on the homework they already saw the answers to.</p><div class="formula">Rolling: estimate on [t-m+1, t], forecast Y_{t+τ}, move t forward; n = T - τ - m + 1 forecasts</div><div class="here"><span class="k">In this paper</span>All tests are built on sequences of out-of-sample loss differences; the window size m is part of the method being judged.</div></div><div class="card concept"><h4>Loss function and loss differential</h4><p><span class="k">In plain words</span>A loss function scores each forecast error (squared error, absolute error, or an economic cost). The loss differential is the score of forecast A minus the score of forecast B on the same date.</p><p><span class="k">Intuition</span>If over-forecasting demand costs you more than under-forecasting, an asymmetric loss (like linex) captures that; squared error treats both equally.</p><div class="formula">ΔL_{t+τ} = L(Y_{t+τ}, f̂_t) - L(Y_{t+τ}, ĝ_t); linex: L(e) = exp(e) - e - 1</div><div class="here"><span class="k">In this paper</span>The test works for any loss; simulations use squared and linex loss, the application uses squared error.</div></div><div class="card concept"><h4>Diebold-Mariano (DM) test</h4><p><span class="k">In plain words</span>The classic test of whether the average loss differential is zero: divide its mean by a standard error that allows for autocorrelation.</p><p><span class="k">Intuition</span>A paired t-test on forecast errors, made robust to the fact that errors on consecutive dates are related.</p><div class="formula">t = mean(ΔL) / (σ̂_HAC / √n) ~ N(0,1) under H0</div><div class="here"><span class="k">In this paper</span>GW&#x27;s unconditional test has the same statistic, but they prove it is valid with estimated parameters, rolling windows and heterogeneous data.</div></div><div class="card concept"><h4>Nested vs non-nested models</h4><p><span class="k">In plain words</span>Two models are nested when one is a special case of the other (e.g. AR(2) inside AR(2) + oil price). Non-nested models are not special cases of each other.</p><p><span class="k">Intuition</span>Testing whether adding an ingredient improves a recipe (nested) versus comparing two different recipes (non-nested).</p><div class="formula">M1: Y = βX + u  is nested in  M2: Y = δ + γX + u</div><div class="here"><span class="k">In this paper</span>Under DMW, nested models make the test&#x27;s variance zero at true parameters, so the test breaks; GW&#x27;s finite window keeps the variance positive, giving one test for both cases.</div></div><div class="card concept"><h4>Bias-variance trade-off and estimation uncertainty</h4><p><span class="k">In plain words</span>A bigger model removes bias but adds noise from estimating more parameters; a smaller model is biased but steadier. Forecast accuracy depends on both.</p><p><span class="k">Intuition</span>A recipe with 30 precisely measured spices made by a nervous cook may taste worse than a simple 3-spice version.</p><div class="formula">Expected MSE ≈ bias² + estimation variance + noise variance</div><div class="here"><span class="k">In this paper</span>The Monte Carlo builds a case where a small wrong model ties with a big right one; GW correctly finds a tie, CM wrongly favours the big model.</div></div><div class="card concept"><h4>Conditional expectation and martingale difference</h4><p><span class="k">In plain words</span>A conditional expectation is the best guess of something given current information. A martingale difference sequence is one whose best guess, given the past, is always zero - it cannot be predicted.</p><p><span class="k">Intuition</span>If yesterday&#x27;s winner is no more likely to win today, the loss differential is unpredictable (a martingale difference).</p><div class="formula">H0: E[ΔL_{t+1} | F_t] = 0  ⇒  E[h_t ΔL_{t+1}] = 0 for any h_t known at t</div><div class="here"><span class="k">In this paper</span>This is the conditional null; it is tested through the moment condition with a chosen test function h_t.</div></div><div class="card concept"><h4>Wald test and test function</h4><p><span class="k">In plain words</span>A Wald test checks whether several sample averages are jointly zero, scaling by their estimated covariance; the test function h_t picks which pieces of current information to check.</p><p><span class="k">Intuition</span>Ask several questions at once (&#x27;does a constant predict the loss gap? does last period&#x27;s gap?&#x27;) and add up the squared surprises.</p><div class="formula">T = n Z̄&#x27; Ω̂⁻¹ Z̄,  Z_t = h_t ΔL_{t+τ},  T ~ χ²_q; equals n·R² from regressing 1 on Z_t</div><div class="here"><span class="k">In this paper</span>The core statistic; the application uses h_t = (1, ΔL_t)&#x27;, so q = 2.</div></div><div class="card concept"><h4>HAC standard errors and multiple testing</h4><p><span class="k">In plain words</span>HAC (heteroskedasticity and autocorrelation consistent) estimators, e.g. Newey-West, give valid standard errors when observations are correlated over time. Multiple-testing corrections adjust p-values when many tests are run.</p><p><span class="k">Intuition</span>Overlapping 12-month-ahead forecasts share 11 months of news, so their errors are correlated; and if you run ten tests, one may &#x27;succeed&#x27; by chance.</p><div class="formula">Hochberg bound = min_j (r - j + 1) p_(j) over ordered p-values</div><div class="here"><span class="k">In this paper</span>τ-step tests use HAC with lag τ-1; Hochberg-Bonferroni bounds summarise each column of Tables III-IV.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Every desk that buys or builds forecasts - commodity price outlooks, demand forecasts for a smelter, inflation forecasts for a treasury team - eventually has to decide which forecast to trust. Vendors and papers usually show a lower RMSE over some test period. Giacomini and White provide the statistical referee: is the improvement large relative to its noise, and does it hold for the forecasting procedure you would actually run (same window, same estimator)? Their conditional view matters for practice: model A may be better in calm markets and model B in turbulent ones, and a desk can switch between them using information it already has. The paper&#x27;s own application is US macro data (inflation, industrial production), which drive commodity demand and interest-rate expectations (general background). The test is now a standard tool in forecasting research, including commodity price studies, and is available in common econometrics software (general background).</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">C</div><div><b>Commodity traders and analysts</b><span>Test whether a new price model (e.g. a machine-learning gold or coal model) genuinely beats a random walk or AR benchmark before risking capital on it.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Validate forecasting models with a loss that reflects actual cost (e.g. asymmetric losses) and check that apparent improvements are statistically real.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Miners and procurement teams</b><span>Choose between price/demand forecasts for budgeting, and decide whether to switch forecasts by market state (boom vs downturn).</span></div></div><div class="stake"><div class="ico">C</div><div><b>Central banks and macro strategists</b><span>Compare big-data methods (factors, shrinkage) against simple benchmarks; the paper finds simple AR models hard to beat for price indexes.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Model validators / quants</b><span>Use the switching rule and win-frequency statistics to build hybrid forecasts and to report how often each model should be used.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Adopt a new forecasting model only if a GW/DM test rejects equal accuracy against the incumbent or a naive benchmark.</li><li>Choose the estimation window (rolling vs expanding, window length) as part of the forecasting method, not as an afterthought.</li><li>Switch between two forecasts depending on recent relative performance or the business cycle when the conditional test rejects.</li><li>For inflation-type targets, keep a simple autoregressive benchmark in the toolkit; large-panel methods did not beat it here.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Define the forecasting methods</h4><p class="what">Specify each competitor completely: model, estimator (OLS, Bayesian, PCA + OLS...), estimation window length m and any weighting.</p><p class="why"><b>Why:</b> The null hypothesis is about methods with estimated parameters. Two methods that share a model but use different windows are different methods - which is exactly what a practitioner chooses between.</p><div class="tools"><span class="chip">Seq.</span><span class="chip">DI</span><span class="chip">Bay</span><span class="chip">AR</span><span class="chip">RW</span></div><div class="out"><b>Output →</b> Five fully specified forecasting procedures</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Generate rolling out-of-sample forecasts</h4><p class="what">Estimate on the last m observations, forecast τ steps ahead, roll forward one period, repeat; this yields n = T - τ - m + 1 forecasts per method.</p><p class="why"><b>Why:</b> A finite window keeps estimation uncertainty alive in the asymptotics (so nested models do not give a degenerate test) and lets a misspecified model track a changing world. An expanding window is ruled out by the theory.</p><div class="tools"><span class="chip">Rolling window m = 150+τ</span></div><div class="out"><b>Output →</b> n = 318-τ forecasts per method and horizon</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Compute loss differences</h4><p class="what">For each date, ΔL_{t+τ} = L(Y_{t+τ}, f̂_t) - L(Y_{t+τ}, ĝ_t), with squared-error loss (or any loss: absolute, linex, direction-of-change, log score).</p><p class="why"><b>Why:</b> Everything is reduced to one series: positive values mean f did worse. The loss can be economically meaningful (profit, utility), not just statistical.</p><div class="tools"><span class="chip">Squared error</span><span class="chip">Linex</span></div><div class="out"><b>Output →</b> Series of loss differences</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Choose the test function h_t</h4><p class="what">Pick variables known at time t that might predict which method wins, e.g. a constant and the last loss difference, h_t = (1, ΔL_t)&#x27;, or a business-cycle indicator.</p><p class="why"><b>Why:</b> The test only has power in the directions included in h_t; too few variables miss predictability, too many dilute power.</p><div class="tools"><span class="chip">Lagged loss difference</span><span class="chip">Regime indicator</span></div><div class="out"><b>Output →</b> q x 1 vector h_t</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Run the conditional and unconditional tests</h4><p class="what">Conditional: Wald statistic T = n·Z̄&#x27;Ω̂⁻¹Z̄ with Z_t = h_t·ΔL_{t+τ}, compared with χ²_q (equivalently n·R² of regressing 1 on Z_t). Unconditional: t = mean(ΔL)/(σ̂/√n) with a HAC σ̂, compared with N(0,1).</p><p class="why"><b>Why:</b> Under the conditional null the loss differences behave like a martingale difference (or are (τ-1)-dependent for τ-step forecasts), so variance estimation is simple and power higher. The unconditional version is the Diebold-Mariano test placed on firmer ground.</p><div class="tools"><span class="chip">Wald / n·R²</span><span class="chip">Newey-West HAC</span></div><div class="out"><b>Output →</b> Pairwise p-values (Tables III-IV)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Control for many comparisons</h4><p class="what">Combine the pairwise p-values for each reference method with Hochberg&#x27;s (1988) modified Bonferroni bound.</p><p class="why"><b>Why:</b> Comparing five methods pairwise means ten tests per panel; some would reject by chance.</p><div class="tools"><span class="chip">Hochberg-Bonferroni</span></div><div class="out"><b>Output →</b> &#x27;Bound&#x27; rows in Tables III-IV</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Turn rejection into a decision</h4><p class="what">Regress ΔL on h_t to get δ̂; at time T use g if δ̂&#x27;h_T &gt; c (e.g. c = 0), else f. Track how often each is chosen and the MSE of the resulting &#x27;hybrid&#x27; forecast.</p><p class="why"><b>Why:</b> A rejection of the conditional null means the winner is predictable, so ignoring that information wastes accuracy.</p><div class="tools"><span class="chip">Two-step decision rule</span></div><div class="out"><b>Output →</b> Hybrid forecast at least as good in 26/30 cases (Table V)</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Test forecasting methods with estimated parameters</td><td>Test models at their population parameters (Diebold-Mariano/West)</td><td>Users of forecasts live with estimation error. A small misspecified model (biased, low variance) can forecast as well as a large correct model (unbiased, high variance); a model-level test always favours the larger model, as the CM rejection rates of up to 52.5% show.</td></tr><tr><td>Finite rolling estimation window</td><td>Expanding window with both samples growing</td><td>Keeps estimation uncertainty from vanishing, which prevents the variance from collapsing to zero for nested models; also suits misspecified models facing structural change, and Table II shows rolling MSE ratios as low as 0.01 relative to expanding windows.</td></tr><tr><td>Conditional null E[ΔL | F_t] = 0</td><td>Only the unconditional mean E[ΔL] = 0</td><td>Two methods may tie on average but differ predictably by state of the economy or show persistence; only a conditional test can see this and support switching.</td></tr><tr><td>Exploit martingale-difference structure for the variance</td><td>Always use a HAC estimator</td><td>Under the conditional null the sample variance is consistent; a HAC estimator would inflate the variance under realistic alternatives (positively autocorrelated losses) and lower power.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>Step 1 - What exactly is being compared?</b> The paper&#x27;s key move is philosophical. Earlier tests (Diebold-Mariano 1995, West 1996) asked whether two <i>models</i> would be equally accurate if we knew their true parameters. Giacomini and White ask whether two <i>forecasting methods</i> are equally accurate as actually used: model plus estimator plus data window. Why? Because a practitioner never has the true parameters. A large model may be correct but noisy to estimate; a small one may be wrong but stable. Only a method-level comparison lets that bias-variance trade-off count.</p><p><b>Step 2 - Rolling windows and why they matter for the maths.</b> Each method re-estimates its parameters on the last m observations and forecasts τ steps ahead, rolling forward through the sample. The theory keeps m fixed while the number of forecasts n grows. This is not just convenience: with a fixed window, estimation noise never disappears, so the loss differential between nested models keeps a positive variance and the test does not degenerate. In DMW theory, nested models make that variance zero, which is why West&#x27;s test cannot handle them. A fixed window also helps a misspecified model follow a changing world. The authors&#x27; example: forecasting an AR(1) series with only a constant, the expanding-window forecast is the overall sample mean and tracks nothing, while a moving average of recent data tracks the series.</p><p><b>Step 3 - The loss differential.</b> For each forecast date compute ΔL = loss of f minus loss of g. Any loss works: squared error, absolute error, an asymmetric linex loss, a direction-of-change score or a profit measure. Everything that follows is a test about this one series.</p><p><b>Step 4 - Unconditional versus conditional nulls.</b> The unconditional null says the average of ΔL is zero (which method was better on average?). The conditional null says ΔL cannot be predicted from anything known today (can we tell which method will win next period?). The authors&#x27; analogy: regress ΔL on a constant only - the unconditional test asks whether the intercept is zero; the conditional test asks whether there is predictable structure, such as serial correlation, in what is left.</p><p><b>Step 5 - The conditional test in practice.</b> Choose a test function h_t of variables known at t, typically a constant and the latest loss differential, h_t = (1, ΔL_t)&#x27;. Under the null, h_t·ΔL_{t+1} has mean zero. Average it over the test sample and form a Wald statistic T = n·Z̄&#x27;Ω̂⁻¹Z̄, which is χ² with q degrees of freedom (q = number of elements of h_t). It can be computed as n times the R² of a simple regression. For one-step forecasts the null implies the products are unpredictable, so the plain sample variance is enough; for τ-step forecasts a short HAC correction with τ-1 lags handles the overlap. The unconditional test is the familiar DM t-statistic, now justified for estimated parameters and data with structural breaks.</p><p><b>Step 6 - Checking the tests by simulation.</b> For size, they build simulated data from real CPI where a misspecified small model and a correct larger model have <i>exactly</i> equal expected loss (Propositions 5-6). A good test should reject about 5% of the time. For power, they simulate loss differences that are persistent (AR(1)) or depend on a two-state economy.</p><p><b>Step 7 - From test to decision.</b> If the conditional test rejects, the fitted regression δ̂&#x27;h_T predicts the next loss differential. Use g when it is positive and f otherwise. The share of periods each method is picked, and the accuracy of the resulting hybrid forecast, show whether the predictability can be used.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Size.</b> In Table I the GW unconditional test rejects a true null 2.4%-7.3% of the time under quadratic loss (nominal 5%), best when the window m is small relative to the test sample n. Under linex loss it is slightly oversized (4.6%-7.7%). The Clark-McCracken test answers a different, model-level question and rejects in favour of the larger model up to 52.5% of the time (m = 25, n = 150). The lesson: a test built on true parameters tells you the big model is &#x27;better&#x27; even when, estimated as you would really use it, it is not. The two tests agree only when m is about equal to n.</p><p><b>Power.</b> Fig. 1: if relative performance is persistent, the conditional test detects it, and it loses little power when there is no persistence. The unconditional test over-rejects as serial correlation rises, because its HAC lag is set to zero. Fig. 2: if each forecast wins in a different state but they tie on average, only the conditional test notices.</p><p><b>Application.</b> Rolling windows often beat expanding windows: MSE ratios as low as 0.01 for the sequential method and 0.11-0.12 for Bayesian shrinkage at 12 months (Table II). Across Tables III-IV, Bayesian shrinkage is the best method for real activity. For example, for 1-month IP it beats the AR with unconditional p = 0.002 and an MSE ratio of 0.8, and the conditional rule picks it 93% of the time (p = 0.001). For CPI and PPI, the large-panel methods generally do not beat a univariate AR. The sequential general-to-specific method is the worst, often keeping 40+ predictors. Some pairs, such as DI vs AR for CPI, tie on average but differ conditionally. Some unconditional rejections are not matched by conditional ones, which the authors attribute to mild oversizing of the unconditional test. Finally, the switching forecast is at least as accurate as both originals in 26 of 30 cases (Table V).</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Expanding-window forecasts are ruled out by the assumptions (only fixed or rolling windows, or schemes that discount old data); results depend on the window choice (authors).</li><li>Power depends on the test function h_t: important alternatives outside h_t go undetected, and too many weak elements dilute power (authors).</li><li>Short memory is assumed; unit-root (I(1)) series must be transformed first (authors, footnote 3).</li><li>The unconditional test can over-reject when loss differences are highly serially correlated; HAC lag selection matters (authors, Sec. 5.2 and Conclusion).</li><li>Multiple comparisons are handled only with Hochberg-Bonferroni bounds; more powerful &#x27;reality check&#x27;-type corrections are left for future work (authors).</li><li>Reviewer: the decision-rule evaluation (Table V) covers only industrial production and proceeds to Step 2 regardless of the test result, so it is a light-touch illustration rather than a full evaluation.</li><li>Reviewer: asymptotics assume many out-of-sample points (n → ∞). Applied commodity papers with a few dozen test observations (e.g. annual data) will have unreliable p-values.</li><li>Reviewer: the extracted text cites &#x27;Theorem 5/6&#x27; for tests listed as Theorems 3/4 - a numbering inconsistency in the source that readers should not let confuse them.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Never declare a forecasting &#x27;winner&#x27; from an RMSE table alone - run a DM/GW test of equal predictive ability on the out-of-sample loss differentials.</li><li>Compare the method you will actually run (same window, same estimator); nested comparisons such as &#x27;benchmark vs benchmark + new variable&#x27; are fine under GW.</li><li>Try a rolling window: if the world changes, recent data can beat all history (MSE ratios down to 0.01 in Table II).</li><li>Run the conditional test with h_t = (1, last loss differential) or a regime indicator; if it rejects, a switching rule can beat both forecasts.</li><li>Always include naive benchmarks (random walk, AR): for price indexes they were not beaten by 145-predictor methods.</li><li>Correct for multiple comparisons when testing many models.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why does the GW test treat the estimation window as part of the forecasting method?</summary><div><p>Because accuracy as used depends on estimation error, which depends on the window. Two forecasts from the same model with different windows can differ in accuracy, and the null is about estimated, not true, parameters.</p></div></details><details class="qa"><summary>Why do DMW-style tests fail for nested models, and how does GW avoid it?</summary><div><p>At the true parameters, nested models give identical forecasts under the null, so the loss differential&#x27;s variance is zero and the statistic degenerates. With a finite window, estimation noise keeps the variance positive.</p></div></details><details class="qa"><summary>Two forecasts have identical average MSE. Can the conditional test still reject? What would that mean?</summary><div><p>Yes. If one wins in booms and the other in recessions, or wins persist, the loss differential is predictable from h_t. You could then switch forecasts to beat both.</p></div></details><details class="qa"><summary>In Table I, the Clark-McCracken test rejects up to 52.5% of the time. Is that a size problem?</summary><div><p>Not exactly: CM tests a different null (equal accuracy at population parameters). It shows that a model-level test favours the larger model even when its estimated forecasts are no better.</p></div></details><details class="qa"><summary>How would you use this paper to check a claim that a deep learning model beats ARIMA for coal prices?</summary><div><p>Collect both out-of-sample error series, form loss differentials and run the unconditional DM/GW t-test (HAC lag τ-1). Optionally run the conditional test with lagged differentials. With few test points, treat p-values cautiously.</p></div></details><details class="qa"><summary>Why might too many variables in h_t hurt the test?</summary><div><p>Irrelevant elements add degrees of freedom to the χ² critical value without adding signal, which dilutes power.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>DMW</b> - Diebold-Mariano (1995) and West (1996): the earlier framework for testing equal predictive ability at population parameters.</div><div><b>GW test</b> - Giacomini-White test of equal (conditional or unconditional) predictive ability of forecasting methods.</div><div><b>CM test</b> - Clark-McCracken (2001) / McCracken (1999) test for nested models with non-standard critical values.</div><div><b>MSE</b> - Mean squared (forecast) error.</div><div><b>HAC</b> - Heteroskedasticity and autocorrelation consistent variance estimator (e.g. Newey-West).</div><div><b>MDS</b> - Martingale difference sequence: a series whose conditional mean given the past is zero.</div><div><b>Linex loss</b> - Asymmetric loss exp(e) - e - 1 that penalises errors in one direction more.</div><div><b>DI</b> - Diffusion indexes: principal-component factors from many predictors (Stock-Watson).</div><div><b>BIC</b> - Bayesian information criterion, used to choose lags and number of factors.</div><div><b>Litterman prior</b> - &#x27;Minnesota&#x27; Bayesian prior shrinking coefficients toward zero/simple dynamics.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../luo-2026-forecasting/luo-2026-forecasting.html">Luo_2026_forecasting</a> - Compares a deep-learning coal price model with ARIMA/VAR/LSTM using RMSE/R² only; the GW/DM test is the tool to check whether those gaps are statistically real.</li><li><a href="../gozali-2026-econometricmodelgoldusingml/gozali-2026-econometricmodelgoldusingml.html">Gozali_2026_EconometricModelGoldUsingML</a> - Ranks 75 gold-price regressions by R²/MAPE on a tiny test set; GW explains why such rankings need formal predictive-ability tests (and enough out-of-sample points).</li><li><a href="../oikonomou-2025-shorttermforecastingbasemetals/oikonomou-2025-shorttermforecastingbasemetals.html">Oikonomou_2025_shorttermForecastingBaseMetals</a> - Short-term forecasting of LME base-metal prices; competing commodity forecasts like these are exactly what DM/GW-type tests are designed to compare.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Granger causality is a predictive notion; GW&#x27;s conditional, time-varying view of relative forecast performance is the forecast-evaluation counterpart of time-varying Granger causality.</li></ul></div></section>
+<footer><div class="wrap">Source: Giacomini_2006_TestsofConditionalPredictive.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Conditional Predictive Ability Tests", "children": [{"label": "Question", "children": [{"label": "Is forecast A really better?", "note": "Out-of-sample test of equal accuracy under a general loss function."}, {"label": "Can we predict the winner?", "note": "Conditional objective: use today's information to forecast which method wins at t+τ."}, {"label": "Valid under misspecification", "note": "Unmodelled dynamics, heterogeneity, wrong functional form, structural breaks."}]}, {"label": "Data", "children": [{"label": "Monte Carlo on real CPI", "note": "Second log difference of US CPI 1959-1998 drives simulated Y_t; 5,000 replications."}, {"label": "Stock-Watson panel", "note": "146 monthly US series, 1959:1-1998:12, T = 468."}, {"label": "Four targets", "note": "IP, real personal income, CPI, PPI; horizons 1, 6, 12 months."}]}, {"label": "Methods", "children": [{"label": "Method-level null hypothesis", "note": "E[L(f̂) - L(ĝ) | G_t] = 0 with estimated, not true, parameters."}, {"label": "Rolling-window asymptotics", "note": "Window m stays finite, test sample n grows: estimation noise never vanishes."}, {"label": "Conditional Wald test", "note": "Regress loss difference on test function h_t; statistic n·Z̄'Ω̂⁻¹Z̄ ~ χ²_q."}, {"label": "Unconditional DM-type t-test", "note": "Mean loss difference over HAC standard error ~ N(0,1)."}, {"label": "Two-step switching rule", "note": "If rejected, choose g when δ̂'h_T > 0, else f."}]}, {"label": "Findings", "children": [{"label": "Correct size, nested models", "note": "2.4%-7.3% rejections vs CM up to 52.5% (Table I)."}, {"label": "Power to detect state dependence", "note": "Conditional test catches regime/persistence effects (Figs 1-2)."}, {"label": "Rolling beats expanding often", "note": "MSE ratios as low as 0.01 (Table II)."}, {"label": "Bayesian shrinkage wins real series", "note": "Prices: AR hard to beat (Tables III-IV)."}, {"label": "Switching rule helps", "note": "26 of 30 cases at least as good (Table V)."}]}, {"label": "Contributions", "children": [{"label": "Evaluate methods, not models", "note": "Includes estimator and window choice."}, {"label": "One test for nested/non-nested", "note": "Non-vanishing estimation error avoids singular variance."}, {"label": "Any estimator allowed", "note": "Bayesian, semi- and non-parametric forecasts."}, {"label": "Easy regression implementation", "note": "n·R² from an artificial regression."}]}, {"label": "Limitations", "children": [{"label": "No expanding windows", "note": "Ruled out by assumption (except discounted weights)."}, {"label": "Test-function choice matters", "note": "Power only in directions included in h_t."}, {"label": "Unit roots excluded", "note": "Short-memory data assumed; difference series first."}, {"label": "Unconditional HAC sensitivity", "note": "Over-rejects with highly autocorrelated loss differences."}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "H0 conditional", "note": "E[ΔL_{m,t+τ} | F_t] = 0: no current information predicts the winner."}, {"label": "H0 unconditional", "note": "E[ΔL_{m,t+τ}] = 0: equal accuracy on average (DM-type)."}, {"label": "Alternative", "note": "Loss differences correlate with test function h_t."}]}, {"label": "Research design", "children": [{"label": "Theory: asymptotic tests", "note": "Theorems 1-4 give null distributions and consistency."}, {"label": "Monte Carlo: size", "note": "Nested models with equal expected loss by construction."}, {"label": "Monte Carlo: power", "note": "AR(1) loss differences; two-state economy."}, {"label": "Empirical horse race", "note": "5 methods x 4 targets x 3 horizons."}]}, {"label": "Data preparation", "children": [{"label": "Stock-Watson transformations", "note": "Each series made stationary as in SW Appendix B."}, {"label": "Collinearity averaging", "note": "Groups with correlation > 0.98 averaged -> 130 regressors."}, {"label": "Rolling window m = 150+τ", "note": "First sample 1960:1-1972:6+τ; n = 318-τ forecasts."}]}, {"label": "Estimation / identification", "children": [{"label": "Forecasting methods", "children": [{"label": "Sequential selection (Seq.)", "note": "Simplified Hoover-Perez; tests at α = 0.01."}, {"label": "Diffusion indexes (DI)", "note": "PCA factors (1-12) + lags, chosen by BIC."}, {"label": "Bayesian shrinkage (Bay)", "note": "Litterman prior, w = λ = 0.2."}, {"label": "AR and random walk", "note": "Benchmarks; AR lags 0-6 by BIC."}]}, {"label": "Loss differences", "note": "Squared error loss; linex in simulations."}, {"label": "Test statistics", "children": [{"label": "Conditional Wald", "note": "h_t = (1, ΔL_t)'; χ²_2 critical values."}, {"label": "Unconditional t", "note": "HAC with truncation lag τ-1."}]}]}, {"label": "Validation & robustness", "children": [{"label": "Size vs Clark-McCracken", "note": "GW near 5%; CM up to 52.5%."}, {"label": "Linex loss check", "note": "Slightly oversized, 4.6%-7.7%."}, {"label": "Multiple comparisons", "note": "Hochberg-Bonferroni p-value bounds."}, {"label": "Rolling vs expanding MSE", "note": "Table II ratios."}]}, {"label": "Inference & interpretation", "children": [{"label": "Pairwise p-values", "note": "Tables III (conditional) and IV (unconditional)."}, {"label": "Win frequency I_{n,c}", "note": "Share of periods the rule picks the column method."}, {"label": "Hybrid forecast check", "note": "26/30 cases at least as accurate (Table V)."}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'giacomini-2006-testsofconditionalpredictive-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'giacomini-2006-testsofconditionalpredictive-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

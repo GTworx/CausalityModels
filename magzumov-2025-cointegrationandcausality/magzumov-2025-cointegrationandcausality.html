@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causality tests for the minerals industry - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Mineral economics / mining engineering</div>
+  <h1>Cointegration and causality testing in time series for multivariate analysis through minerals industry case studies</h1>
+  <div class="by">Zhanbolat Magzumov, Mustafa Kumral · Mineral Economics, 38, 21-35 (published online 2024) · 2025 · <a href="https://doi.org/10.1007/s13563-024-00435-0" style="color:#fff">doi:10.1007/s13563-024-00435-0</a></div>
+  <div class="tags"><span class="tag m">Granger causality</span><span class="tag m">Cointegration</span><span class="tag m">VAR</span><span class="tag m">Toda-Yamamoto causality</span><span class="tag m">Variable-lag Granger causality</span><span class="tag">Nickel</span><span class="tag">Base metals</span><span class="tag">Government bonds</span><span class="tag">Mineral processing</span><span class="tag">SAG mill throughput</span><span class="tag">Applied (method comparison)</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">The authors compare four tools - Johansen cointegration, classic Granger causality (GC), Toda-Yamamoto (TY) causality and variable-lag Granger causality (VLGC) - on two mining problems: what drives the nickel price (198 monthly observations, 2005-2022) and what drives SAG-mill throughput at a real mine (2018-2020). The tests often disagree: GC finds the most links, TY and VLGC fewer, so the paper argues that mining analysts should use several causality tests together rather than rely on correlations.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Can cointegration and causality tests (GC, TY, VLGC) reveal useful, directional relationships between variables in the minerals industry - for commodity prices and for plant operations - and how do the tests compare?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Case 1 sample</div><div class="v">198 months</div><div class=nt>Oct 2005 - Mar 2022; nickel vs 8 variables; CPI-deflated</div></div><div class="stat"><div class="l">Case 2 sample</div><div class="v">Jan 2018 - Feb 2020</div><div class=nt>16 mine/plant variables; frequency not stated; confidential</div></div><div class="stat"><div class="l">Cointegration</div><div class="v">4 vectors</div><div class=nt>Johansen trace test, 9 price variables (Table 3); max-eigenvalue says 2</div></div><div class="stat"><div class="l">Strongest GC</div><div class="v">Zn -&gt; Ni, F = 15.05</div><div class=nt>p = 0.0001 (Table 5)</div></div><div class="stat"><div class="l">Placebo</div><div class="v">Coffee: no link</div><div class=nt>Not GC (p = 0.078/0.501) nor TY (p = 0.105/0.451)</div></div><div class="stat"><div class="l">Throughput driver (TY)</div><div class="v">Mill rotation, chi2 = 46.4</div><div class=nt>p &lt; 0.001 (Table 11)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Two case studies. <b>Case 1 (market data):</b> monthly nickel price and eight candidate related variables - three base metals, Brent oil, coffee futures (deliberately unrelated, a placebo to detect spurious causality) and 10-year government bond prices of Australia, Canada and the US (major nickel-producing economies). Prices deflated by US CPI (base March 2021), all in US$. <b>Case 2 (operational data):</b> a mine and processing plant data set linking ore properties, blast fragmentation and SAG (semi-autogenous grinding) mill operating variables to plant throughput; frequency and number of observations are not reported and the data are confidential.</p><div class="var"><b>Period</b><span>Case 1: Oct 2005 - Mar 2022 (198 obs). Case 2: 20 Jan 2018 - 20 Feb 2020</span></div><div class="var"><b>Frequency</b><span>Case 1 monthly; Case 2 not stated (&#x27;continuous&#x27; plant data)</span></div><div class="var"><b>Ni, Cu, Pb, Zn</b><span>LME prices, deflated (Case 1)</span></div><div class="var"><b>Brent oil</b><span>US EIA (Case 1)</span></div><div class="var"><b>Coffee futures</b><span>Placebo &#x27;spurious&#x27; variable (Case 1)</span></div><div class="var"><b>Aus10, Ca10, US10</b><span>10-year government bond prices (Case 1)</span></div><div class="var"><b>Ore properties</b><span>Intrusive A, intrusive B, actinolite-tremolite, serpentine-magnetite, hardness (Case 2)</span></div><div class="var"><b>Plant feed size</b><span>F80, fines (&lt;2.5 cm), intermediate (2.5-10 cm), coarse (&gt;10 cm) (Case 2)</span></div><div class="var"><b>SAG mill operations</b><span>Throughput (t/h), power (MW), discharge pressure (kPa), rotation (rpm), crusher output, recycled material (Case 2)</span></div><div class="var"><b>Sources</b><span>London Metal Exchange, US Energy Information Administration, US Bureau of Labor Statistics (CPI), Mine SAG-mill plant information system (confidential)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Nickel and its drivers share a long-run equilibrium</div><div class="dt">All nine price variables are I(1) (Table 1). The Johansen trace test finds four cointegrating relations (r &lt;= 3: 120.77 vs 5% critical value 117.71, p = 0.032), the max-eigenvalue test two; the authors follow the trace test.</div><div class=ev>Evidence: Tables 1, 3, 4</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Classic GC: zinc and bond prices lead nickel</div><div class="dt">Zn -&gt; Ni (F = 15.05, p = 0.0001), Ca10 -&gt; Ni (F = 9.43, p = 0.0001), US10 -&gt; Ni (F = 9.34, p = 0.0001), Ni &lt;-&gt; Aus10, and Ni -&gt; Pb (F = 6.64, p = 0.002), Ni -&gt; Brent oil (F = 4.78, p = 0.010). No GC link with copper or coffee.</div><div class=ev>Evidence: Table 5</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Different tests, different answers for nickel</div><div class="dt">TY finds two-way links Ni &lt;-&gt; Pb and Ni &lt;-&gt; Zn, Ni -&gt; Cu (chi2 = 17.29, p = 0.016) and all three bond prices -&gt; Ni, but no oil link. VLGC finds only Zn, Ca10 and US10 -&gt; Ni. Zn -&gt; Ni and Ca10/US10 -&gt; Ni are the links all three tests agree on.</div><div class=ev>Evidence: Tables 5-7</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Placebo coffee shows no causality</div><div class="dt">Coffee futures, chosen to be unrelated to nickel, show no GC (p = 0.078 and 0.501) or TY (p = 0.105 and 0.451) link, which the authors read as evidence that the tests can separate genuine from spurious links - although correlation with metals was positive (Fig. 4).</div><div class=ev>Evidence: Tables 5, 6; Fig. 4</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Mill operating variables drive throughput</div><div class="dt">GC finds many two-way links (e.g. rotation -&gt; throughput F = 17.13, power -&gt; throughput F = 9.50). TY keeps only SAG-mill variables: rotation (chi2 = 46.4), power (23.4), crusher output (6.4, p = 0.040) -&gt; throughput, and throughput -&gt; discharge pressure (23.1). VLGC detects intrusive B ore -&gt; throughput (p = 0.0037).</div><div class=ev>Evidence: Tables 10, 11; Case Study 2 text</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>Side-by-side comparison of cointegration, GC, Toda-Yamamoto and variable-lag Granger causality on the same mining data sets.</li><li>First application of VLGC (dynamic-time-warping-based causality) in the minerals industry, to the authors&#x27; knowledge.</li><li>Quantifies causal (predictive) relationships between nickel and other base metals, oil and producer-country bond prices, including a placebo variable.</li><li>Shows that causality tests can uncover operational drivers of SAG-mill throughput that a correlation matrix does not reveal.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Do not base risk or valuation assumptions on correlation matrices alone; test for lead-lag direction and long-run ties.</li><li>Run more than one causality test; trust links that survive GC, TY and VLGC (here zinc and North American bonds -&gt; nickel).</li><li>Include a placebo variable to check that your tests do not flag unrelated series.</li><li>Check stationarity and lag length first - they change which tests are valid and what they find.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Mine valuation, risk analysis and plant optimisation all rely on how variables move together, yet the industry mostly uses correlation, which is instantaneous, symmetric and can be spurious. A strong correlation does not say which variable leads, and a weak correlation can hide a delayed but important effect. Causality tests based on time ordering can tell a planner whether, say, bond yields lead nickel prices, or whether ore hardness or mill speed drives throughput - information that changes forecasts, hedges and operating set-points (source: Magzumov_2025_CointegrationandCausality.pdf, Introduction).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Correlation versus causality</h4><p><span class="k">In plain words</span>Correlation measures how strongly two variables move together at the same moment. It says nothing about which one leads, and it can be produced by a shared trend or a third factor.</p><p><span class="k">Intuition</span>Ice-cream sales and drownings are correlated because both rise in summer, not because one causes the other.</p><div class="formula">ρ_XY = cov(X, Y) / (σ_X σ_Y)</div><div class="here"><span class="k">In this paper</span>Case 1 shows high correlations among metals and with coffee (Fig. 4), yet coffee has no causal link with nickel; in Case 2 the correlation matrix shows no throughput links (Fig. 6), yet causality tests find several.</div></div><div class="card concept"><h4>Stationarity and order of integration I(d)</h4><p><span class="k">In plain words</span>A stationary series has stable mean and variance. A series that must be differenced d times to become stationary is integrated of order d, I(d). Unit-root tests such as ADF check this.</p><p><span class="k">Intuition</span>A price that drifts like a random walk is I(1): its level wanders, but its month-to-month change is stable.</p><div class="formula">x ~ I(1) if Δx_t = x_t - x_t-1 is stationary</div><div class="here"><span class="k">In this paper</span>Case 1 prices are I(1) (Table 1), so cointegration and lag-augmented tests are relevant; Case 2 plant data are stationary in levels (Table 8), so no cointegration test is needed.</div></div><div class="card concept"><h4>Cointegration (Johansen test)</h4><p><span class="k">In plain words</span>Two or more I(1) series are cointegrated if some weighted combination of them is stationary: they can wander individually but not drift apart forever. Johansen&#x27;s test estimates how many such long-run relations (the rank r) exist.</p><p><span class="k">Intuition</span>A drunk walking a dog on a leash: each path wanders, but the distance between them stays bounded.</p><div class="formula">x, y ~ CI(d, b) if αx + βy ~ I(d - b), b &gt; 0; trace statistic tests H0: rank &lt;= r</div><div class="here"><span class="k">In this paper</span>The trace test finds four cointegrating relations among the nine Case 1 prices (Table 3), indicating long-run ties between nickel, other metals, oil and bonds.</div></div><div class="card concept"><h4>Granger causality (GC)</h4><p><span class="k">In plain words</span>X Granger-causes Y if adding past values of X to a model with past values of Y significantly reduces forecast error. It is tested by comparing a restricted and an unrestricted regression with an F-test.</p><p><span class="k">Intuition</span>If knowing last month&#x27;s zinc price helps you predict this month&#x27;s nickel price better than nickel&#x27;s own history, zinc Granger-causes nickel.</p><div class="formula">Y_t = Σ a_i Y_t-i + Σ b_j X_t-j + ε_t ; F = [(SSR_R - SSR_U)/p] / [SSR_U/(N - 2p - 1)]</div><div class="here"><span class="k">In this paper</span>Applied pairwise between nickel (or throughput) and each candidate, at lag 2 (Case 1) or lag 1 (Case 2), Tables 5 and 10.</div></div><div class="card concept"><h4>Toda-Yamamoto (TY) causality</h4><p><span class="k">In plain words</span>TY fits a VAR in levels with k + dmax lags, where dmax is the highest order of integration, and tests only the first k lags with a Wald test. The extra lags make the test&#x27;s chi-square distribution valid whatever the integration or cointegration status.</p><p><span class="k">Intuition</span>Like adding ballast to a boat: the extra lags carry the trending behaviour so the test on the real lags stays stable.</p><div class="formula">X_t = α_0 + Σ_{i=1..k+d} α_1i X_t-i + Σ_{j=1..k+d} α_2j Y_t-j + η_t ; Wald test on α_2j, j = 1..k</div><div class="here"><span class="k">In this paper</span>TY finds bidirectional Ni-Pb and Ni-Zn links and bonds -&gt; Ni in Case 1 (Table 6), and only mill operating variables -&gt; throughput in Case 2 (Table 11). Note: TY is still a linear, parametric test, despite the paper describing it as nonparametric.</div></div><div class="card concept"><h4>Variable-lag Granger causality and dynamic time warping</h4><p><span class="k">In plain words</span>VLGC relaxes the fixed-lag assumption: dynamic time warping (DTW) stretches and compresses the time axis of one series to best match the other, so the delay between cause and effect may vary. Causality is then judged by whether the aligned past of X improves the fit of Y (via BIC).</p><p><span class="k">Intuition</span>Matching two people saying the same sentence at different speeds: DTW lines up the words even if one speaker pauses longer.</p><div class="formula">r*_YX = Y(t) - Σ_{i=1..δmax} (α_i Y(t-i) + β_i X*(t-i)), X* = DTW-aligned X</div><div class="here"><span class="k">In this paper</span>VLGC finds Zn, Ca10 and US10 -&gt; Ni (Table 7) and intrusive B ore -&gt; throughput (p = 0.0037), a link GC and TY missed.</div></div><div class="card concept"><h4>Lag-length selection (AIC, BIC, HQ)</h4><p><span class="k">In plain words</span>Information criteria trade off fit against number of parameters; the lag with the lowest criterion is chosen. BIC penalises extra lags most, AIC least.</p><p><span class="k">Intuition</span>Choosing how far back to look: too short misses delayed effects, too long fits noise.</p><div class="formula">BIC = -2 ln L + k ln N ; AIC = -2 ln L + 2k</div><div class="here"><span class="k">In this paper</span>AIC picks lag 6 vs BIC/HQ lag 2 in Case 1 (Table 2); AIC lag 2 vs BIC/HQ lag 1 in Case 2 (Table 9). Shorter lags chosen.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Mining is capital-intensive and exposed to price, financial, geological and operational uncertainty. Mine valuation and risk models need to know how inputs relate: does the nickel price follow other metals, oil or interest rates? Which plant variables actually drive throughput? The paper argues that the industry&#x27;s habit of reading correlation matrices can mislead decisions, and demonstrates how time-ordered causality tests give direction and timing (source: Magzumov_2025_CointegrationandCausality.pdf).</p><p>Comminution (crushing and grinding) uses roughly half of a mine&#x27;s energy, according to Norgate &amp; Haque (2010) as cited in the paper, so knowing which controllable mill settings drive throughput has direct cost implications.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">M</div><div><b>Mining company strategists and valuation teams</b><span>Use cointegration and causal links (e.g. zinc and bond prices leading nickel) to build more realistic correlated price scenarios for NPV and risk models.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity traders and analysts</b><span>Treat zinc -&gt; nickel and producer-country bond -&gt; nickel as candidate leading indicators, checked across several tests before use.</span></div></div><div class="stake"><div class="ico">P</div><div><b>Plant metallurgists and mill operators</b><span>Focus control on SAG-mill rotation speed, power and crusher output, which TY identifies as throughput drivers; monitor intrusive B ore, which VLGC flags.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Mine planners and blasting engineers</b><span>Fragmentation (F80, fines) shows two-way GC links with throughput, supporting blast design as a lever on mill performance.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Recognise that different tests give different answers; use agreement across tests as a robustness filter before acting.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which leading indicators to include in nickel price forecasting and hedging models</li><li>Which mill set-points (rotation, power) to prioritise in throughput optimisation</li><li>Whether ore-type scheduling (e.g. intrusive B blending) is needed to protect throughput</li><li>Whether to replace correlation-based assumptions in valuation and risk models with causality-informed ones</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Frame the target and candidate drivers</h4><p class="what">Case 1: nickel price with eight candidates (Cu, Pb, Zn, Brent, coffee placebo, three 10-year bond prices). Case 2: SAG-mill throughput with 15 ore, fragmentation and mill variables.</p><p class="why"><b>Why:</b> Causality tests answer pairwise questions about a target; including a deliberately irrelevant placebo (coffee) gives a built-in check for spurious findings.</p><div class="tools"><span class="chip">LME</span><span class="chip">EIA</span><span class="chip">BLS CPI</span><span class="chip">Plant information system</span></div><div class="out"><b>Output →</b> Two multivariate time-series data sets</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Test for unit roots</h4><p class="what">Apply the augmented Dickey-Fuller test (intercept, and trend + intercept) in levels and first differences.</p><p class="why"><b>Why:</b> Classic GC and the Johansen procedure need to know the integration order; regressing trending series on each other gives spurious results.</p><div class="tools"><span class="chip">ADF</span></div><div class="out"><b>Output →</b> Case 1: all I(1) (Table 1). Case 2: all stationary in levels (Table 8)</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Choose the lag length</h4><p class="what">Compare AIC, BIC and Hannan-Quinn up to lag 6 (Case 1) or 7 (Case 2); take the lag two criteria agree on.</p><p class="why"><b>Why:</b> GC results change with the lag; too few lags miss effects, too many waste degrees of freedom and invite overfitting or p-hacking.</p><div class="tools"><span class="chip">AIC</span><span class="chip">BIC</span><span class="chip">HQC</span></div><div class="out"><b>Output →</b> Lag 2 for Case 1 (Table 2), lag 1 for Case 2 (Table 9)</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Test for cointegration (Case 1 only)</h4><p class="what">Johansen trace and maximum-eigenvalue tests on the nine I(1) prices; estimate the cointegrating vector normalised on nickel.</p><p class="why"><b>Why:</b> Cointegration reveals whether non-stationary prices are tied by a long-run equilibrium; it is not run in Case 2 because those data are already stationary.</p><div class="tools"><span class="chip">Johansen trace</span><span class="chip">Max-eigenvalue</span></div><div class="out"><b>Output →</b> Trace: 4 cointegrating relations; max-eigen: 2; trace adopted (Tables 3-4)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Run classic Granger causality</h4><p class="what">For each pair, fit a restricted model (own lags) and an unrestricted model (own lags + lags of the other variable) and compare them with an F-test, in both directions.</p><p class="why"><b>Why:</b> The baseline: if adding X&#x27;s past significantly reduces forecast errors of Y, X Granger-causes Y.</p><div class="tools"><span class="chip">EViews</span><span class="chip">F-test</span></div><div class="out"><b>Output →</b> Tables 5 and 10</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Run Toda-Yamamoto causality</h4><p class="what">Fit a VAR in levels with k + dmax lags (k optimal lag, dmax maximum integration order) and apply a modified Wald test to the first k lags only.</p><p class="why"><b>Why:</b> TY stays valid whether variables are stationary, integrated or cointegrated, removing the risk that a wrong pre-test invalidates the causality test.</p><div class="tools"><span class="chip">VAR</span><span class="chip">Modified Wald (chi-square)</span></div><div class="out"><b>Output →</b> Tables 6 and 11</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Run variable-lag Granger causality</h4><p class="what">Align the two series with dynamic time warping to allow the delay between cause and effect to vary, regress on the aligned lags, and compare residual fits via BIC.</p><p class="why"><b>Why:</b> Real effects in markets and plants may arrive after varying delays; a fixed-lag test can miss them.</p><div class="tools"><span class="chip">R package VLGC</span><span class="chip">Dynamic time warping</span><span class="chip">BIC</span></div><div class="out"><b>Output →</b> Table 7 (Case 1); intrusive B -&gt; throughput, p = 0.0037 (Case 2)</div></div><div class="step" style="--sc:var(--c7)"><div class="sn">8</div><h4>Compare and interpret</h4><p class="what">Contrast the links each test finds, check the placebo, and separate controllable (mill) from uncontrollable (geology) drivers.</p><p class="why"><b>Why:</b> Agreement across tests strengthens a finding; disagreement signals sensitivity to assumptions about lags, linearity and stationarity.</p><div class="tools"><span class="chip">Expert judgment</span></div><div class="out"><b>Output →</b> Recommendation to use GC, TY and VLGC jointly</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Johansen trace test result (4 vectors)</td><td>Maximum-eigenvalue result (2 vectors)</td><td>The two tests disagree; following Cheung &amp; Lai (1993) and Lutkepohl et al. (2001), the trace test is preferred, with small samples and skewed size distributions cited as reasons for the discrepancy.</td></tr><tr><td>Lag 2 (Case 1) and lag 1 (Case 2)</td><td>AIC choice (lag 6 and lag 2)</td><td>BIC and Hannan-Quinn agreed on the shorter lag, and smaller lags are recommended for short samples (198 months) to avoid overfitting.</td></tr><tr><td>Toda-Yamamoto alongside classic GC</td><td>GC on differenced data only</td><td>With cointegrated I(1) data, GC on differences ignores the long-run link; TY&#x27;s lag augmentation gives a valid Wald test in levels regardless of integration or cointegration.</td></tr><tr><td>Variable-lag GC with dynamic time warping</td><td>Fixed-lag GC only</td><td>Cause-effect delays in mining (e.g. ore change reaching the mill) need not be constant; VLGC lets the lag vary over time.</td></tr><tr><td>Coffee futures as a placebo variable</td><td>No negative control</td><td>A variable with no plausible link to nickel should not show causality; if it did, the tests would be producing spurious results.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>Why not just correlations?</b> Correlation tells you that two variables move together at the same time, but not which one leads, and it can be created by a shared trend. The paper&#x27;s idea is to use time order: a cause must come before its effect and carry information the effect does not already contain. That is Granger&#x27;s definition.</p><p><b>Step 1 - check whether the data trend.</b> The augmented Dickey-Fuller test is applied in levels and first differences. In Case 1 all nine monthly prices (nickel, copper, lead, zinc, Brent, coffee, three bond prices) are non-stationary in levels and stationary after differencing, i.e. I(1) (Table 1). In Case 2 all plant variables are already stationary (Table 8). This step decides which tests are valid: classic GC needs stationary inputs, cointegration only makes sense for I(1) data.</p><p><b>Step 2 - choose how many lags to look back.</b> AIC, BIC and Hannan-Quinn are compared. When two of the three agree, that lag is used: lag 2 for the monthly prices, lag 1 for the plant data. Results of causality tests depend on this choice, so it is made before testing.</p><p><b>Step 3 - test for a long-run equilibrium (Case 1).</b> The Johansen procedure estimates how many independent stationary combinations exist among the nine I(1) prices. The trace test says four, the maximum-eigenvalue test two; the authors follow the trace test, citing literature on small samples. A long-run relation means the prices cannot drift apart indefinitely, which is also a hint that some Granger causality must exist in at least one direction.</p><p><b>Step 4 - classic Granger causality.</b> For each pair the authors fit a restricted regression of Y on its own lags and an unrestricted one that adds lags of X, then compare the residual sums of squares with an F-test. Rejecting the null means X helps forecast Y. In Case 1 this is done on the differenced (stationary) data, and in both directions.</p><p><b>Step 5 - Toda-Yamamoto.</b> A weakness of Step 4 is that it relies on correct pre-tests, and differencing throws away long-run information. TY instead estimates a VAR in levels with k + dmax lags (here dmax = 1 for I(1) prices) and Wald-tests only the first k. The extra lag keeps the chi-square distribution valid whatever the integration or cointegration status.</p><p><b>Step 6 - variable-lag Granger causality.</b> Both GC and TY assume a fixed delay. VLGC first aligns the two series with dynamic time warping, which can stretch time so that a cause that sometimes acts after one period and sometimes after three is still matched. A regression on the aligned past is compared with the baseline using BIC.</p><p><b>Step 7 - compare and sanity-check.</b> The coffee placebo should show no causality; it does not, which supports the tests. Links found by several tests (Zn -&gt; Ni, Ca10/US10 -&gt; Ni) are treated as most credible, and in Case 2 the authors separate controllable mill variables from uncontrollable geology when interpreting results.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Nickel (Case 1).</b> The long-run picture is one of strong ties: four cointegrating relations (Table 3). In the vector normalised on nickel (Table 4), copper and the US bond carry one sign and the other variables the opposite sign; the authors read copper and US bonds as positively associated with nickel. Short-run causality depends on the test. Classic GC (Table 5) says zinc leads nickel (F = 15.05), Canadian and US bonds lead nickel (F about 9.4, p = 0.0001), nickel leads lead and oil, and nickel and Australian bonds lead each other. TY (Table 6) adds two-way nickel-lead and nickel-zinc links and nickel -&gt; copper, confirms bonds -&gt; nickel, but drops oil. VLGC (Table 7) keeps only zinc, Canadian and US bonds -&gt; nickel. The consistent message across all three tests is that <b>zinc and North American bond prices lead nickel</b>.</p><p>The authors themselves suspect the bond links may be spurious: before and during the 2008 crisis nickel collapsed while investors fled to safe-haven bonds, and later both rose for different reasons. The coffee placebo shows no causality under GC or TY, which supports the tests&#x27; ability to reject unrelated variables.</p><p><b>Mill throughput (Case 2).</b> GC (Table 10) finds many links, often two-way: fragmentation (F80, fines) and almost all mill variables with throughput, and two ore types (intrusive A, actinolite-tremolite) -&gt; throughput. TY (Table 11) is much stricter: only mill rotation (chi2 = 46.4), power (23.4) and crusher output (6.4) -&gt; throughput, and throughput -&gt; discharge pressure (23.1). VLGC, applied only to the ore type the company suspected, finds intrusive B -&gt; throughput (p = 0.0037) although GC (p = 0.906) and TY (p = 0.298) did not. The practical reading: controllable mill settings are the dominant short-run levers, and the tests disagree enough that no single test should be trusted alone.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Author: the tests are applied to historical data and statistical methods cannot fully capture true causal mechanisms; they should be combined with other tools. Bayesian networks and Bayesian causal methods are proposed as next steps.</li><li>Author: VLGC is computationally heavier, can overfit with poor lag choices and can produce false positives; TY tends to overfit and is inefficient in small samples.</li><li>Reviewer: all causality tests are bivariate, so common drivers (global demand, the US dollar, the 2008 crisis) can create apparent links; the authors&#x27; own spurious-bond story illustrates this. A multivariate conditional approach would be more convincing.</li><li>Reviewer: many pairwise tests (16 in Case 1, about 30 in Case 2, per method) are run without correcting for multiple testing; several p-values are near 0.03-0.05.</li><li>Reviewer: some method descriptions are inaccurate - Toda-Yamamoto is a linear, parametric VAR-based Wald test, not nonparametric, and it does not detect nonlinear relationships as the conclusions suggest.</li><li>Reviewer: with cointegrated I(1) prices, GC on differenced data omits the error-correction term and can miss long-run causality; a VECM-based test would be the standard alternative.</li><li>Reviewer: in Case 2 all variables are I(0), so dmax = 0 and TY should essentially coincide with a levels VAR Granger test; the large differences between Tables 10 and 11 are not explained (different system size or lags may be the reason).</li><li>Reviewer: Case 2 reports no sampling frequency or number of observations, the text mentions five rock types but lists four, the GC table omits the coarse-size row, and the data are confidential, so results cannot be replicated. Lead and zinc levels look trend-stationary in the ADF trend specification (p = 0.006), which is not discussed.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Do not base risk or valuation assumptions on correlation matrices alone; test for lead-lag direction and long-run ties.</li><li>Run more than one causality test; trust links that survive GC, TY and VLGC (here zinc and North American bonds -&gt; nickel).</li><li>Include a placebo variable to check that your tests do not flag unrelated series.</li><li>Check stationarity and lag length first - they change which tests are valid and what they find.</li><li>In plant optimisation, causality tests can point to controllable levers (mill rotation, power, crusher output) even when correlations look weak.</li><li>Treat Granger-type results as predictive evidence, then confirm with domain knowledge or structural (e.g. Bayesian network) models before acting.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why do the authors not run a cointegration test in Case 2?</summary><div><p>All plant variables are stationary in levels (Table 8). Cointegration is only defined for non-stationary (integrated) series that share a common stochastic trend.</p></div></details><details class="qa"><summary>Why might Toda-Yamamoto find a nickel -&gt; copper link that classic GC misses?</summary><div><p>GC was run on differenced data, discarding long-run (levels) information; TY works in levels with lag augmentation, so it can pick up causality that operates through the long-run relationship.</p></div></details><details class="qa"><summary>What does the coffee placebo test, and what would a significant coffee -&gt; nickel result have meant?</summary><div><p>It tests whether the procedures produce spurious causality. A significant result would suggest the tests flag unrelated series, e.g. because of shared trends or the 2008 crisis.</p></div></details><details class="qa"><summary>Why could Canadian and US bond prices appear to Granger-cause nickel without any real causal mechanism?</summary><div><p>Both reacted to the 2008 crisis at different speeds - bonds rose quickly as safe havens, nickel fell and recovered later - so bond movements predict nickel through timing of a common shock, not a direct effect.</p></div></details><details class="qa"><summary>What advantage does dynamic time warping give VLGC?</summary><div><p>It allows the delay between cause and effect to vary over time, matching patterns that occur faster or slower in one series, which a fixed-lag GC test would miss.</p></div></details><details class="qa"><summary>If GC finds many throughput drivers but TY only mill variables, which would you act on first, and why?</summary><div><p>The links supported by the stricter TY test and that are controllable - rotation speed, power, crusher output - because they are more robust and can actually be changed by operators.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>GC</b> - Granger causality: past X improves the forecast of Y.</div><div><b>TY</b> - Toda-Yamamoto causality test: Wald test in a lag-augmented VAR(k + dmax) in levels.</div><div><b>VLGC</b> - Variable-lag Granger causality using dynamic time warping alignment (Amornbunchornvej et al., 2019).</div><div><b>DTW</b> - Dynamic time warping: algorithm that aligns two series by stretching the time axis.</div><div><b>ADF</b> - Augmented Dickey-Fuller unit-root test.</div><div><b>SAG mill</b> - Semi-autogenous grinding mill, the main grinding unit in many concentrators.</div><div><b>F80</b> - Particle size through which 80% of the mill feed passes.</div><div><b>AIC / BIC / HQC</b> - Akaike, Bayesian (Schwarz) and Hannan-Quinn information criteria for lag selection.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../esposti-2024-whomovefirstresourceprice/esposti-2024-whomovefirstresourceprice.html">Esposti_2024_WhoMoveFirstResourcePrice</a> - Uses the same lag-augmented VAR idea as Toda-Yamamoto but makes it time-varying and adds bootstrap critical values; also studies base-metal price causality, including nickel, copper and zinc.</li><li><a href="../jin-xu-2024-causalityoftenmajorsteels/jin-xu-2024-causalityoftenmajorsteels.html">Jin_Xu_2024_CausalityOfTenMajorSteels</a> - Another metals-pricing study combining cointegration (VECM) with causal analysis, going beyond Granger tests to contemporaneous causal graphs (PC, LiNGAM).</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Time-varying Granger causality on gold; extends the fixed-sample Granger and Toda-Yamamoto tests used here.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Multivariate causal discovery (PCMCI) that conditions on other variables, addressing the bivariate confounding problem of pairwise GC tests used here.</li><li><a href="../kim-topal-2022-relationshipironwithothers/kim-topal-2022-relationshipironwithothers.html">Kim_Topal_2022_RelationshipIronWithOthers</a> - Mining-economics study of relationships between a mined commodity (iron ore) and other variables; same applied audience.</li><li><a href="../haquetopal-2015-relationshipgoldandau/haquetopal-2015-relationshipgoldandau.html">HaqueTopal_2015_RelationshipGoldandAU</a> - Mining-economics study of a commodity price and a macro-financial variable relationship, similar in spirit to the nickel-bond analysis.</li></ul></div></section>
+<footer><div class="wrap">Source: Magzumov_2025_CointegrationandCausality.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Causality tests for mining", "children": [{"label": "Question", "children": [{"label": "Correlation is not enough", "note": "Instantaneous, symmetric, can be spurious"}, {"label": "Which variables lead which?", "note": "Direction and lag of relationships"}, {"label": "Which test works best?", "note": "Compare cointegration, GC, TY, VLGC"}]}, {"label": "Data", "children": [{"label": "Case 1: nickel market", "children": [{"label": "198 monthly obs, 2005-2022", "note": "Oct 2005 - Mar 2022, CPI-deflated"}, {"label": "Cu, Pb, Zn, Brent oil", "note": "LME and EIA prices"}, {"label": "Aus, Can, US 10y bonds", "note": "Nickel-producer economies"}, {"label": "Coffee as placebo", "note": "Should show no causality"}]}, {"label": "Case 2: mine and SAG mill", "children": [{"label": "Ore type and hardness", "note": "Geology, not controllable"}, {"label": "Blast fragmentation sizes", "note": "F80, fines, intermediate, coarse"}, {"label": "Mill operating variables", "note": "Power, pressure, rotation, crusher, recycle"}]}]}, {"label": "Methods", "children": [{"label": "ADF unit-root tests", "note": "Decide levels vs differences"}, {"label": "Lag choice AIC/BIC/HQ", "note": "Lag 2 (Case 1), lag 1 (Case 2)"}, {"label": "Johansen cointegration", "note": "Trace and max-eigenvalue"}, {"label": "Granger causality (F-test)", "note": "Pairwise, on differenced data"}, {"label": "Toda-Yamamoto (Wald)", "note": "VAR(k + dmax) in levels"}, {"label": "Variable-lag GC", "note": "Dynamic time warping alignment, BIC"}]}, {"label": "Findings", "children": [{"label": "4 cointegrating vectors (trace)", "note": "Long-run links among 9 prices"}, {"label": "Zn and bonds lead Ni", "note": "Agreed by GC, TY and VLGC"}, {"label": "Coffee placebo: no link", "note": "Supports test validity"}, {"label": "GC finds most links", "note": "TY and VLGC are stricter"}, {"label": "Mill variables drive throughput", "note": "Rotation, power, crusher output (TY)"}, {"label": "Intrusive B -> throughput (VLGC)", "note": "Missed by GC and TY"}]}, {"label": "Contributions", "children": [{"label": "Four-test comparison in mining", "note": "Same data, different answers"}, {"label": "First VLGC use in minerals", "note": "Variable lags via DTW"}, {"label": "Operational causality example", "note": "Plant data, not just prices"}]}, {"label": "Limitations", "children": [{"label": "Bivariate tests only", "note": "Omitted common drivers"}, {"label": "No multiple-testing control", "note": "Many pairwise p-values"}, {"label": "Some method claims imprecise", "note": "TY is linear and parametric"}, {"label": "Case 2 details missing", "note": "Frequency, sample size, confidential"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "H0: X does not GC Y", "note": "Lagged X adds nothing to Y forecast"}, {"label": "H0: no cointegration (rank 0)", "note": "No long-run equilibrium"}, {"label": "Placebo hypothesis", "note": "Coffee should not cause nickel"}]}, {"label": "Research design", "children": [{"label": "Two case studies", "note": "Market prices and plant operations"}, {"label": "Target variable per case", "note": "Nickel price; SAG throughput"}, {"label": "Four tests on same data", "note": "Compare agreement and disagreement"}]}, {"label": "Data preparation", "children": [{"label": "CPI deflation, US$", "note": "Base March 2021 (Case 1)"}, {"label": "ADF in levels and differences", "children": [{"label": "Case 1: all I(1)", "note": "Stationary after differencing (Table 1)"}, {"label": "Case 2: all I(0)", "note": "Stationary in levels (Table 8)"}]}, {"label": "Correlation matrices", "note": "Benchmark to compare with causality"}]}, {"label": "Estimation / identification", "children": [{"label": "Lag selection", "children": [{"label": "Case 1: AIC 6, BIC/HQ 2", "note": "Lag 2 chosen (Table 2)"}, {"label": "Case 2: AIC 2, BIC/HQ 1", "note": "Lag 1 chosen (Table 9)"}]}, {"label": "Johansen VECM rank", "note": "Trace test preferred (small sample)"}, {"label": "GC restricted vs unrestricted", "note": "F-test on SSR difference"}, {"label": "TY: VAR(k + dmax), Wald on k lags", "note": "Valid for I(0), I(1), cointegrated"}, {"label": "VLGC: DTW alignment + BIC", "note": "R package VLGC"}]}, {"label": "Validation & robustness", "children": [{"label": "Placebo variable", "note": "Coffee: no causality found"}, {"label": "Cross-test agreement", "note": "Links found by several tests"}, {"label": "Trace vs max-eigenvalue", "note": "4 vs 2 cointegrating vectors"}]}, {"label": "Inference & interpretation", "children": [{"label": "Bond links possibly spurious", "note": "2008 flight-to-safety story"}, {"label": "Controllable vs uncontrollable", "note": "Mill settings vs geology"}, {"label": "Use tests jointly", "note": "Each has strengths and weaknesses"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'magzumov-2025-cointegrationandcausality-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'magzumov-2025-cointegrationandcausality-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

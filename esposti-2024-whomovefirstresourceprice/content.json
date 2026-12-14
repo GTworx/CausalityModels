@@ -1,0 +1,718 @@
+{
+  "meta": {
+    "title": "Who moves first? Resource price interdependence through time-varying Granger causality",
+    "short_title": "Who moves first? Commodity price leaders",
+    "authors": [
+      "Roberto Esposti"
+    ],
+    "year": 2024,
+    "venue": "Natural Resource Modeling, 37(3), e12396",
+    "doi": "10.1111/nrm.12396",
+    "source_file": "Esposti_2024_WhoMoveFirstResourcePrice.pdf",
+    "field": "Agricultural and resource economics / time-series econometrics",
+    "method_tags": [
+      "Time-varying Granger causality",
+      "Granger causality",
+      "VAR",
+      "Bootstrap"
+    ],
+    "domain_tags": [
+      "Energy commodities",
+      "Base metals",
+      "Agricultural commodities",
+      "Price transmission"
+    ],
+    "paper_type": "Empirical"
+  },
+  "tldr": "The paper asks which of 11 commodity prices (oil, gas, coal, four base metals, four farm goods) moves first and drives the others, and whether that leadership is permanent or only appears in certain periods. Using time-varying Granger causality on 42 years of monthly IMF prices (1980-2021), it finds that links are weak and episodic for energy and agriculture, stronger and longer-lasting among metals, and that wheat, not oil, is the best candidate for an overall first mover.",
+  "research_question": "Do natural resource prices Granger-cause each other, in which direction, and during which sub-periods, and is there a single first-moving commodity whose shocks spread to the others?",
+  "why_it_matters": "When commodity prices surged together in 2021, policymakers worried that a shock in one market (classically oil) would spread to all other commodities and then to consumer inflation. If one price systematically moves first, watching it gives an early-warning signal; if links only switch on during crises, a permanent-link model will mislead. Standard Granger tests answer \"does X predict Y over the whole sample?\" and also struggle with trending (non-stationary) prices. This paper uses a newer recursive test (Shi, Hurn & Phillips, 2018/2020) that both copes with trending prices and dates *when* a predictive link is switched on, and it challenges the common belief that oil is the master driver of other commodity prices (source: Esposti_2024_WhoMoveFirstResourcePrice.pdf, Sections 1 and 5).",
+  "at_a_glance": [
+    {
+      "label": "Commodities",
+      "value": "11",
+      "note": "3 energy, 4 metals, 4 agricultural (IMF data)"
+    },
+    {
+      "label": "Sample",
+      "value": "1980M1-2021M12",
+      "note": "504 monthly obs; natural gas from 1985M1 (444 obs)"
+    },
+    {
+      "label": "Model",
+      "value": "LA-VAR(2+1)",
+      "note": "lag 2 (BIC) + 1 extra lag for I(1) prices; drift + trend"
+    },
+    {
+      "label": "Min. window",
+      "value": "72 months",
+      "note": "1/7 of the sample; 400 bootstrap replications for critical values"
+    },
+    {
+      "label": "Strongest link",
+      "value": "Wald RE = 85.8",
+      "note": "nickel -> aluminium, 1% level (Table 3)"
+    },
+    {
+      "label": "Mixed group",
+      "value": "Wheat leads",
+      "note": "wheat G-causes oil (21.7*) and copper (20.1*); oil leads nothing (Table 5)"
+    }
+  ],
+  "data": {
+    "description": "Monthly nominal US-dollar prices of 11 globally traded commodities from the IMF commodity price data set. Prices are used as agents actually see them: not deflated, not seasonally adjusted (both are tried as robustness checks). Levels and logarithms were both analysed; results are reported for levels because the two behave alike. Commodities were chosen as the most important by value within each group (lead was skipped because its series is too short).",
+    "period": "January 1980 - December 2021 (natural gas: January 1985 - December 2021)",
+    "frequency": "Monthly",
+    "variables": [
+      {
+        "name": "Crude oil",
+        "detail": "Average of Brent, WTI and Dubai Fateh spot, US$/bbl"
+      },
+      {
+        "name": "Natural gas",
+        "detail": "Russian gas border price in Germany, US$/MMBtu"
+      },
+      {
+        "name": "Coal",
+        "detail": "Australian thermal coal, FOB Newcastle/Port Kembla, US$/t"
+      },
+      {
+        "name": "Aluminium, copper, nickel",
+        "detail": "LME spot (CIF UK / European ports), US$/t"
+      },
+      {
+        "name": "Zinc",
+        "detail": "High grade 98% pure, US$/t"
+      },
+      {
+        "name": "Wheat",
+        "detail": "No. 1 Hard Red Winter, Kansas City, US$/t"
+      },
+      {
+        "name": "Corn / soybeans",
+        "detail": "US No. 2 Yellow FOB Gulf; Chicago soybean futures first contract, US$/t"
+      },
+      {
+        "name": "Beef",
+        "detail": "Australian & NZ 85% lean fores, CIF US import price, US cents/lb"
+      }
+    ],
+    "sources": [
+      "IMF Primary Commodity Prices",
+      "IMF Macroeconomic & Financial Data (US CPI, robustness only)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Energy: oil feeds coal, coal and gas feed each other",
+      "detail": "Oil is G-caused by nothing (max Wald RE 15.7 vs 5% critical value 26.6), but oil G-causes coal (56.5**) and coal and natural gas cause each other (53.3** and 50.2**). Oil does not G-cause gas (23.4 vs 23.7).",
+      "evidence": "Table 2"
+    },
+    {
+      "headline": "Metals are the most interconnected group",
+      "detail": "Every metal is G-caused by at least two others (e.g. nickel -> aluminium 85.8**, copper -> aluminium 62.0**, copper -> nickel 55.3**). The only missing link is nickel -> copper (24.9 vs 25.0), so no single clear leader exists; copper is chosen as the group representative.",
+      "evidence": "Table 3"
+    },
+    {
+      "headline": "Agriculture: weak links except wheat-beef",
+      "detail": "Wheat and beef G-cause each other (beef by wheat 56.4**, wheat by beef 28.7**); soybean and corn are linked only at 5% (25.3*, 25.7*). Wheat is chosen as representative, also because it is an input into beef.",
+      "evidence": "Table 4"
+    },
+    {
+      "headline": "In the mixed group wheat, not oil, moves first",
+      "detail": "Wheat G-causes oil (21.7*) and copper (20.1*); copper G-causes wheat (50.2**); oil G-causes neither copper (14.2) nor wheat (23.4). The pattern survives deflating, seasonal adjustment, first differencing and an LA-VAR(4+2).",
+      "evidence": "Table 5; Table A5"
+    },
+    {
+      "headline": "Causality is mostly episodic, switched on in price spikes",
+      "detail": "Dated tests show most links appear for one or a few months in boom/bust periods (late 1980s, late 1990s, 2006-2008, 2020-2021). Exceptions are persistent: oil -> coal from about 2008 to 2021, copper -> aluminium for most of the sample, and wheat-beef from 2006 onwards.",
+      "evidence": "Figures 1-4"
+    }
+  ],
+  "contributions": [
+    "First application of Shi-Hurn-Phillips time-varying Granger causality (forward expanding, rolling and recursive evolving windows) to a large, heterogeneous set of commodities over a long horizon (11 prices, 42 years).",
+    "Combines interdependence testing with dating, separating structural (persistent) links from crisis-only links.",
+    "Uses a lag-augmented VAR so causality can be tested on trending I(1) prices without pre-testing for cointegration.",
+    "Challenges the 'oil drives everything' view: agricultural prices, especially wheat, emerge as the more plausible first movers, consistent with recent studies using other methods."
+  ],
+  "paper_mindmap": {
+    "label": "Who moves first?",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Is there price interdependence?",
+            "note": "Within and across energy, metals and agriculture"
+          },
+          {
+            "label": "Which commodity moves first?",
+            "note": "Identify the 'first mover' whose shocks reach others"
+          },
+          {
+            "label": "When are links active?",
+            "note": "Date sub-periods of Granger causality"
+          },
+          {
+            "label": "Policy angle: inflation contagion",
+            "note": "If one shock spreads, it can become generalised inflation"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "11 IMF commodity prices",
+            "note": "Oil, gas, coal; aluminium, copper, zinc, nickel; wheat, corn, soy, beef"
+          },
+          {
+            "label": "Monthly 1980-2021",
+            "note": "504 obs; natural gas 444 obs from 1985"
+          },
+          {
+            "label": "Nominal, not seasonally adjusted",
+            "note": "Prices agents actually face; transformations tested later"
+          },
+          {
+            "label": "All series I(1)",
+            "note": "ADFmax, DF-GLS, KPSS agree (Table 1)"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Unit-root battery",
+            "note": "ADFmax, DF-GLS, KPSS; drift and drift+trend"
+          },
+          {
+            "label": "LA-VAR(2+1)",
+            "note": "Toda-Yamamoto / Dolado-Lutkepohl lag augmentation"
+          },
+          {
+            "label": "Robust Wald test",
+            "note": "Heteroskedasticity-consistent, on the first 2 lags only"
+          },
+          {
+            "label": "Three window schemes",
+            "children": [
+              {
+                "label": "Forward expanding (FE)",
+                "note": "Fixed start, growing end"
+              },
+              {
+                "label": "Rolling (RO)",
+                "note": "Fixed 72-month window moving forward"
+              },
+              {
+                "label": "Recursive evolving (RE)",
+                "note": "All start/end pairs; sup Wald per date"
+              }
+            ]
+          },
+          {
+            "label": "Bootstrap critical values",
+            "note": "400 replications, size-controlled"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Energy: oil -> coal <-> gas",
+            "note": "Oil itself caused by nothing (Table 2)"
+          },
+          {
+            "label": "Metals: dense web",
+            "note": "All metals caused by >= 2 others (Table 3)"
+          },
+          {
+            "label": "Agri: wheat <-> beef",
+            "note": "Corn-soy weak, 5% only (Table 4)"
+          },
+          {
+            "label": "Mixed: wheat leads oil, copper",
+            "note": "Oil leads nothing (Table 5)"
+          },
+          {
+            "label": "Links mostly episodic",
+            "note": "Appear in spikes: 1980s, 2008, 2021"
+          },
+          {
+            "label": "Persistent exceptions",
+            "note": "Oil->coal post-2008; copper->aluminium; wheat-beef post-2006"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Large heterogeneous set, 42 years",
+            "note": "First such application of Shi et al. tests"
+          },
+          {
+            "label": "Dating of causal episodes",
+            "note": "Structural vs occasional links"
+          },
+          {
+            "label": "Oil's role questioned",
+            "note": "Agriculture as overlooked driver"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Linear predictive causality only",
+            "note": "Not structural; misses nonlinear spike dynamics"
+          },
+          {
+            "label": "Bivariate/trivariate systems",
+            "note": "Omitted drivers (rates, FX, demand) can confound"
+          },
+          {
+            "label": "Representative picks are judgmental",
+            "note": "Copper, wheat chosen partly by relevance"
+          },
+          {
+            "label": "Many tests, no multiplicity control",
+            "note": "Some 5% hits may be false positives"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "H0: no Granger causality",
+            "note": "Lags of p_j add no predictive power for p_i at any time"
+          },
+          {
+            "label": "H1: causality in some sub-period",
+            "note": "Link may switch on and off"
+          },
+          {
+            "label": "Implicit: oil as first mover",
+            "note": "Conventional view the paper tests"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Within-group systems",
+            "note": "Energy (3), metals (4), agriculture (4)"
+          },
+          {
+            "label": "Across-group system",
+            "note": "Oil, copper, wheat representatives"
+          },
+          {
+            "label": "Levels and logs in parallel",
+            "note": "Logs = elasticity-type reading"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "No deflating, no seasonal adjustment",
+            "note": "Avoids transformation artefacts"
+          },
+          {
+            "label": "Unit-root battery",
+            "children": [
+              {
+                "label": "ADFmax",
+                "note": "Forward + reverse ADF, more power"
+              },
+              {
+                "label": "DF-GLS",
+                "note": "GLS detrending, more power"
+              },
+              {
+                "label": "KPSS",
+                "note": "Null of stationarity, cross-check"
+              }
+            ]
+          },
+          {
+            "label": "Result: all I(1)",
+            "note": "Differences are stationary"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Lag choice S = 2",
+            "note": "AIC said 4, BIC said 2; parsimony"
+          },
+          {
+            "label": "Augment by d = 1 lag",
+            "note": "Extra lag not tested; keeps Wald chi-square valid"
+          },
+          {
+            "label": "Drift + trend always included",
+            "note": "Avoids misspecification"
+          },
+          {
+            "label": "Sup-Wald over windows",
+            "note": "FE, RO, RE sequences; RE preferred"
+          },
+          {
+            "label": "Min window 72 months",
+            "note": "One-seventh of 504 obs"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Bootstrap 95th/99th percentiles",
+            "note": "400 reps, controls size"
+          },
+          {
+            "label": "Residual serial correlation tests",
+            "note": "Rejected for chosen lag"
+          },
+          {
+            "label": "Deflated by US CPI",
+            "note": "Real prices (Table A5)"
+          },
+          {
+            "label": "Seasonally adjusted",
+            "note": "Monthly dummies regression"
+          },
+          {
+            "label": "First-difference VAR(2)",
+            "note": "Alternative to LA-VAR"
+          },
+          {
+            "label": "LA-VAR(4+2)",
+            "note": "AIC lag length"
+          },
+          {
+            "label": "Log prices",
+            "note": "Tables A1-A4, slightly weaker"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Full-sample sup tests",
+            "note": "Is there causality at any time?"
+          },
+          {
+            "label": "Dating via RE sequence",
+            "note": "Months where statistic > 95% CV"
+          },
+          {
+            "label": "Predictive, not structural",
+            "note": "Useful for surveillance and forecasting"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Assemble 11 commodity price series",
+      "what": "Download monthly IMF world reference prices (US$) for three energy goods, four metals and four agricultural goods, 1980M1-2021M12.",
+      "why": "Global benchmark prices in one currency avoid spurious co-movement caused by exchange-rate swings in local prices; keeping prices nominal and unadjusted analyses what traders actually face.",
+      "tools": [
+        "IMF commodity data",
+        "STATA 17"
+      ],
+      "output": "504 monthly observations per series (444 for natural gas)"
+    },
+    {
+      "title": "Check stationarity with three complementary unit-root tests",
+      "what": "Run ADFmax, DF-GLS (null: unit root) and KPSS (null: stationary), each with drift and with drift + trend, on levels, logs and differences.",
+      "why": "Standard Granger tests on trending prices can produce spurious causality and non-standard test distributions. Using tests with opposite null hypotheses guards against the low power of any single test.",
+      "tools": [
+        "ADFmax (Leybourne)",
+        "DF-GLS",
+        "KPSS"
+      ],
+      "output": "All prices are I(1): unit root in levels, stationary after differencing (Table 1)"
+    },
+    {
+      "title": "Specify a lag-augmented VAR",
+      "what": "Choose the VAR lag S = 2 (BIC; AIC suggested 4) and add d = 1 extra lag because the maximum integration order is 1, giving LA-VAR(2+1) with drift and trend.",
+      "why": "The extra, untested lag makes the Wald test on the first S lags follow its usual chi-square distribution even when prices are non-stationary or cointegrated, so no risky cointegration pre-test is needed.",
+      "tools": [
+        "LA-VAR (Dolado-Lutkepohl, Toda-Yamamoto)",
+        "AIC/BIC",
+        "varsoc"
+      ],
+      "output": "One LA-VAR per group: energy, metals, agriculture, and mixed oil-copper-wheat"
+    },
+    {
+      "title": "Compute Wald statistics over many sub-samples",
+      "what": "Re-estimate the LA-VAR on forward expanding, rolling (72-month) and recursive evolving windows and compute a heteroskedasticity-consistent Wald statistic for each.",
+      "why": "A single full-sample test assumes the link is constant for 42 years. Recursive windows reveal links that exist only in some periods, which a full-sample test would average away.",
+      "tools": [
+        "Shi-Hurn-Phillips recursive Granger tests"
+      ],
+      "output": "Sequences of Wald statistics; supremum (max) per scheme"
+    },
+    {
+      "title": "Bootstrap critical values",
+      "what": "Generate the null distribution of the sup-Wald statistics by bootstrap (400 replications, size-controlled) and read off 95th and 99th percentiles.",
+      "why": "Taking the maximum of many correlated tests inflates false alarms; critical values must reflect that search over windows, which ordinary chi-square tables do not.",
+      "tools": [
+        "Bootstrap"
+      ],
+      "output": "Significance stars in Tables 2-5"
+    },
+    {
+      "title": "Identify first movers and representatives",
+      "what": "Read the RE results within each group, pick oil, copper and wheat as group representatives, and re-run the test on the mixed three-commodity system.",
+      "why": "A three-variable cross-group system keeps the VAR small (parameters explode with more variables) while still asking whether energy, metals or agriculture leads.",
+      "tools": [
+        "LA-VAR(2+1)"
+      ],
+      "output": "Wheat G-causes oil and copper; oil leads nothing (Table 5)"
+    },
+    {
+      "title": "Date the causal episodes",
+      "what": "Plot the RE statistic month by month against its bootstrap 95% critical value to see when each link is active.",
+      "why": "Tells apart permanent structural linkages from short crisis-time contagion, which matters for surveillance and policy.",
+      "tools": [
+        "RE Wald sequence plots"
+      ],
+      "output": "Figures 1-4: mostly short episodes in price spikes, a few persistent links"
+    },
+    {
+      "title": "Robustness checks",
+      "what": "Repeat the mixed-group test with CPI-deflated prices, seasonally adjusted prices, a first-difference VAR(2), an LA-VAR(4+2), and log prices.",
+      "why": "Shows the conclusions do not hinge on one arbitrary data or lag choice.",
+      "tools": [
+        "US CPI deflator",
+        "Monthly dummies",
+        "VAR in differences"
+      ],
+      "output": "Wheat -> oil and wheat -> copper hold in all four variants (Table A5)"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Lag-augmented VAR (LA-VAR, Toda-Yamamoto style)",
+      "instead_of": "VAR in first differences or a VECM",
+      "why": "Differencing throws away any long-run link and can misspecify the model if prices are cointegrated; a VECM requires pre-testing the cointegration rank, which distorts test sizes. Adding d extra lags keeps the Wald test standard regardless of integration or cointegration (paper footnote 12)."
+    },
+    {
+      "choice": "Recursive evolving (RE) window algorithm",
+      "instead_of": "Full-sample Granger test, or only rolling windows",
+      "why": "RE nests forward expanding and rolling windows as special cases, uses every start/end pair, and Shi et al. show it has more power to detect causal changes; it also allows dating of episodes."
+    },
+    {
+      "choice": "Bootstrap critical values",
+      "instead_of": "Asymptotic chi-square tables",
+      "why": "The test statistic is a maximum over many windows of differing size, so its distribution is non-standard; bootstrapping with size control gives realistic thresholds."
+    },
+    {
+      "choice": "Nominal, non-seasonally-adjusted price levels",
+      "instead_of": "Deflated logs (common in the literature)",
+      "why": "Transformations can create artefacts and change time-series properties; levels are what agents trade on. Logs and deflated prices are reported as robustness checks and agree."
+    },
+    {
+      "choice": "Lag S = 2 (BIC)",
+      "instead_of": "S = 4 (AIC)",
+      "why": "Parsimony, following Shi et al. and Baum et al.; residual tests showed no serial correlation. The S = 4 + d = 2 version is shown as a robustness check."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Granger causality",
+      "plain": "Series X 'Granger-causes' Y if past values of X improve the forecast of Y beyond what Y's own past already provides. It is a statement about prediction, not about physical cause and effect.",
+      "intuition": "If yesterday's oil price helps you guess today's coal price better than coal's own history does, oil Granger-causes coal, even if a third factor drives both.",
+      "formula": "p_i,t = α_i + δ_i t + Σ_{s=1..S} b_is p_i,t-s + Σ_{s=1..S} c_js p_j,t-s + u_i,t ;  H0: c_j1 = ... = c_jS = 0 (Wald test)",
+      "in_this_paper": "The basic tool: the paper tests H0 for every ordered pair of commodities in each group, and calls a price that G-causes others without being caused a 'first mover'."
+    },
+    {
+      "concept": "Stationarity, unit roots and I(1)",
+      "plain": "A stationary series fluctuates around a stable mean with stable variance. A series with a unit root (I(1)) wanders like a random walk; its first difference (month-to-month change) is stationary.",
+      "intuition": "A dog on a short leash (stationary) versus a dog off the leash (random walk): the leashed dog always comes back, the free dog can drift anywhere.",
+      "formula": "p_t = p_t-1 + ε_t (random walk, I(1));  Δp_t = ε_t is stationary (I(0))",
+      "in_this_paper": "All 11 prices are I(1) (Table 1). Ordinary Granger tests on such series can give spurious results, which is why the paper uses a lag-augmented VAR."
+    },
+    {
+      "concept": "Unit-root test battery (ADFmax, DF-GLS, KPSS)",
+      "plain": "ADF-type tests start from 'there is a unit root' and look for evidence against it; KPSS starts from 'the series is stationary'. Using both directions reduces the risk of a wrong verdict caused by a test's low power.",
+      "intuition": "Like asking two witnesses with opposite biases: if both point the same way, you can trust the conclusion more.",
+      "formula": "ADF: Δp_t = a + γ p_t-1 + Σ φ_k Δp_t-k + e_t ; H0: γ = 0 (unit root)",
+      "in_this_paper": "ADFmax (forward and reverse regressions) and DF-GLS (GLS detrending) are higher-power versions of ADF. They agree with KPSS for nearly all series; the few DF-GLS exceptions (wheat, aluminium, nickel without trend) vanish in differences."
+    },
+    {
+      "concept": "Vector autoregression (VAR) and the lag-augmented VAR",
+      "plain": "A VAR regresses each variable on lags of itself and of all other variables in the system. The lag-augmented VAR (LA-VAR) adds d extra lags, where d is the highest order of integration, but tests only the first S lags.",
+      "intuition": "The extra lags act as a 'sponge' that soaks up the trending behaviour, so the test on the real lags behaves as if the data were well-behaved.",
+      "formula": "Estimate VAR(S + d); Wald-test only coefficients on lags 1..S. Here S = 2, d = 1.",
+      "in_this_paper": "Every test is run in an LA-VAR(2+1) with drift and trend, so non-stationarity and possible cointegration need not be modelled explicitly."
+    },
+    {
+      "concept": "Time-varying (recursive) Granger causality",
+      "plain": "Instead of one test on the whole sample, the test is repeated on many sub-samples to see when causality is present. Forward expanding (FE) grows the window from a fixed start; rolling (RO) slides a fixed-length window; recursive evolving (RE) tries all start points for each end date and keeps the largest statistic (sup Wald).",
+      "intuition": "A full-sample test is a single photo of 42 years; the recursive test is a film showing when the link lights up.",
+      "formula": "SW_t(r0) = sup over windows ending at t of Wald(window), window length >= Tr; here Tr = 72 months",
+      "in_this_paper": "The paper reports the maximum FE, RO and RE statistics per pair (Tables 2-5) and plots the RE sequence over time (Figures 1-4) to date causal episodes."
+    },
+    {
+      "concept": "Bootstrap critical values",
+      "plain": "The bootstrap simulates many artificial data sets that satisfy the null hypothesis (no causality) by resampling residuals, recomputes the test each time, and uses the resulting distribution to set significance thresholds.",
+      "intuition": "If you search for the tallest person in many rooms, you need a bigger threshold for 'unusually tall' than if you looked in one room; the bootstrap learns that threshold from the data.",
+      "formula": "Critical value = 95th (99th) percentile of {SW*_b, b = 1..400}",
+      "in_this_paper": "Every table shows the bootstrap 95th percentile in parentheses and 99th in brackets; a statistic above them earns * or **."
+    }
+  ],
+  "background_business": {
+    "context": "Commodity prices often rise together, as in 2007-2008 and 2021. For central banks and governments, the fear is contagion: a shock in one key commodity spreads through supply chains (vertical links, e.g. fuel or feed as inputs) or through substitution (horizontal links) and ends up in consumer inflation (source: Esposti_2024_WhoMoveFirstResourcePrice.pdf, Section 1). Conventional wisdom treats oil as the master driver. This paper's evidence says that, at least in a predictive sense, agricultural prices (wheat) more often move first, metals form a tightly linked cluster, and most cross-market links appear only during boom-bust episodes.\n\nFor miners and metal traders the metals result is the most practical: aluminium, copper, zinc and nickel prices share information, with copper -> aluminium being one of the most persistent links in the whole study (Figures 2, 4).",
+    "stakeholders": [
+      {
+        "who": "Central banks and inflation forecasters",
+        "use": "Add wheat and other farm prices, not only oil, to early-warning dashboards for imported inflation; treat cross-commodity contagion as episodic rather than constant."
+      },
+      {
+        "who": "Commodity traders and hedge funds",
+        "use": "Use the identified predictive links (e.g. oil -> coal after 2008, copper -> aluminium, wheat -> beef after 2006) as candidate signals, while knowing they switch on mainly in volatile periods."
+      },
+      {
+        "who": "Mining companies and metal producers",
+        "use": "Expect metal prices to move as a cluster in spikes; copper behaves as a reference metal whose shocks persist in aluminium prices, useful for scenario planning and budgeting."
+      },
+      {
+        "who": "Food and agribusiness procurement",
+        "use": "Wheat and feed-grain shocks transmit to beef; buyers of meat and processed food can monitor grain prices as a leading indicator."
+      },
+      {
+        "who": "Risk managers and portfolio managers",
+        "use": "Diversification across commodity groups usually holds in calm times but correlations and predictive spillovers rise in crises; stress tests should reflect time-varying linkages."
+      }
+    ],
+    "decisions": [
+      "Which commodity prices to monitor as leading indicators of broad commodity and inflation shocks",
+      "Whether to model cross-commodity hedges and spreads as stable or regime/crisis-dependent",
+      "How much weight energy prices deserve versus food prices in inflation-risk scenarios",
+      "Whether diversification between metals, energy and agriculture is reliable during price spikes"
+    ]
+  },
+  "walkthrough": "**Step 1 - choose prices that represent world markets.** The author takes 11 monthly IMF reference prices from January 1980 to December 2021, all in US dollars. One currency removes the risk that exchange-rate movements masquerade as commodity linkages. Prices are left nominal and unadjusted because that is what traders and firms react to, and because every transformation can change a series' statistical behaviour.\n\n**Step 2 - find out whether the prices trend.** Granger causality was designed for stationary data. If prices wander like random walks, an ordinary test can report causality that is not there. So the paper runs three unit-root tests with complementary strengths: ADFmax and DF-GLS (more powerful versions of the Dickey-Fuller test, null = unit root) and KPSS (null = stationary). Table 1 shows that, with few exceptions, all 11 prices have one unit root: they are I(1) and their monthly changes are stationary.\n\n**Step 3 - build a model that tolerates trends.** Instead of differencing (which discards long-run information) or fitting an error-correction model (which needs a risky pre-test of how many long-run relations exist), the paper uses a lag-augmented VAR. Each price is regressed on two lags of itself and of the other prices in its group (S = 2, chosen by BIC), plus one extra lag (d = 1, because the prices are I(1)), a constant and a trend. The Wald test is applied only to the first two lags. The extra lag is the trick that keeps the test's chi-square distribution valid even for trending data. The Wald test is heteroskedasticity-robust because commodity volatility changes over time.\n\n**Step 4 - let the link change over time.** A single 42-year test assumes a constant relationship. Following Shi, Hurn and Phillips, the model is re-estimated on many windows: forward expanding (start fixed, end moves), rolling (72 months sliding along) and recursive evolving (for each end date, all possible start dates, keeping the largest Wald statistic). The minimum window is 72 months, one-seventh of the sample. RE contains the other two as special cases, so the paper bases its conclusions on it.\n\n**Step 5 - set honest thresholds.** Because the procedure searches over many windows and keeps the maximum, the usual chi-square cut-offs would produce too many false alarms. Critical values therefore come from a size-controlled bootstrap with 400 replications.\n\n**Step 6 - from groups to a cross-group race.** The test is first run inside each group (energy, metals, agriculture). A representative is chosen from each group: oil (apparent energy first mover), copper (most persistent effects, only one missing link) and wheat (relevant and vertically linked to beef). A three-variable system with oil, copper and wheat then asks which group leads. Keeping the system small matters because VAR parameters multiply quickly with more variables.\n\n**Step 7 - date the episodes and stress-test.** Plotting the RE statistic month by month against its 95% bootstrap line shows when each link is active. Finally, the mixed-group test is repeated with CPI-deflated prices, seasonally adjusted prices, a VAR in differences and a longer LA-VAR(4+2) to check that conclusions do not depend on one modelling choice.",
+  "results_explained": "**Inside energy (Table 2)** oil is not predicted by coal or gas, but oil predicts coal (max RE Wald 56.5 against a 99% bootstrap value of 34.1), and coal and gas predict each other. So within fossil fuels oil looks like the first mover. Yet the dating plots (Figure 1) show the coal-gas link lights up only for a month or two around the late 1990s, 2008 and 2021; only oil -> coal becomes persistent after about 2008.\n\n**Metals (Table 3)** are the most connected group: every metal is predicted by at least two others, often at the 1% level (nickel -> aluminium 85.8, copper -> aluminium 62.0, zinc -> copper 56.5). That density means there is no single clear leader. Over time (Figure 2), copper, zinc and nickel are caused only around the late-1980s and 2006-2007 spikes, while aluminium is caused persistently from the 1980s to about 2006, and copper -> aluminium remains active after that.\n\n**Agriculture (Table 4)** shows few links: corn-soy only at 5%, and a strong two-way wheat-beef link (wheat -> beef 56.4). Figure 3 shows the wheat-beef link becoming persistent from 2006, a period the author connects with long-term changes such as biofuel demand.\n\n**The headline (Table 5)**: in the oil-copper-wheat system, wheat predicts both oil (21.7, 5%) and copper (20.1, 5%), copper predicts wheat, and oil predicts nothing. The author reads this as agriculture being an overlooked driver: shocks to basic needs propagate down supply chains and change demand for energy and materials. These cross-group links are short-lived, though: wheat -> oil appears for several months in 1993-1996, wheat -> copper for a few months around 2009 (Figure 4).\n\n**Robustness (Table A5)**: wheat -> oil and wheat -> copper are significant in all four variants (deflated, seasonally adjusted, differenced, LA-VAR(4+2)), and oil never leads. With log prices (Table A4) wheat -> oil (24.4**) and wheat -> copper (17.3*) survive but copper -> wheat does not (9.9), so that reverse link is the least secure. Overall the evidence supports weak, episodic interdependence rather than permanent price contagion.",
+  "limitations": [
+    "Author: the reduced-form Granger approach is linear (or log-linear) and says nothing about structural mechanisms (supply, demand, storage); interdependence may be mostly nonlinear and concentrated in booms and busts, which other methods (bubble detection, nonlinear models) may capture better.",
+    "Author: global reference prices ignore spatial heterogeneity; regional prices (especially agricultural) may behave differently; panel or SVAR extensions are left for future work.",
+    "Author: structural breaks are not tested explicitly; the paper relies on earlier evidence that breaks do not change the integration properties of these series.",
+    "Reviewer: small systems (2-4 prices) omit common drivers such as interest rates, the dollar, freight costs or global demand; an apparent wheat -> oil link could reflect a shared macro factor.",
+    "Reviewer: dozens of pairwise sup-tests are run without a multiple-testing correction; several findings rest on 5% significance only (e.g. wheat -> oil 21.7 vs 18.3), so a few could be false positives.",
+    "Reviewer: in the published Table 5, the 'Wheat G-caused by' rows are numerically identical (statistics and critical values) to the 'Natural gas G-caused by' rows of Table 2, which suggests a copy error; the copper -> wheat result is also not significant with log prices (Table A4). Treat copper -> wheat with caution.",
+    "Reviewer: the choice of copper and wheat as group representatives is partly judgmental; a different representative (e.g. nickel or beef) could change the cross-group ranking.",
+    "Reviewer: monthly averages can hide faster within-month lead-lag effects, especially between financially traded markets such as oil and metals."
+  ],
+  "practical_takeaways": [
+    "Do not assume oil is the universal leading indicator for other commodities; in this sample wheat predicted oil and copper more often than oil predicted them.",
+    "Treat cross-commodity predictive links as mostly crisis-time phenomena: they switch on during price spikes (late 1980s, 2008, 2021) and fade in calm periods.",
+    "Within metals, expect strong mutual information flow; copper -> aluminium is a candidate persistent signal.",
+    "When testing causality on trending prices, use a lag-augmented VAR with bootstrap critical values rather than a plain Granger test on levels.",
+    "Always date causal relationships (rolling or recursive windows) before building trading rules or policy rules on them; a full-sample 'yes' can come from a single short episode."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does the paper add an extra lag (d = 1) to the VAR but not test it?",
+      "a": "Because the prices are I(1). The extra lag absorbs the unit-root behaviour so that the Wald test on the first S lags has a standard chi-square distribution, even without knowing whether the series are cointegrated."
+    },
+    {
+      "q": "Why is the recursive evolving (RE) algorithm preferred over a rolling window?",
+      "a": "RE considers every admissible start date for each end date, nesting both forward expanding and rolling windows. It has more power to detect when causality changes and still allows dating."
+    },
+    {
+      "q": "Why can't ordinary chi-square tables be used to judge the max Wald statistics?",
+      "a": "Taking the maximum over many overlapping windows inflates the statistic under the null; the bootstrap reproduces this search and gives correct critical values."
+    },
+    {
+      "q": "A full-sample test says copper G-causes aluminium. What extra information does Figure 2 add?",
+      "a": "It shows when the link is active: aluminium is caused by other metals persistently from the 1980s to about 2006, and the copper link continues afterwards, so it is a structural rather than one-off relationship."
+    },
+    {
+      "q": "Does 'wheat Granger-causes oil' mean wheat shortages raise oil prices?",
+      "a": "Not necessarily. It means past wheat prices help forecast oil prices in that system and period. A common driver (e.g. global demand or the dollar) could produce the same pattern; Granger causality is predictive, not structural."
+    },
+    {
+      "q": "What would you expect if prices were deflated by CPI, and what did the paper find?",
+      "a": "Deflating removes common inflation, which could remove shared trends. The paper found the same conclusions (wheat -> oil, wheat -> copper, oil leads nothing) with deflated prices (Table A5)."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "G-cause",
+      "definition": "Granger-cause: past values of one series improve forecasts of another."
+    },
+    {
+      "term": "LA-VAR",
+      "definition": "Lag-augmented vector autoregression; VAR(S + d) where only the first S lags are tested (Toda-Yamamoto / Dolado-Lutkepohl)."
+    },
+    {
+      "term": "FE / RO / RE",
+      "definition": "Forward expanding, rolling and recursive evolving window algorithms for time-varying Granger tests."
+    },
+    {
+      "term": "Sup Wald (SW)",
+      "definition": "The maximum Wald statistic over a set of windows."
+    },
+    {
+      "term": "I(1)",
+      "definition": "Integrated of order one: non-stationary in levels, stationary after first differencing."
+    },
+    {
+      "term": "ADFmax / DF-GLS / KPSS",
+      "definition": "Unit-root and stationarity tests used to establish I(1)."
+    },
+    {
+      "term": "First mover",
+      "definition": "A price that G-causes others without being G-caused itself."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Uses the same family of time-varying Granger causality tests (recursive/rolling windows), applied to gold."
+    },
+    {
+      "file": "Magzumov_2025_CointegrationandCausality.pdf",
+      "relation": "Uses the Toda-Yamamoto lag-augmented test, the same device as Esposti's LA-VAR, and also studies base-metal price causality (nickel, copper, zinc)."
+    },
+    {
+      "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+      "relation": "Also asks which prices lead within a commodity complex (Chinese steel products), but with a VECM plus contemporaneous causal graphs instead of time-varying Granger tests."
+    },
+    {
+      "file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+      "relation": "Studies relationships between a mined commodity (iron ore) and other prices; complementary evidence on cross-commodity linkages."
+    },
+    {
+      "file": "Oikonomou_2025_GlobalitymetalMarkets.pdf",
+      "relation": "Examines connectedness of metal markets; compare with Esposti's finding that metals form the most interdependent group."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Alternative way to handle causal links that change over time: regime-dependent causal discovery rather than recursive Granger windows."
+    }
+  ]
+}

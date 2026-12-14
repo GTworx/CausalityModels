@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold, real rates and geopolitics - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Financial econometrics</div>
+  <h1>The illusion of golden slumbers: geopolitical turbulence and the shifting link between gold and interest rates</h1>
+  <div class="by">Michele Andreani, Marco Tedeschi · Empirical Economics 69:3635-3662 · 2025 · <a href="https://doi.org/10.1007/s00181-025-02842-w" style="color:#fff">doi:10.1007/s00181-025-02842-w</a></div>
+  <div class="tags"><span class="tag m">TVP-VAR</span><span class="tag m">Time-varying Granger causality</span><span class="tag m">Granger causality</span><span class="tag m">Bayesian MCMC</span><span class="tag">Gold</span><span class="tag">Interest rates</span><span class="tag">Geopolitical risk</span><span class="tag">Exchange rates</span><span class="tag">Euro area</span><span class="tag">Empirical</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Textbook finance says gold falls when real interest rates rise, because gold pays no interest. Using a Bayesian VAR whose coefficients and volatilities are allowed to drift over time (TVP-VAR-SV) on monthly Euro-area data from 2001 to 2024, the authors show this inverse link held until about 2010 and then flipped: since then, higher real rates have gone hand in hand with higher gold prices, especially around COVID-19 and the Russia-Ukraine war. Geopolitical <i>threats</i> push gold up for longer than actual <i>acts</i> of war, and a time-varying Granger causality test finds geopolitical risk has predicted gold since 2019 but has not predicted Euro-area real rates since 2016.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How has geopolitical risk changed the relationship between the gold price and the Euro-area long-term real interest rate over 2001-2024, and does gold still behave as a safe haven against real-rate risk?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Sample</div><div class="v">Jul 2001 - Apr 2024</div><div class=nt>monthly, T = 274 observations (Sect. 3)</div></div><div class="stat"><div class="l">Model</div><div class="v">TVP-VAR-SV, p = 3</div><div class=nt>4 variables: GPR, EURUSD, real gold, real 10y rate (Sect. 4)</div></div><div class="stat"><div class="l">MCMC draws</div><div class="v">30,000</div><div class=nt>Gibbs sampler, first 3,000 discarded as burn-in</div></div><div class="stat"><div class="l">Regime shift</div><div class="v">~2010</div><div class=nt>Real-rate shock -&gt; gold response turns from negative to positive (Fig. 5)</div></div><div class="stat"><div class="l">GPR -&gt; gold</div><div class="v">Significant from 2019</div><div class=nt>TV-GC test at 5% (GPRT only at 10%) (Fig. 9)</div></div><div class="stat"><div class="l">GPR -&gt; real rate</div><div class="v">None since 2016</div><div class=nt>Only in 2013 and late 2015 (Fig. 9)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Four monthly series chosen to capture the gold-vs-interest-bearing-asset trade-off for a Euro-area investor, plus the geopolitical shock that may disturb it. The Euro-area 10-year rate and the USD gold price are both deflated by the HICP into real terms (gold is then logged). The EUR/USD rate is added to avoid omitted-variable bias, because a weaker dollar mechanically raises the USD gold price and moves European rates. Geopolitical risk is measured by the Caldara-Iacoviello GPR index (newspaper-text based), plus its two sub-indices: threats (GPRT) and acts (GPRA). GPR values are divided by 100. Series are kept in levels (no differencing) because the Bayesian TVP-VAR does not require stationarity; outliers in GPR (max 3.04 vs median 0.79, Table 2) are deliberately kept because they are the events of interest.</p><div class="var"><b>Period</b><span>July 2001 - April 2024 (T = 274)</span></div><div class="var"><b>Frequency</b><span>Monthly</span></div><div class="var"><b>RER</b><span>Euro-area 10-year interest rate deflated by HICP (real rate); mean 0.82, range -6.97 to 4.87 (Table 2). Note: the paper occasionally mislabels RER as &#x27;real exchange rate&#x27;.</span></div><div class="var"><b>Gold</b><span>Log of real gold price in USD (deflated by HICP); mean 6.92 (Table 2)</span></div><div class="var"><b>EURUSD</b><span>Euro / US dollar exchange rate, control for currency effects; mean 1.21</span></div><div class="var"><b>GPR</b><span>Global Geopolitical Risk index (Caldara &amp; Iacoviello 2022), /100; mean 0.88, max 3.04</span></div><div class="var"><b>GPRT / GPRA</b><span>Threats and Acts sub-indices of GPR, used in the extended model</span></div><div class="var"><b>HICP</b><span>Harmonised Index of Consumer Prices, used only to deflate gold and the 10y rate</span></div><div class="var"><b>Sources</b><span>ECB Data Portal (10y rate), Yahoo Finance (gold, USD), Eurostat (EURUSD, HICP), matteoiacoviello.com/gpr.htm (GPR, downloaded 20 Aug 2024)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Real rates and gold: inverse until 2010, positive since</div><div class="dt">Time-varying impulse responses show a real-rate shock lowered gold at 3, 6 and 12-month horizons up to about 2010; afterwards the response turns positive. The authors read post-2010 rate hikes as signals of fragility or insufficient inflation-fighting, which raises rather than lowers gold demand.</div><div class=ev>Evidence: Fig. 5 (TV-IRFs), Sect. 5.1.2</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Geopolitical shocks lift gold briefly, then liquidity selling follows</div><div class="dt">In March 2020 and March 2022 a GPR shock raises gold on impact but the effect reverses within months; across the full sample the time-varying response of gold to GPR is negative and fades to zero within a year, consistent with &#x27;cash is king&#x27; liquidation under stress.</div><div class=ev>Evidence: Fig. 4 (TS-IRFs), Fig. 5 (TV-IRFs)</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Threats matter more for gold than actual acts of war</div><div class="dt">Threat shocks (GPRT) give a more persistent rise in gold in 2020 and 2022 and push real rates down (flight to bonds); act shocks (GPRA) push real rates up (inflation, risk premia) and slightly lower gold. Before ~2015 threats dominated acts; afterwards acts dominate.</div><div class=ev>Evidence: Fig. 6, Fig. 7, Sect. 5.2</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Gold shocks consistently lower real rates</div><div class="dt">A positive gold shock lowers RER at every rolling window, suggesting gold rallies act as an early warning of stress that sends money into sovereign bonds.</div><div class=ev>Evidence: Fig. 5</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Geopolitical risk Granger-causes gold since 2019, not rates since 2016</div><div class="dt">The recursive TV-GC test (Shi et al. 2018) shows all GPR indices Granger-cause gold from 2019 through the post-COVID period (GPRT only at 10%). GPR and GPRT caused real rates at 5% only in 2013 and late 2015. Real rate -&gt; gold causality appears after 2008, especially in COVID, but becomes insignificant during the Ukraine invasion.</div><div class=ev>Evidence: Fig. 8, Fig. 9, Sect. 5.3</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Results survive pricing gold in euros</div><div class="dt">Re-estimating both models with gold deflated by EUR/USD (dropping the separate FX variable) leaves the main conclusions largely unchanged.</div><div class=ev>Evidence: Sect. 6, Appendix Figs. 10-13</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>First application (per the authors) of a time-varying Granger causality test (Shi, Phillips &amp; Hurn 2018) to the gold - real interest rate link.</li><li>Shows <i>when</i> the gold - real-rate relationship changed (around 2010 and again with COVID / Ukraine) using a TVP-VAR-SV instead of a constant-parameter VAR.</li><li>Separates geopolitical threats from acts of war and shows they move gold and real rates in different directions.</li><li>Brings the Euro-area perspective (Euro 10y real rate, EURUSD control) to a literature dominated by US rates.</li><li>Extends the evidence to the Russia-Ukraine war period (data to April 2024).</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Do not assume &#x27;real yields up = gold down&#x27;: in the Euro-area data this held before ~2010 and reversed afterwards, especially in crises.</li><li>Treat geopolitical shocks as two-phase for gold: an initial safe-haven bid, then possible liquidity-driven selling within months.</li><li>Distinguish threat news from actual escalation: threats support gold and bonds; acts tend to raise real yields.</li><li>Geopolitical risk indices have carried predictive information for gold since 2019 and are worth including in gold forecasting models.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Since 2022 real interest rates have risen sharply, yet gold did not fall as the opportunity-cost argument predicts (Fig. 1). If the old rule &#x27;rates up, gold down&#x27; no longer holds, then portfolio hedges, central-bank reserve allocations and gold-price forecasts built on it are mis-specified. At the same time geopolitical risk has escalated (Russia-Ukraine), so knowing whether gold reacts to threats, to actual wars, or to liquidity needs matters for anyone who holds gold as insurance. The paper also asks a question static models cannot: <i>when</i> did the relationship change, and in which direction does predictive causality run at each point in time?</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Real interest rate and opportunity cost</h4><p><span class="k">In plain words</span>The real interest rate is the nominal yield minus inflation: what a bond really earns in purchasing power. Gold pays no coupon, so the real rate is the income you give up by holding gold instead of bonds.</p><p><span class="k">Intuition</span>If a safe bond pays 3% above inflation, keeping money in a gold bar &#x27;costs&#x27; you 3% a year. When that cost rises, gold should become less attractive.</p><div class="formula">real rate ≈ nominal rate - inflation (here deflated using HICP)</div><div class="here"><span class="k">In this paper</span>The whole paper tests whether this textbook inverse relation still holds in the Euro area, and finds it broke down after about 2010.</div></div><div class="card concept"><h4>Hedge vs safe haven</h4><p><span class="k">In plain words</span>Following Baur &amp; Lucey (2010), a hedge is an asset that is uncorrelated (or negatively correlated) with another asset on average; a safe haven is one that is negatively correlated specifically during market stress.</p><p><span class="k">Intuition</span>A hedge is an umbrella you always carry; a safe haven is a shelter that must work during the storm.</p><div class="here"><span class="k">In this paper</span>The authors conclude gold is only a <i>weak hedge</i> against real-rate risk during geopolitical turmoil, while keeping a broader safe-haven status.</div></div><div class="card concept"><h4>Stationarity and unit roots</h4><p><span class="k">In plain words</span>A stationary series fluctuates around a stable mean; a unit-root series wanders with no tendency to return. ADF and Phillips-Perron tests check for a unit root.</p><p><span class="k">Intuition</span>A dog on a leash (stationary) versus a dog that has slipped its leash (unit root).</p><div class="formula">Δy_t = α + ρ y_{t-1} + ... + e_t ; H0: ρ = 0 (unit root)</div><div class="here"><span class="k">In this paper</span>Table 2 shows RER, gold and EURUSD have unit roots, GPR is stationary. The authors still use levels because the Bayesian TVP-VAR does not need stationarity.</div></div><div class="card concept"><h4>VAR, Cholesky identification and impulse responses</h4><p><span class="k">In plain words</span>A vector autoregression (VAR) explains each variable by past values of all variables. Because shocks are correlated, a Cholesky ordering assumes earlier variables can affect later ones within the month but not the reverse. An impulse response function (IRF) traces how a one-off shock to one variable moves the others over the next months.</p><p><span class="k">Intuition</span>Drop a stone (shock) in one corner of a pond and watch how the ripples reach the other corners over time.</p><div class="formula">y_t = c + A_1 y_{t-1} + ... + A_p y_{t-p} + ε_t</div><div class="here"><span class="k">In this paper</span>Ordering GPR -&gt; EURUSD -&gt; gold -&gt; RER encodes the assumption that geopolitics is the most exogenous variable and real rates react last.</div></div><div class="card concept"><h4>TVP-VAR with stochastic volatility</h4><p><span class="k">In plain words</span>A VAR whose coefficients (A_t), contemporaneous relations (B_t) and shock sizes (Σ_t) are allowed to change every period, each following a random walk.</p><p><span class="k">Intuition</span>Instead of one photograph of the economy, you get a film: the relationships themselves move slowly over time.</p><div class="formula">y_t = c + A_t y_{t-1} + B_t^{-1} Σ_t ν_t ; A_t = A_{t-1} + a_t ; log σ_t = log σ_{t-1} + s_t</div><div class="here"><span class="k">In this paper</span>This is what allows the authors to see the gold-RER response switch sign around 2010 and to compare 2016, 2020 and 2022.</div></div><div class="card concept"><h4>Bayesian MCMC and convergence checks</h4><p><span class="k">In plain words</span>Bayesian estimation combines a prior belief with the data to get a posterior distribution. Markov Chain Monte Carlo (here a Gibbs sampler) draws thousands of samples from that posterior; early &#x27;burn-in&#x27; draws are discarded. Geweke&#x27;s test checks whether the chain has settled; inefficiency factors show how autocorrelated the draws are.</p><p><span class="k">Intuition</span>Like exploring a dark landscape by taking many random steps: after a warm-up, the places you visit most often map the most probable parameter values.</p><div class="here"><span class="k">In this paper</span>30,000 draws, 3,000 burn-in. Most Geweke p-values are well above 0.05, but one volatility parameter in the baseline model has p = 0.000 (Table 3), a convergence warning the text does not discuss.</div></div><div class="card concept"><h4>Granger causality and its time-varying version</h4><p><span class="k">In plain words</span>X Granger-causes Y if past X improves the forecast of Y beyond Y&#x27;s own past. It is predictive, not structural causality. The Shi, Phillips &amp; Hurn (2018) recursive test recomputes the Wald statistic on expanding samples so you can see at which dates causality is significant.</p><p><span class="k">Intuition</span>Not &#x27;does X cause Y forever?&#x27; but &#x27;at this moment in history, did X help predict Y?&#x27;</p><div class="formula">Wald test of H0: all lag coefficients of X in the Y-equation = 0, computed over a sequence of sub-samples</div><div class="here"><span class="k">In this paper</span>Used to show GPR predicts gold from 2019 onward and does not predict Euro real rates after 2016.</div></div><div class="card concept"><h4>Geopolitical Risk (GPR) index: threats vs acts</h4><p><span class="k">In plain words</span>Caldara &amp; Iacoviello (2022) count newspaper articles about wars, terrorism and tensions between states. GPRT counts threat-related words (risk of conflict), GPRA counts reports of actual adverse events.</p><p><span class="k">Intuition</span>A thermometer for global tension, with one gauge for &#x27;storm warnings&#x27; and one for &#x27;the storm has hit&#x27;.</p><div class="here"><span class="k">In this paper</span>Threat shocks lower real rates and lift gold persistently; act shocks raise real rates and slightly lower gold.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Gold is held by central banks (reserves), institutional investors (diversifier and crisis insurance), and is the revenue base of gold miners. A standard rule of thumb on trading desks has been &#x27;gold trades inversely to real yields&#x27;. The paper documents that, for the Euro-area real rate, this rule broke after about 2010 and especially in 2020-2024, when rates and gold rose together (Fig. 1).</p><p>For practitioners this means that models (hedge ratios, fair-value models of gold vs real yields, stress scenarios) calibrated on pre-2010 data may give the wrong sign today. It also shows that the <i>type</i> of geopolitical news matters: threat headlines tend to support gold and bonds, while actual escalation can raise real yields and trigger liquidity-driven gold selling. The authors work at the Central Bank of Malta and frame implications for reserve managers and financial stability (general background on market practice is marked as such).</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">C</div><div><b>Central bank reserve managers</b><span>Reconsider how much protection gold provides against real-rate risk in geopolitical crises; diversify reserve risk management (Sect. 7).</span></div></div><div class="stake"><div class="ico">P</div><div><b>Portfolio and multi-asset managers</b><span>Avoid static gold-vs-real-yield hedges; rebalance dynamically as the regime shifts; distinguish threat-driven from act-driven episodes.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity traders</b><span>Expect a short-lived gold spike on geopolitical shocks followed by possible liquidation; use GPR as a predictive input for gold since 2019.</span></div></div><div class="stake"><div class="ico">G</div><div><b>Gold miners and their financiers</b><span>Do not assume rising rates will depress the gold price in stressed periods when planning prices for budgets or hedging programmes (general background).</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers and regulators</b><span>Gold&#x27;s changing hedging capacity affects its value as a risk mitigant on financial-institution balance sheets (Sect. 7).</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether to keep using real yields as the main driver in a gold fair-value or hedge model.</li><li>How much gold to hold in a reserve or multi-asset portfolio as protection against geopolitical vs rate risk.</li><li>How to react to a geopolitical shock: buy gold on threats, but be ready for a reversal when liquidity needs dominate.</li><li>Whether to add geopolitical risk indices to gold forecasting and stress-testing frameworks.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Build a real, Euro-area dataset</h4><p class="what">Collect monthly Euro 10y yield, USD gold, EURUSD and the GPR indices for Jul 2001 - Apr 2024; deflate yield and gold with HICP; log gold; scale GPR by 1/100.</p><p class="why"><b>Why:</b> The theory is about the <i>real</i> opportunity cost of holding gold, so nominal yields would mix in inflation. EURUSD is included because dollar swings move both USD gold and European rates; leaving it out would create omitted-variable bias.</p><div class="tools"><span class="chip">ECB Data Portal</span><span class="chip">Eurostat</span><span class="chip">Yahoo Finance</span><span class="chip">GPR index</span></div><div class="out"><b>Output →</b> 4-variable (or 5 with GPRT/GPRA) monthly system, T = 274</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Describe and test the series</h4><p class="what">Descriptive statistics, ADF and Phillips-Perron unit-root tests, and rolling correlations between gold and RER.</p><p class="why"><b>Why:</b> Shows which series trend (RER, gold, EURUSD have unit roots; GPR is stationary) and gives a model-free first look: the rolling correlation turns positive after major wars (Fig. 3), motivating a time-varying model.</p><div class="tools"><span class="chip">ADF</span><span class="chip">PP</span><span class="chip">Rolling correlation</span></div><div class="out"><b>Output →</b> Table 2, Fig. 3</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Specify the TVP-VAR-SV</h4><p class="what">VAR(3) where the lag coefficients, the contemporaneous relations and the log shock volatilities each follow random walks (Eqs. 1-7).</p><p class="why"><b>Why:</b> A constant VAR would average the pre-2010 negative and post-2010 positive gold-rate link into something near zero. Stochastic volatility stops crisis-period volatility from being mistaken for a change in coefficients.</p><div class="tools"><span class="chip">Del Negro &amp; Primiceri (2015)</span><span class="chip">Nakajima (2011)</span></div><div class="out"><b>Output →</b> Model with time-indexed A_t, B_t, Sigma_t</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Estimate by Bayesian MCMC</h4><p class="what">Gibbs sampler with Nakajima (2011) benchmark priors; 30,000 draws, first 3,000 discarded; check Geweke convergence and inefficiency factors.</p><p class="why"><b>Why:</b> With many time-varying parameters and small true variation, maximum likelihood tends to collapse the variation to zero (pile-up problem). Priors regularise the problem and MCMC gives full posterior uncertainty.</p><div class="tools"><span class="chip">Gibbs sampling</span><span class="chip">Geweke test</span></div><div class="out"><b>Output →</b> Posterior estimates (Tables 3 and 4)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Identify shocks and compute impulse responses</h4><p class="what">Cholesky ordering GPR -&gt; EURUSD -&gt; gold -&gt; RER; compute time-specific IRFs at Jan 2016, Mar 2020, Mar 2022 and time-varying IRFs at 3, 6, 12-month horizons.</p><p class="why"><b>Why:</b> Shocks in a VAR are correlated; ordering assumes geopolitics is the most exogenous and the real rate reacts to everything within the month. Comparing dates shows whether the same shock had different effects in calm vs crisis periods.</p><div class="tools"><span class="chip">Cholesky decomposition</span><span class="chip">IRFs</span></div><div class="out"><b>Output →</b> Figs. 4-7</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Split geopolitical risk into threats and acts</h4><p class="what">Replace GPR with GPRT (first) and GPRA (second) and re-estimate.</p><p class="why"><b>Why:</b> Prior work (Baur &amp; Smales 2020) found gold reacts to threats but not to acts; aggregating them could hide opposite effects.</p><div class="tools"><span class="chip">GPRT</span><span class="chip">GPRA</span></div><div class="out"><b>Output →</b> Table 4, Figs. 6-7</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Test time-varying Granger causality</h4><p class="what">Recursive TV-GC test of Shi, Phillips &amp; Hurn (2018) between gold and RER, and from each GPR index to gold and RER, against 5% and 10% critical values.</p><p class="why"><b>Why:</b> IRFs show responses; Granger causality asks whether past values of one series improve forecasts of another. Doing it recursively locates the dates at which predictive causality switches on and off.</p><div class="tools"><span class="chip">TV-GC (recursive)</span><span class="chip">Wald test</span></div><div class="out"><b>Output →</b> Figs. 8-9</div></div><div class="step" style="--sc:var(--c7)"><div class="sn">8</div><h4>Robustness: gold in euros</h4><p class="what">Re-estimate both models using gold deflated by EURUSD, dropping the separate FX variable.</p><p class="why"><b>Why:</b> Checks that conclusions are not an artefact of measuring gold in dollars or of the FX variable&#x27;s position in the ordering.</p><div class="tools"><span class="chip">TVP-VAR-SV</span></div><div class="out"><b>Output →</b> Appendix Figs. 10-13, results largely consistent</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>TVP-VAR with stochastic volatility</td><td>Constant-parameter VAR or VECM</td><td>The rolling correlations (Fig. 3) already show the gold-rate link changes sign; a constant model would report one averaged effect that is true in no period. Stochastic volatility separates &#x27;bigger shocks&#x27; from &#x27;different transmission&#x27;.</td></tr><tr><td>Bayesian estimation with Gibbs sampling</td><td>Maximum likelihood</td><td>When parameter drift is small, ML tends to estimate zero variance (the pile-up problem) and struggles with the very large parameter space; priors constrain the search and MCMC delivers credible bands.</td></tr><tr><td>Lag length fixed at 3 months</td><td>Choosing lags by AIC/BIC</td><td>The authors expect the Ukraine shock and energy-policy responses to act over a quarter; in an MCMC framework they do not rely on information criteria. A reader should note this is a judgment call.</td></tr><tr><td>Data in levels, not differenced</td><td>Differencing I(1) series</td><td>Bayesian VARs remain valid with unit roots and differencing would throw away long-run information; only gold is logged.</td></tr><tr><td>Threats vs acts sub-indices</td><td>Only the aggregate GPR index</td><td>Threats raise uncertainty (flight to safety) while realised acts raise inflation and risk premia; aggregating would blur opposite channels, which is exactly what the extended model shows for real rates.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>Step 1 - Frame the puzzle.</b> The story starts from an anomaly visible in Fig. 1: from 2022 the Euro-area real 10-year rate rose sharply, yet gold stayed strong. The opportunity-cost theory says gold, which pays nothing, should fall when the real return on bonds rises. The authors suspect geopolitical turbulence changed investor behaviour and want a model that can show <i>when</i> and <i>how</i> the link changed.</p><p><b>Step 2 - Assemble a real-terms dataset.</b> They use 274 monthly observations (July 2001 - April 2024): the Euro 10y yield and the USD gold price, both deflated by the HICP so that they measure real returns; the EUR/USD rate, because a falling dollar pushes up the dollar price of gold and is linked to European rates; and the GPR index (and its threat and act components). Unit-root tests (Table 2) show gold, RER and EURUSD wander like random walks while GPR is stationary. Instead of differencing, they keep levels: Bayesian VARs remain valid with unit roots, and differencing would discard long-run information. A quick rolling correlation (Fig. 3) shows gold and RER move <i>together</i> after each major war (Iraq 2003, Georgia 2008, Crimea 2014, Ukraine 2022), a first hint that a constant model is wrong.</p><p><b>Step 3 - Let the model change over time.</b> A standard VAR assumes one set of coefficients for 23 years. The TVP-VAR-SV lets three things drift: the lag coefficients A_t (how past values move current ones), the contemporaneous relations B_t, and the volatility of shocks Σ_t. Each follows a random walk, i.e. today&#x27;s value equals last month&#x27;s plus a small random change. Stochastic volatility is important: without it, a calm period and a crisis would be forced to share the same shock size, and the model would wrongly attribute crisis turbulence to changing coefficients.</p><p><b>Step 4 - Estimate with Bayesian MCMC.</b> So many moving parameters cannot be estimated reliably by maximum likelihood, which tends to push small time variation to zero (the pile-up problem). The authors use the Nakajima (2011) priors and a Gibbs sampler: 30,000 draws, discarding the first 3,000. Lag length is set to 3 months by economic reasoning (a quarter-long shock), not by information criteria. Convergence is checked with Geweke statistics (Tables 3 and 4).</p><p><b>Step 5 - Identify shocks and read impulse responses.</b> To talk about &#x27;a geopolitical shock&#x27; they need uncorrelated shocks, obtained by a Cholesky ordering GPR -&gt; EURUSD -&gt; gold -&gt; RER: geopolitics can move everything within the month, the real rate moves nothing else on impact. Two views are produced. <i>Time-specific IRFs</i> (Fig. 4) show the full response path to a shock hitting in January 2016 (calm), March 2020 (COVID) and March 2022 (Ukraine). <i>Time-varying IRFs</i> (Fig. 5) show, for every month in the sample, the response after 3, 6 and 12 months, so one can see a sign change through history.</p><p><b>Step 6 - Split threats from acts.</b> The aggregate GPR is replaced with GPRT (ordered first, because threats usually precede acts) and GPRA. This reveals opposite effects on real rates that the aggregate index hides.</p><p><b>Step 7 - Ask who predicts whom, and when.</b> IRFs describe responses inside the model; Granger causality asks whether past values of one series help forecast another. The recursive TV-GC test of Shi, Phillips &amp; Hurn (2018) recomputes the test over a sequence of samples and plots the statistic against 5% and 10% critical values (Figs. 8-9). Periods above the line are periods of predictive causality.</p><p><b>Step 8 - Robustness.</b> Finally, gold is re-expressed in euros (deflated by EUR/USD), removing the separate FX variable; the IRFs in Appendix Figs. 10-13 tell the same story.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p>The central result is a <b>regime change around 2010</b>. Before then, a shock that raised the Euro real rate lowered gold at all horizons, exactly as opportunity-cost theory predicts. After 2010 the response turns positive (Fig. 5). The authors&#x27; reading is that in a world of near-zero rates, unconventional policy and later high inflation, rate rises were interpreted as signs of fragility or as too small to beat inflation, so they <i>increased</i> gold demand. In the time-specific IRFs, a real-rate shock raises gold on impact in March 2020 and March 2022 but lowers it at first in January 2016 (Fig. 4).</p><p>Geopolitical shocks behave in two phases. On impact in 2020 and 2022 gold rises (classic flight to safety), but within a few months the effect reverses; averaged across time, the gold response to GPR is negative and dies out within a year. This is the &#x27;cash is king&#x27; story: in acute stress, investors sell what is liquid, including gold, to meet margin calls. The dollar strengthens after GPR shocks (EURUSD falls, about 0.001 points on impact in Jan 2016), and real rates fall in 2020 and 2022 as money flows into government bonds.</p><p>Splitting the index is revealing. <b>Threats</b> produce a more persistent rise in gold and always lower real rates; <b>acts</b> raise real rates (expected inflation from supply disruptions, extra risk premia) and slightly lower gold. Around 2015 the relative strength flips: before, threats moved gold more; after, acts matter more (Fig. 7).</p><p>The TV-GC results (Figs. 8-9) add timing: GPR indices Granger-cause gold from 2019 onward (GPRT only at 10%), but geopolitical risk has not predicted Euro real rates since 2016. Real rates predict gold after 2008 and particularly in COVID, but that link becomes insignificant during the Ukraine invasion. Note that the text is internally inconsistent here, also stating causality <i>from gold to RER</i> in 2009, 2013 and at the end of the sample, while the abstract claims unidirectional RER -&gt; gold. Readers should look at Fig. 8 directly. Convergence diagnostics are mostly fine, but one volatility parameter in Table 3 has a Geweke p-value of 0.000 and high inefficiency (294.6), which weakens the claim that all chains converged.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: future work should cover other commodities, a broader range of shocks and more financial instruments (Sect. 7).</li><li>Reviewer: the system has only four variables; omitted drivers such as inflation expectations, US real rates, equity volatility, ETF flows and central-bank gold purchases (which the paper&#x27;s own literature review highlights) could explain the post-2010 sign change.</li><li>Reviewer: Cholesky identification makes results depend on variable ordering; no alternative orderings or sign restrictions are reported.</li><li>Reviewer: the TV-GC section states causality in both directions at different points (gold -&gt; RER in 2009/2013, RER -&gt; gold after 2008 and in COVID) while the abstract claims unidirectional RER -&gt; gold; the direction should be checked against Fig. 8.</li><li>Reviewer: Table 3 shows a Geweke p-value of 0.000 and an inefficiency factor near 295 for one volatility parameter, contradicting the statement that all parameters converged; 30,000 draws may be too few.</li><li>Reviewer: the lag length (3) is chosen by judgment, and most conclusions are read visually from IRF figures with few reported magnitudes or credible-interval summaries.</li><li>Reviewer: mixing a Euro-area real rate with a USD gold price deflated by Euro HICP is a hybrid measure; the euro-gold robustness check helps but US real yields are not examined.</li><li>Reviewer: Granger causality is predictive, not structural; &#x27;causal influence of GPR on gold&#x27; should be read as &#x27;GPR helps forecast gold&#x27;.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Do not assume &#x27;real yields up = gold down&#x27;: in the Euro-area data this held before ~2010 and reversed afterwards, especially in crises.</li><li>Treat geopolitical shocks as two-phase for gold: an initial safe-haven bid, then possible liquidity-driven selling within months.</li><li>Distinguish threat news from actual escalation: threats support gold and bonds; acts tend to raise real yields.</li><li>Geopolitical risk indices have carried predictive information for gold since 2019 and are worth including in gold forecasting models.</li><li>Use time-varying models (or at least rolling estimates) when the economic regime may have shifted; constant-coefficient results can average away opposite effects.</li><li>Diversify protection: gold alone is a weak hedge against real-rate risk in geopolitical turmoil (Sect. 7).</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why would a constant-parameter VAR likely find only a weak link between real rates and gold over 2001-2024?</summary><div><p>Because the effect is negative before ~2010 and positive after; averaging two opposite regimes gives a small, misleading estimate. The TVP-VAR lets the coefficient change sign over time.</p></div></details><details class="qa"><summary>Why do the authors add stochastic volatility rather than just time-varying coefficients?</summary><div><p>Shock sizes are much larger in crises (2008, 2020, 2022). Without stochastic volatility, the model would misread bigger shocks as changes in transmission, biasing the time-varying coefficients.</p></div></details><details class="qa"><summary>What does the Cholesky ordering GPR -&gt; EURUSD -&gt; gold -&gt; RER assume, and what could go wrong?</summary><div><p>That geopolitical risk is not affected within the month by markets, and the real rate affects no other variable on impact. If gold or rates actually react faster than assumed, shocks are mis-labelled and IRFs change; alternative orderings were not reported.</p></div></details><details class="qa"><summary>Why can a geopolitical shock first raise and then lower the gold price?</summary><div><p>Initially investors buy gold as a safe haven; as stress deepens, funding and margin needs force them to sell liquid assets, including gold (&#x27;cash is king&#x27;).</p></div></details><details class="qa"><summary>Why do threats and acts move real rates in opposite directions?</summary><div><p>Threats raise uncertainty and push money into government bonds, lowering yields; actual acts disrupt supply and energy, raising expected inflation and risk premia, which raises real yields.</p></div></details><details class="qa"><summary>What does &#x27;GPR Granger-causes gold from 2019&#x27; mean and not mean?</summary><div><p>Past GPR values improved forecasts of gold in that period. It does not prove that geopolitical events structurally caused price changes, and says nothing about other periods.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>RER</b> - Here: long-term (10-year) Euro-area real interest rate, deflated with HICP.</div><div><b>TVP-VAR-SV</b> - Time-Varying Parameter Vector AutoRegression with Stochastic Volatility.</div><div><b>GPR / GPRT / GPRA</b> - Geopolitical Risk index of Caldara &amp; Iacoviello, and its Threats and Acts sub-indices.</div><div><b>HICP</b> - Harmonised Index of Consumer Prices (Euro-area inflation measure).</div><div><b>IRF / TS-IRF / TV-IRF</b> - Impulse response function; time-specific (path after a shock at a given date) and time-varying (response at a fixed horizon over all dates).</div><div><b>TV-GC</b> - Time-varying Granger causality test, here the recursive version of Shi, Phillips &amp; Hurn (2018).</div><div><b>MCMC / Gibbs sampling</b> - Simulation methods to draw from a Bayesian posterior distribution.</div><div><b>Geweke test</b> - Convergence diagnostic comparing early and late parts of an MCMC chain; low p-values signal non-convergence.</div><div><b>ADF / PP</b> - Augmented Dickey-Fuller and Phillips-Perron unit-root tests.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../qin-2020-shouldgoldbestored/qin-2020-shouldgoldbestored.html">Qin_2020_ShouldGoldBeStored</a> - Same question (does geopolitical risk move gold?) with the same GPR index, but using bootstrap rolling-window Granger causality on 1979-2018 data; both find the link is time-varying and not always positive.</li><li><a href="../haquetopal-2015-relationshipgoldandau/haquetopal-2015-relationshipgoldandau.html">HaqueTopal_2015_RelationshipGoldandAU</a> - Studies the gold - exchange rate link (AUD/USD) with a constant VAR/VECM; Andreani controls for EUR/USD for the same reason that currencies and USD gold co-move.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Causal discovery when causal links change across regimes; a causal-discovery alternative to the regime shift found here with a TVP-VAR.</li><li><a href="../magzumov-2025-cointegrationandcausality/magzumov-2025-cointegrationandcausality.html">Magzumov_2025_CointegrationandCausality</a> - Uses cointegration and Granger-type causality on commodity data; contrasts constant-parameter causality with the time-varying approach here.</li><li><a href="../gozali-2026-econometricmodelgoldusingml/gozali-2026-econometricmodelgoldusingml.html">Gozali_2026_EconometricModelGoldUsingML</a> - Also models the gold price and its drivers; real rates and geopolitical risk identified here are candidate inputs.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Alternative, conditional-independence based route to time-series causal links, beyond bivariate/VAR Granger causality.</li></ul></div></section>
+<footer><div class="wrap">Source: Andreani_2025_TVGC_gold.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Gold, real rates, geopolitics", "children": [{"label": "Question", "children": [{"label": "Is gold still a real-rate hedge?", "note": "Rates rose sharply 2022-24 but gold did not fall (Fig. 1)."}, {"label": "Role of geopolitical risk", "note": "Does GPR change the gold-RER link, and do threats differ from acts?"}, {"label": "Direction of causality over time", "note": "Does RER drive gold, gold drive RER, or both, and when?"}]}, {"label": "Data", "children": [{"label": "Monthly 2001-2024, T=274"}, {"label": "Euro 10y real rate (RER)", "note": "Deflated by HICP; ECB Data Portal."}, {"label": "Real gold price, log", "note": "USD price from Yahoo Finance, deflated by HICP."}, {"label": "EURUSD control", "note": "Avoids omitted-variable bias from currency moves."}, {"label": "GPR, threats, acts", "note": "Caldara & Iacoviello newspaper-based indices, divided by 100."}]}, {"label": "Methods", "children": [{"label": "Unit-root checks", "note": "ADF and PP: GPR stationary; RER, gold, EURUSD have unit roots (Table 2)."}, {"label": "Rolling correlations", "note": "Positive gold-RER correlation after wars (Fig. 3)."}, {"label": "TVP-VAR-SV, 3 lags", "note": "Del Negro & Primiceri (2015) specification, Bayesian Gibbs sampling."}, {"label": "Cholesky ordering", "note": "GPR -> EURUSD -> Gold -> RER."}, {"label": "Impulse responses", "children": [{"label": "Time-specific: 2016, 2020, 2022", "note": "Calm market, COVID onset, Ukraine invasion."}, {"label": "Time-varying: 3, 6, 12 months", "note": "Short, medium, long horizons."}]}, {"label": "Time-varying Granger causality", "note": "Shi, Phillips & Hurn (2018) recursive test, 5% and 10% critical values."}]}, {"label": "Findings", "children": [{"label": "RER->gold flips sign ~2010", "note": "Negative before, positive after (Fig. 5)."}, {"label": "GPR lifts gold, then reverses", "note": "Liquidity selling: 'cash is king'."}, {"label": "Threats > acts for gold", "note": "GPRT persistent positive; GPRA slightly negative."}, {"label": "Threats lower, acts raise RER", "note": "Flight to bonds vs inflation / risk premia."}, {"label": "GPR Granger-causes gold since 2019"}, {"label": "No GPR->RER causality after 2016"}]}, {"label": "Contributions", "children": [{"label": "First TV-GC on gold-rates"}, {"label": "Euro-area real-rate perspective"}, {"label": "Threats vs acts decomposition"}]}, {"label": "Limitations", "children": [{"label": "Four-variable system only", "note": "No inflation expectations, US rates, equities or central-bank gold buying."}, {"label": "Cholesky ordering assumptions", "note": "Results can depend on variable order."}, {"label": "Contradictory TV-GC text", "note": "Text says both gold->RER and RER->gold at different points."}, {"label": "Mostly visual inference", "note": "Results read from figures; few numeric effect sizes reported."}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Opportunity-cost link is unstable", "note": "Gold-RER relation should vary over time, not be constant."}, {"label": "Geopolitics alters gold's role", "note": "GPR shocks change how gold and RER co-move."}, {"label": "Threats and acts differ", "note": "Perceived risk vs realised conflict may act through different channels."}]}, {"label": "Research design", "children": [{"label": "Observational macro-finance time series"}, {"label": "Two model versions", "note": "Aggregate GPR; GPRT + GPRA replacing GPR."}, {"label": "Event dates as natural experiments", "note": "Jan 2016 (calm), Mar 2020 (COVID), Mar 2022 (Ukraine)."}, {"label": "Euro-area investor viewpoint", "note": "Euro real rate vs USD gold, with EURUSD control."}]}, {"label": "Data preparation", "children": [{"label": "Deflate by HICP", "note": "Turns nominal gold and yields into real terms."}, {"label": "Log real gold; GPR / 100", "note": "Scaling only, no differencing."}, {"label": "ADF and PP tests", "note": "Document unit roots; Bayesian TVP-VAR is run in levels anyway."}, {"label": "Keep GPR outliers", "note": "Spikes are the geopolitical events being studied."}]}, {"label": "Estimation / identification", "children": [{"label": "VAR with drifting coefficients", "note": "A_t follows a random walk."}, {"label": "Stochastic volatility", "note": "Log shock volatilities follow random walks."}, {"label": "Bayesian priors (Nakajima 2011)", "note": "Avoid the ML 'pile-up' problem when variation is small."}, {"label": "Gibbs sampler, 30,000 draws", "note": "3,000 burn-in discarded."}, {"label": "Lag length p = 3", "note": "One quarter; chosen by economic reasoning, not information criteria."}, {"label": "Recursive Cholesky identification", "note": "Most exogenous first: GPR, EURUSD, gold, RER."}]}, {"label": "Validation & robustness", "children": [{"label": "Geweke convergence diagnostics", "note": "Tables 3 and 4; one baseline parameter has p = 0.000."}, {"label": "Inefficiency factors", "note": "Up to ~307 for volatility parameters."}, {"label": "Gold priced in euros", "note": "Appendix Figs. 10-13, results largely unchanged."}, {"label": "Several rolling windows for correlation", "note": "Fig. 3."}]}, {"label": "Inference & interpretation", "children": [{"label": "Time-specific IRFs", "note": "Response paths at three chosen dates (Figs. 4, 6)."}, {"label": "Time-varying IRFs", "note": "Response at fixed horizon across all dates (Figs. 5, 7)."}, {"label": "TV-GC threshold crossing", "note": "Causality claimed when statistic exceeds 5% critical value (Figs. 8, 9)."}, {"label": "Economic narratives", "note": "Opportunity cost, flight to safety, cash-is-king, inflation risk premia."}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'andreani-2025-tvgc-gold-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'andreani-2025-tvgc-gold-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

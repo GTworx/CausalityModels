@@ -1,0 +1,202 @@
+{
+ "title": "Causality & Forecasting in Commodity Markets",
+ "subtitle": "An educational handbook on 21 papers - from causal-discovery theory (PCMCI family) to gold, metals, coal and steel price econometrics and machine learning",
+ "intro": "This handbook turns a reading list of 21 papers into a structured course. Every paper has its own page with **four visuals** - an infographic of the paper, a mindmap of the paper, a mindmap of its scientific methodology and an infographic of its step-by-step approach - plus plain-language technical background, business context, a guided walkthrough explaining *how* and *why*, a critique and self-test questions.\n\nThe collection connects two worlds. The first is **causal discovery for time series**: how to move beyond correlation to learn which variable drives which, when the data are autocorrelated, high-dimensional, non-stationary or switch between regimes (Runge and co-authors' PCMCI family, CD-NOD, the Butler tutorial). The second is **applied commodity-market research**: who leads whom among gold, interest rates, geopolitical risk, currencies, iron ore, base metals, steel and coal, and how well prices can be forecast (Granger causality, cointegration/VECM, time-varying VARs, gradient boosting, deep learning and proper forecast-evaluation tests).\n\nRead the method papers to understand what each tool can and cannot claim; read the applied papers to see the tools used - and sometimes misused - on real markets. Each page's critique section points out where a paper's conclusions outrun its evidence, which is itself a core skill this handbook tries to teach.",
+ "themes": [
+  {
+   "name": "Foundations: causal discovery in time series",
+   "summary": "What 'cause' means for time series and the main families of methods; start here.",
+   "papers": [
+    "butler-2026-tscasualdiscovery",
+    "runge-etal-2019-syntheticbenchmarking",
+    "runge-etal-2019-pcmci-org"
+   ]
+  },
+  {
+   "name": "The PCMCI family and extensions",
+   "summary": "Constraint-based discovery robust to autocorrelation, then contemporaneous links, hidden confounders, regimes and effect uncertainty.",
+   "papers": [
+    "runge-etal-2019-pcmci-org",
+    "runge-2020-pcmci",
+    "gerhardus-runge-2020-lpcmci",
+    "saggiaro-2020-regime-pcmci",
+    "debeirerunge-2025-uncertaintyforlongtermcausaleffects"
+   ]
+  },
+  {
+   "name": "Non-stationary & non-Gaussian causal discovery",
+   "summary": "Using changing mechanisms (CD-NOD) or non-normal shocks (LiNGAM) to identify causal direction.",
+   "papers": [
+    "huang-etal-2020-causaldiscovery",
+    "jin-xu-2024-causalityoftenmajorsteels"
+   ]
+  },
+  {
+   "name": "Gold: safe haven, rates, risk and currency",
+   "summary": "How gold interacts with real rates, geopolitical risk and the Australian dollar - and why the links keep changing.",
+   "papers": [
+    "andreani-2025-tvgc-gold",
+    "qin-2020-shouldgoldbestored",
+    "haquetopal-2015-relationshipgoldandau",
+    "gozali-2026-econometricmodelgoldusingml"
+   ]
+  },
+  {
+   "name": "Lead-lag & long-run links between commodities",
+   "summary": "Granger causality, cointegration and VECMs across energy, metals, steel and farm prices.",
+   "papers": [
+    "esposti-2024-whomovefirstresourceprice",
+    "kim-topal-2022-relationshipironwithothers",
+    "magzumov-2025-cointegrationandcausality",
+    "jin-xu-2024-causalityoftenmajorsteels"
+   ]
+  },
+  {
+   "name": "Forecasting prices with ML & deep learning",
+   "summary": "Gradient boosting, global neural networks, attention-based deep models and causal feature selection for price forecasting.",
+   "papers": [
+    "oikonomou-2025-shorttermforecastingbasemetals",
+    "oikonomou-2025-globalitymetalmarkets",
+    "luo-2026-forecasting",
+    "nair-2026-explainablecausaldl",
+    "gozali-2026-econometricmodelgoldusingml"
+   ]
+  },
+  {
+   "name": "Judging forecasts properly",
+   "summary": "How to test whether one forecast really beats another.",
+   "papers": [
+    "giacomini-2006-testsofconditionalpredictive"
+   ]
+  }
+ ],
+ "reading_path": [
+  {
+   "slug": "butler-2026-tscasualdiscovery",
+   "why": "Start with the map of the field: three meanings of 'cause', the method families and their assumptions."
+  },
+  {
+   "slug": "runge-etal-2019-syntheticbenchmarking",
+   "why": "See with real examples why correlation and bivariate Granger tests mislead, and the 17 challenges causal methods face."
+  },
+  {
+   "slug": "runge-etal-2019-pcmci-org",
+   "why": "The core algorithm: PCMCI, which controls false positives in autocorrelated, high-dimensional data."
+  },
+  {
+   "slug": "runge-2020-pcmci",
+   "why": "PCMCI+ adds same-time (contemporaneous) links."
+  },
+  {
+   "slug": "gerhardus-runge-2020-lpcmci",
+   "why": "LPCMCI drops the 'no hidden confounders' assumption."
+  },
+  {
+   "slug": "saggiaro-2020-regime-pcmci",
+   "why": "Regime-PCMCI handles causal graphs that switch with hidden regimes."
+  },
+  {
+   "slug": "huang-etal-2020-causaldiscovery",
+   "why": "CD-NOD: turn non-stationarity from a problem into a source of information; applied to stocks."
+  },
+  {
+   "slug": "debeirerunge-2025-uncertaintyforlongtermcausaleffects",
+   "why": "From graphs to effect sizes: long-run causal effects with confidence intervals."
+  },
+  {
+   "slug": "haquetopal-2015-relationshipgoldandau",
+   "why": "Now the applied side - a clean textbook example of unit roots, cointegration, VECM and Granger causality."
+  },
+  {
+   "slug": "kim-topal-2022-relationshipironwithothers",
+   "why": "The same toolkit across 13 commodities, and how to read conflicting results."
+  },
+  {
+   "slug": "magzumov-2025-cointegrationandcausality",
+   "why": "Classic Granger vs Toda-Yamamoto vs variable-lag Granger - why tests disagree."
+  },
+  {
+   "slug": "qin-2020-shouldgoldbestored",
+   "why": "Why a full-sample test can find nothing: rolling-window causality and parameter instability."
+  },
+  {
+   "slug": "esposti-2024-whomovefirstresourceprice",
+   "why": "Time-varying Granger causality across 11 commodities: who really moves first."
+  },
+  {
+   "slug": "andreani-2025-tvgc-gold",
+   "why": "Bayesian time-varying VARs: gold, real rates and geopolitical shocks."
+  },
+  {
+   "slug": "jin-xu-2024-causalityoftenmajorsteels",
+   "why": "Bridging both worlds: VECM plus PC/LiNGAM causal graphs on steel prices."
+  },
+  {
+   "slug": "giacomini-2006-testsofconditionalpredictive",
+   "why": "Before trusting any forecasting paper, learn how to test forecast superiority."
+  },
+  {
+   "slug": "oikonomou-2025-shorttermforecastingbasemetals",
+   "why": "Honest ML forecasting: LightGBM vs ARIMA with tiny, carefully reported gains."
+  },
+  {
+   "slug": "oikonomou-2025-globalitymetalmarkets",
+   "why": "Global models that learn across many related series."
+  },
+  {
+   "slug": "luo-2026-forecasting",
+   "why": "An attention-based deep model for coal prices - and what to check in such claims."
+  },
+  {
+   "slug": "gozali-2026-econometricmodelgoldusingml",
+   "why": "AutoML on 30 annual observations: a case study in overfitting risk."
+  },
+  {
+   "slug": "nair-2026-explainablecausaldl",
+   "why": "Causal feature selection + deep learning for crypto trading: ambitious, and a good critique exercise."
+  }
+ ],
+ "method_primer": [
+  {
+   "method": "Granger causality",
+   "summary": "X 'Granger-causes' Y if past X improves the forecast of Y beyond Y's own past. It is about predictability, not intervention: a hidden common driver, wrong lag length or non-stationary data can create or hide links. Toda-Yamamoto and bootstrap/rolling/time-varying versions fix some of these problems."
+  },
+  {
+   "method": "Cointegration & VECM",
+   "summary": "Non-stationary prices that wander but stay tied together in the long run are cointegrated. A VECM models short-run changes plus an 'error-correction' pull back to the long-run relation; the adjustment speed shows which price does the correcting."
+  },
+  {
+   "method": "VAR and time-varying VARs",
+   "summary": "A vector autoregression explains each variable by lags of all variables; impulse responses trace how a shock spreads. TVP-VARs let the coefficients and volatilities drift, capturing relationships that change across crises."
+  },
+  {
+   "method": "Constraint-based causal discovery (PC, PCMCI family)",
+   "summary": "Learn a causal graph by testing conditional independences: if X and Y become independent given Z, there is no direct link. PCMCI adapts this to autocorrelated time series; PCMCI+, LPCMCI and Regime-PCMCI extend it to same-time links, hidden confounders and regimes."
+  },
+  {
+   "method": "Functional / non-Gaussian methods (LiNGAM, CD-NOD)",
+   "summary": "Extra assumptions about how causes generate effects - non-normal noise, or mechanisms that change independently - let you orient edges that independence tests alone cannot."
+  },
+  {
+   "method": "Machine learning & deep learning forecasting",
+   "summary": "Gradient boosting, global neural networks and attention-based recurrent models can capture non-linear, multi-variable patterns, but gains over simple benchmarks are often small and need proper out-of-sample evaluation and significance tests."
+  },
+  {
+   "method": "Forecast evaluation",
+   "summary": "Compare forecasts with loss functions (RMSE, MAE, MAPE, directional accuracy) on truly out-of-sample data, and test whether differences are statistically significant (Diebold-Mariano, Giacomini-White)."
+  }
+ ],
+ "matrix_highlights": [
+  {
+   "label": "Geopolitical risk causality",
+   "color": "#d9822b",
+   "papers": [
+    "andreani-2025-tvgc-gold",
+    "qin-2020-shouldgoldbestored",
+    "kim-topal-2022-relationshipironwithothers",
+    "haquetopal-2015-relationshipgoldandau",
+    "magzumov-2025-cointegrationandcausality"
+   ]
+  }
+ ]
+}

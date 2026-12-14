@@ -1,0 +1,686 @@
+{
+  "meta": {
+    "title": "Inferring causation from time series in Earth system sciences",
+    "short_title": "Causal inference for Earth systems",
+    "authors": [
+      "Jakob Runge",
+      "Sebastian Bathiany",
+      "Erik Bollt",
+      "Gustau Camps-Valls",
+      "Dim Coumou",
+      "Ethan Deyle",
+      "Clark Glymour",
+      "Marlene Kretschmer",
+      "Miguel D. Mahecha",
+      "Jordi Muñoz-Marí",
+      "Egbert H. van Nes",
+      "Jonas Peters",
+      "Rick Quax",
+      "Markus Reichstein",
+      "Marten Scheffer",
+      "Bernhard Schölkopf",
+      "Peter Spirtes",
+      "George Sugihara",
+      "Jie Sun",
+      "Kun Zhang",
+      "Jakob Zscheischler"
+    ],
+    "year": 2019,
+    "venue": "Nature Communications 10, 2553 (Perspective)",
+    "doi": "10.1038/s41467-019-10105-3",
+    "source_file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+    "field": "Causal inference / Earth system science",
+    "method_tags": [
+      "Granger causality",
+      "Constraint-based causal discovery",
+      "PCMCI",
+      "Functional causal models",
+      "Convergent cross mapping",
+      "Benchmarking"
+    ],
+    "domain_tags": [
+      "Climate",
+      "Ecology",
+      "Complex dynamical systems"
+    ],
+    "paper_type": "Review"
+  },
+  "tldr": "A Perspective by 21 causal-inference and Earth-science researchers that explains, for practitioners, the main families of methods for inferring cause and effect from time series - Granger causality, nonlinear state-space methods (CCM), causal network learning (PC, FCI, PCMCI) and structural causal models (LiNGAM). It shows with three real examples that correlation and bivariate Granger tests give spurious links where multivariate causal methods recover physically sensible ones, lists 17 methodological challenges (autocorrelation, time aggregation, hidden variables, high dimensionality and more), and launches causeme.net, a benchmark platform with synthetic data of known causal structure for comparing methods.",
+  "research_question": "Which data-driven causal inference methods can answer cause-and-effect questions from observational time series in complex systems like the Earth, what assumptions do they need, what challenges remain, and how should methods be validated?",
+  "why_it_matters": "In large complex systems you cannot run controlled experiments - nobody can rerun the atmosphere with less Arctic sea ice. Analysts therefore fall back on correlation and regression, which cannot tell a direct cause from a common driver or an indirect chain, and can produce confident but wrong conclusions. Causal inference methods can do better, but each rests on assumptions that users often do not know, and there was no shared test bed showing which method works under which data problems. The same situation applies in economics and commodity markets: prices, inventories, currencies and macro variables are autocorrelated, sampled at coarse intervals, partly unobserved and driven by common shocks (general background). This paper is the conceptual map that the PCMCI family of papers in this collection grows from, and its causeme.net platform is the reason later papers report benchmark scores.",
+  "at_a_glance": [
+    {
+      "label": "Paper type",
+      "value": "Perspective",
+      "note": "Conceptual review plus a benchmark platform; no new empirical estimates"
+    },
+    {
+      "label": "Method families reviewed",
+      "value": "4 core + 4 more",
+      "note": "Granger, state-space (CCM), network learning, SCMs; Table 1 also lists information-theoretic, invariance, Bayesian score-based and PCMCI"
+    },
+    {
+      "label": "Methodological challenges",
+      "value": "17",
+      "note": "Process, data and computational/statistical levels (Fig. 4)"
+    },
+    {
+      "label": "Generic application problems",
+      "value": "4",
+      "note": "Hypothesis testing, causal network analysis, drivers of extremes, causal model evaluation (Fig. 3)"
+    },
+    {
+      "label": "Worked real examples",
+      "value": "3",
+      "note": "Walker circulation, Arctic drivers of winter circulation, sardine-anchovy-SST (Fig. 1)"
+    },
+    {
+      "label": "Benchmark platform",
+      "value": "causeme.net",
+      "note": "Synthetic models with known ground truth for method intercomparison"
+    }
+  ],
+  "data": {
+    "description": "No single dataset is analysed; the paper is a Perspective. It illustrates its arguments with (1) a toy four-variable time-series model in Box 1 with known causal structure (autocorrelation, a lagged link and contemporaneous links, mixed Gaussian and uniform noise) to show what each method family gets right and wrong, and (2) three published real applications summarized in Fig. 1. It then proposes synthetic benchmark data - simple models that mimic the difficulties of real geoscience data but whose true causal graph is known - hosted on causeme.net.",
+    "period": "Not applicable (examples from published studies)",
+    "frequency": "Fig. 1a uses monthly anomalies; others vary",
+    "variables": [
+      {
+        "name": "Box 1 toy model",
+        "detail": "X_t = aY_t + noise; Y_t = noise; Z_t = bZ_{t-1} + cY_{t-1} + noise; W_t = dW_{t-1} + eZ_t + noise"
+      },
+      {
+        "name": "Tropical Pacific (Fig. 1a)",
+        "detail": "Monthly surface pressure anomalies West Pacific (WPAC), air temperature anomalies Central (CPAC) and East Pacific (EPAC)"
+      },
+      {
+        "name": "Arctic (Fig. 1b)",
+        "detail": "Barents-Kara sea ice (BK-SIC), Arctic Oscillation (AO), Ural and Siberian sea-level pressure, Eurasian snow, vertical wave flux, polar vortex"
+      },
+      {
+        "name": "Ecology (Fig. 1c)",
+        "detail": "Sea surface temperature, California landings of Pacific sardine and northern anchovy"
+      }
+    ],
+    "sources": [
+      "Box 1 synthetic model",
+      "Published studies cited in Fig. 1 (refs 11, 25, 53)",
+      "causeme.net benchmark platform"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Correlation and bivariate Granger tests give unphysical causal graphs",
+      "detail": "For the tropical Pacific, correlation and bivariate Granger causality produce a completely connected graph; PCMCI, which conditions on common drivers and indirect paths, recovers the known Walker circulation (East -> Central -> West Pacific).",
+      "evidence": "Fig. 1a"
+    },
+    {
+      "headline": "Causal methods can confirm model-based physical hypotheses from data alone",
+      "detail": "A PCMCI-like analysis of observations identifies autumn Barents-Kara sea ice as a driver of mid-latitude winter circulation via troposphere and stratosphere pathways; in ecology, convergent cross mapping shows SST drives both sardine and anchovy, where Granger finds only a spurious link.",
+      "evidence": "Fig. 1b, 1c"
+    },
+    {
+      "headline": "Every method family fails somewhere; assumptions decide",
+      "detail": "In the Box 1 toy model, multivariate Granger causality reports a spurious Y -> W link and misses the contemporaneous Y -> X; PC removes spurious links but cannot orient X-Y (Markov equivalence); LiNGAM orients it using non-Gaussian noise; FCI drops the no-hidden-confounder assumption at the cost of less specific output.",
+      "evidence": "Box 1, Fig. 2"
+    },
+    {
+      "headline": "Seventeen challenges stand between methods and real data",
+      "detail": "Process challenges (autocorrelation, delays, nonlinearity, state dependence, mixed time scales, non-Gaussian noise), data challenges (variable extraction, unobserved variables, sub-sampling, time aggregation, measurement error, selection bias, discrete data, dating uncertainty) and statistical ones (sample size, high dimensionality, uncertainty estimation).",
+      "evidence": "Fig. 4"
+    },
+    {
+      "headline": "Method comparison needs ground-truth benchmarks",
+      "detail": "Comparison studies were 'largely lacking' (Table 1 note); the authors launch causeme.net with synthetic models that mimic real-data challenges, and call for real datasets with well-established causal structure.",
+      "evidence": "Table 1, 'Validation and a benchmark platform' section"
+    }
+  ],
+  "contributions": [
+    "A practitioner-oriented overview of four main frameworks for time-series causal inference, with their assumptions (time order, causal sufficiency, Markov condition, faithfulness) and what each can and cannot identify.",
+    "A single toy model (Box 1) that shows side by side how lagged correlation, Granger causality, PC, FCI and LiNGAM succeed or fail.",
+    "A taxonomy of 17 methodological challenges and four generic application problems that apply well beyond Earth science.",
+    "A method guide (Table 1) listing key strengths and open research directions for eight method classes.",
+    "The causeme.net benchmark platform for fair, ground-truth-based method comparison, plus a research agenda: combine method families, use synthetic benchmarks, and integrate causal discovery with physical models."
+  ],
+  "paper_mindmap": {
+    "label": "Causal inference for Earth systems",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Causation without experiments",
+            "note": "Earth-scale interventions are infeasible or unethical."
+          },
+          {
+            "label": "Beyond correlation and regression",
+            "note": "Still the dominant tools in Earth science."
+          },
+          {
+            "label": "Which method for which problem?",
+            "note": "Assumptions and challenges guide the choice."
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Box 1 toy model",
+            "note": "Four variables with lagged and contemporaneous links."
+          },
+          {
+            "label": "Three published examples",
+            "children": [
+              {
+                "label": "Walker circulation",
+                "note": "Tropical Pacific pressure and temperature, monthly."
+              },
+              {
+                "label": "Arctic winter drivers",
+                "note": "Sea ice, snow, pressure, polar vortex."
+              },
+              {
+                "label": "Sardine, anchovy, SST",
+                "note": "California Current ecosystem."
+              }
+            ]
+          },
+          {
+            "label": "Synthetic benchmarks",
+            "note": "Known ground truth on causeme.net."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Granger causality",
+            "note": "Does X's past improve prediction of Y?"
+          },
+          {
+            "label": "Nonlinear state-space (CCM)",
+            "note": "Cross-predict reconstructed attractors."
+          },
+          {
+            "label": "Causal network learning",
+            "children": [
+              {
+                "label": "PC algorithm",
+                "note": "Remove links by conditional independence."
+              },
+              {
+                "label": "FCI algorithm",
+                "note": "Allows hidden common drivers."
+              },
+              {
+                "label": "PCMCI",
+                "note": "Time-series PC + MCI test."
+              }
+            ]
+          },
+          {
+            "label": "Structural causal models",
+            "note": "LiNGAM uses non-Gaussian noise asymmetry."
+          },
+          {
+            "label": "Invariance and Bayesian methods",
+            "note": "Listed in Table 1."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Correlation, bivariate GC: spurious links",
+            "note": "Fully connected graph in Fig. 1a."
+          },
+          {
+            "label": "PCMCI recovers Walker circulation",
+            "note": "Physically consistent graph."
+          },
+          {
+            "label": "17 challenges mapped",
+            "note": "Process, data, computational (Fig. 4)."
+          },
+          {
+            "label": "Benchmarks largely missing",
+            "note": "Motivates causeme.net."
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Accessible method overview",
+            "note": "Bridges users and developers."
+          },
+          {
+            "label": "Four generic problem types",
+            "note": "Hypothesis testing, networks, extremes, model evaluation."
+          },
+          {
+            "label": "causeme.net platform",
+            "note": "Ground-truth method intercomparison."
+          },
+          {
+            "label": "Research agenda",
+            "note": "Combine methods; integrate with physical models."
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "No systematic benchmark results",
+            "note": "Platform launched, results not reported."
+          },
+          {
+            "label": "Examples are illustrative",
+            "note": "Selected published cases, not a test."
+          },
+          {
+            "label": "Assumptions often untestable",
+            "note": "Causal sufficiency, faithfulness."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Causal methods beat correlation",
+            "note": "They separate direct, indirect and common-driver links."
+          },
+          {
+            "label": "No method fits all challenges",
+            "note": "Each trades assumptions for identifiability."
+          },
+          {
+            "label": "Benchmarks enable fair comparison",
+            "note": "Ground truth needed to validate methods."
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Conceptual review",
+            "note": "Organize methods by underlying principle."
+          },
+          {
+            "label": "Toy-model demonstration",
+            "note": "Same known graph analysed by five approaches (Box 1)."
+          },
+          {
+            "label": "Case illustrations",
+            "note": "Three published real-data examples (Fig. 1)."
+          },
+          {
+            "label": "Challenge taxonomy",
+            "note": "17 points at three levels (Fig. 4)."
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Extract causal variables",
+            "note": "Regional averages, indices or dimension reduction from gridded data."
+          },
+          {
+            "label": "Mind time aggregation",
+            "note": "Coarse sampling makes lagged links look contemporaneous."
+          },
+          {
+            "label": "Remove confounding cycles",
+            "note": "E.g., filter the seasonal cycle."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Prediction-based (Granger)",
+            "note": "Lagged links only."
+          },
+          {
+            "label": "Conditional independence (PC, PCMCI, FCI)",
+            "note": "Up to Markov equivalence."
+          },
+          {
+            "label": "Functional assumptions (SCM)",
+            "note": "Orient contemporaneous links."
+          },
+          {
+            "label": "Attractor reconstruction (CCM)",
+            "note": "Deterministic nonlinear dynamics."
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Synthetic ground-truth data",
+            "note": "Mimic real-data challenges."
+          },
+          {
+            "label": "Expert-labelled real data",
+            "note": "Few exist; call for submissions."
+          },
+          {
+            "label": "Out-of-sample prediction",
+            "note": "Partial validation only."
+          },
+          {
+            "label": "Physical model experiments",
+            "note": "Expensive but informative."
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "State the assumptions",
+            "note": "Conclusions are only as good as them."
+          },
+          {
+            "label": "Absent links are more robust",
+            "note": "Need fewer assumptions than present links."
+          },
+          {
+            "label": "Combine with domain expertise",
+            "note": "Guide variable choice and interpretation."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Frame the causal question",
+      "what": "Decide which of four generic problems you face: testing a specific causal hypothesis, analysing a whole causal network, exploring drivers of extreme impacts, or evaluating whether a physical model reproduces observed causal structure.",
+      "why": "The problem type determines how many variables are involved, whether you need a full graph or a single link, and which challenges (e.g., small samples of extremes) dominate.",
+      "tools": [
+        "Fig. 3 problem types"
+      ],
+      "output": "A clearly scoped causal question"
+    },
+    {
+      "title": "Define and extract the variables",
+      "what": "Turn raw gridded or station data into interpretable time series that represent sub-processes: regional averages, indices (e.g., jet position), or dimension reduction.",
+      "why": "Causal methods work on variables, and a poorly defined variable can mix several processes or hide the real driver - the paper calls this the most basic data challenge.",
+      "tools": [
+        "Regional averaging",
+        "Indices",
+        "Dimension reduction"
+      ],
+      "output": "A set of candidate cause and effect series"
+    },
+    {
+      "title": "Check the data against the challenge list",
+      "what": "Go through the 17 challenges: autocorrelation, time delays, nonlinearity, multiple time scales, non-Gaussian noise, unobserved variables, sub-sampling, time aggregation, measurement error, selection bias, discrete data, dating uncertainty, sample size, dimensionality, uncertainty.",
+      "why": "Each challenge breaks some methods. For example, monthly averaging can make a fast lagged effect look contemporaneous, which standard Granger causality cannot detect.",
+      "tools": [
+        "Fig. 4 checklist"
+      ],
+      "output": "A list of the challenges that matter for this dataset"
+    },
+    {
+      "title": "Choose a method family to match",
+      "what": "Pick from Granger causality, nonlinear state-space methods (CCM), conditional-independence network learning (PC, FCI, PCMCI), structural causal models (LiNGAM, additive noise), invariance-based or Bayesian score-based methods, using Table 1's strengths and weaknesses.",
+      "why": "Methods differ in assumptions: e.g., CCM suits deterministic nonlinear dynamics, PCMCI suits high-dimensional autocorrelated stochastic data, SCMs can orient contemporaneous links, FCI tolerates hidden common drivers.",
+      "tools": [
+        "Table 1",
+        "Box 1"
+      ],
+      "output": "A method (or combination) and its parameters"
+    },
+    {
+      "title": "Validate on synthetic data with known truth",
+      "what": "Generate or download synthetic data that mimic the challenges of your problem, run candidate methods, and score them against the known graph (e.g., on causeme.net).",
+      "why": "Real Earth-system data rarely come with a known causal answer; only simulated data show how a method behaves at your sample size and noise level.",
+      "tools": [
+        "causeme.net",
+        "Simple model systems"
+      ],
+      "output": "Evidence that the chosen method works in this regime"
+    },
+    {
+      "title": "Estimate and interpret under stated assumptions",
+      "what": "Run the method on the real data, then interpret links with the assumptions in mind (causal sufficiency, faithfulness, Markov condition, stationarity), and with domain experts.",
+      "why": "A causal graph is only causal if its assumptions hold; absence of a link is a more robust conclusion than presence because it needs fewer assumptions.",
+      "tools": [
+        "Expert knowledge",
+        "Sensitivity to assumptions"
+      ],
+      "output": "A causal graph with transparent caveats"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Multivariate causal discovery (e.g., PCMCI)",
+      "instead_of": "Correlation or bivariate Granger causality",
+      "why": "Bivariate tools cannot rule out common drivers or indirect paths; in the Walker circulation example they connect everything, while conditioning on other variables recovers the physical structure (Fig. 1a)."
+    },
+    {
+      "choice": "Conditional-independence network learning",
+      "instead_of": "Full-past multivariate Granger causality",
+      "why": "PC-type algorithms condition only on small, relevant sets rather than the whole past, keeping estimation dimension low and handling contemporaneous links that Granger cannot (Fig. 2c)."
+    },
+    {
+      "choice": "Structural causal models with distributional assumptions",
+      "instead_of": "Pure conditional-independence methods",
+      "why": "CI-based methods leave some directions undetermined (Markov equivalence); assuming e.g. linearity with non-Gaussian noise (LiNGAM) breaks the tie."
+    },
+    {
+      "choice": "Synthetic benchmarks with known ground truth",
+      "instead_of": "Judging methods by plausibility on real data",
+      "why": "Real data rarely have a known causal answer, so only synthetic models that mimic real challenges allow fair, quantitative comparison - hence causeme.net."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Correlation vs causation (common cause principle)",
+      "plain": "If two variables are dependent, then either one causes the other, or both are driven by a common cause (Reichenbach). Correlation alone cannot tell these apart.",
+      "intuition": "Ice-cream sales and sunburn rise together because of sunshine, not because one causes the other.",
+      "in_this_paper": "The motivation for all methods reviewed; Fig. 1 shows correlation producing links that have no physical basis."
+    },
+    {
+      "concept": "Granger causality",
+      "plain": "X 'Granger-causes' Y if including X's past improves the prediction of Y beyond what Y's own past (and other variables' past) already gives.",
+      "intuition": "If yesterday's oil inventories help forecast today's oil price better than past prices alone, inventories Granger-cause prices (general illustration).",
+      "formula": "Compare W_t = Σ β_τ V_{t-τ} + α_τ Y_{t-τ} + error  vs  W_t = Σ β̃_τ V_{t-τ} + error",
+      "in_this_paper": "Box 1 shows it finds a spurious Y -> W link (mediated by a contemporaneous Z) and misses the contemporaneous Y -> X."
+    },
+    {
+      "concept": "Causal graph, Markov condition and faithfulness",
+      "plain": "A causal graph draws arrows from causes to effects. The Markov condition says a variable is independent of its non-effects once you know its direct causes; faithfulness says every independence seen in data comes from the graph structure, not from lucky cancellations.",
+      "intuition": "Together they let you read the wiring from patterns of 'who becomes unrelated to whom once we control for whom'.",
+      "in_this_paper": "The core assumptions behind PC, FCI and PCMCI."
+    },
+    {
+      "concept": "Conditional independence testing (PC algorithm)",
+      "plain": "Start with all variables connected; remove a link between X and Y if they become independent after conditioning on some set Z; grow the size of Z step by step. Then orient links using time order and logical rules.",
+      "intuition": "Like cross-examining witnesses: if X and Y stop agreeing once Z is in the room, Z was the real link between them.",
+      "formula": "X ⊥ Y | Z",
+      "in_this_paper": "Fig. 2c and Box 1: PC removes all spurious links in the toy model but leaves X-Y undirected."
+    },
+    {
+      "concept": "Markov equivalence",
+      "plain": "Different causal graphs can imply exactly the same set of conditional independencies, so data-based independence tests cannot distinguish them.",
+      "intuition": "X <- Z -> Y, X -> Z -> Y and X <- Z <- Y all say 'X and Y are independent given Z'.",
+      "in_this_paper": "Why extra assumptions (time order, SCMs) are needed to orient some links."
+    },
+    {
+      "concept": "Structural causal models (LiNGAM)",
+      "plain": "Write each variable as a function of its causes plus independent noise. Under assumptions such as linear effects with non-Gaussian noise, only the true direction gives residuals independent of the cause.",
+      "intuition": "Fitting the model the wrong way round leaves a tell-tale pattern in the leftovers.",
+      "formula": "X_t = f(Y_t, E_X), residual ⊥ cause only in the true direction",
+      "in_this_paper": "Box 1: LiNGAM orients Y -> X because X and Y have uniform (non-Gaussian) noise."
+    },
+    {
+      "concept": "Causal sufficiency and hidden confounders (FCI)",
+      "plain": "Causal sufficiency means all common drivers of the observed variables are measured. FCI is a variant of PC that does not assume this and marks links that could be due to a hidden common driver.",
+      "intuition": "A careful detective who says 'X or a hidden accomplice caused this' rather than naming X outright.",
+      "in_this_paper": "The paper stresses that concluding 'no link' is more robust than 'link' because it needs fewer assumptions."
+    },
+    {
+      "concept": "Time aggregation and sub-sampling",
+      "plain": "If a cause acts faster than the data's sampling interval (e.g., daily effects seen in monthly averages), the link looks simultaneous or even cyclic.",
+      "intuition": "A monthly photo cannot show which domino fell first if they all fell within a day.",
+      "in_this_paper": "Challenges 9 and 10 in Fig. 4; a key reason standard Granger causality can mislead."
+    }
+  ],
+  "background_business": {
+    "context": "Although written for Earth scientists, the paper's diagnosis fits commodity and financial analysis closely (general background). Analysts routinely infer drivers of prices from correlations or bivariate Granger tests - for instance whether the dollar, interest rates, inventories or Chinese demand 'lead' a metal price. The paper's toy model and Walker-circulation example show how such tools report links that are really common drivers or indirect chains, and miss effects that happen within one data period. Commodity data share the listed challenges: strong autocorrelation, monthly or daily aggregation of faster market reactions, unobserved drivers (speculative positioning, policy), heavy-tailed returns and short samples relative to the number of candidate drivers.\n\nThe practical message for business users is not 'use method X' but 'match the method to the data problem, state the assumptions, and test the method on data where the answer is known before trusting it on real data'. That discipline is what the later papers in this collection (PCMCI, PCMCI+, LPCMCI, Regime-PCMCI) build on.",
+    "stakeholders": [
+      {
+        "who": "Commodity research and strategy teams",
+        "use": "Use the 17-challenge checklist to audit driver analyses before acting on 'X leads price' claims."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Distinguish genuine drivers from common-shock correlations when designing stress scenarios and hedges."
+      },
+      {
+        "who": "Quant and data-science teams",
+        "use": "Choose between Granger, PCMCI, SCM or CCM based on autocorrelation, sampling frequency and hidden variables; validate on synthetic data first."
+      },
+      {
+        "who": "Investors in climate- and weather-exposed assets",
+        "use": "Understand how climate teleconnection studies (e.g., ENSO, Arctic drivers) are established and how robust they are (general background)."
+      }
+    ],
+    "decisions": [
+      "Whether a reported lead-lag relationship is strong enough evidence to build a trading or hedging rule on.",
+      "Which causal discovery tool to adopt for a driver study, given data frequency and number of candidate drivers.",
+      "Whether to invest effort in simulation-based validation before deploying a causal model.",
+      "How to communicate causal claims with their assumptions to decision makers."
+    ]
+  },
+  "walkthrough": "**Why a perspective, and why now.** The authors start from a simple tension. Science learns causes either by experiment or by observation. In the Earth system, experiments are rarely possible, and computer simulations are expensive and embed their own assumptions. Meanwhile observational data have exploded. Yet most analyses still use correlation and regression, which cannot separate a direct cause from an indirect chain or a common driver. The paper aims to bridge method developers and users.\n\n**One toy model to compare everything.** Box 1 is the teaching heart of the paper. It defines four variables: Y is pure noise; X depends on Y in the same time step; Z depends on its own past and on Y one step earlier; W depends on its own past and on Z in the same time step. Now run different methods on it. Lagged correlation links almost everything, because Y drives both X and Z and the chain Y -> Z -> W creates indirect correlation. Multivariate Granger causality removes some spurious links but wrongly concludes Y -> W, because the real path runs through the simultaneous Z, and it cannot see the simultaneous Y -> X at all, since it only looks at the past. The PC algorithm, which removes links whenever a conditional independence is found, eliminates all spurious links and finds Y(t-1) -> Z and Z -> W, but leaves X-Y unoriented, because both directions imply the same independencies (Markov equivalence). LiNGAM, a structural causal model, orients Y -> X by exploiting the non-Gaussian noise. FCI, which allows hidden common drivers, is more cautious: it can say Z causes W, but cannot exclude a hidden driver behind Y -> Z.\n\n**The four families.** Granger causality asks whether one series' past improves prediction of another. Nonlinear state-space methods such as convergent cross mapping (CCM) reconstruct a system's attractor from time-delayed copies of each variable and test whether one reconstruction predicts the other; they suit deterministic nonlinear dynamics but less so noisy stochastic systems. Causal network learning algorithms (PC, FCI, PCMCI) test conditional independencies and scale to many variables; PCMCI adds a condition-selection step and a momentary conditional independence test to handle autocorrelation. Structural causal models make assumptions about functional form or noise to identify directions that independence tests cannot.\n\n**Real examples.** Fig. 1 shows that the choice matters. For tropical Pacific data, correlation and bivariate Granger causality produce a fully connected graph, whereas PCMCI recovers the known Walker circulation. For the Arctic, a similar method confirms model studies that autumn sea ice drives winter circulation. In ecology, CCM shows sea temperature drives both sardines and anchovies, where Granger finds a spurious fish-to-fish link.\n\n**From problems to challenges.** The authors then describe four generic problem types and translate them into 17 methodological challenges (Fig. 4), grouped into process (e.g., autocorrelation, nonlinearity, multiple time scales), data (e.g., variable definition, hidden variables, time aggregation, measurement error) and statistical/computational issues (sample size, dimensionality, uncertainty). Table 1 maps eight method classes to their strengths and gaps.\n\n**The way forward.** Short term: combine method families. Mid term: try invariance-based and non-stationarity-based methods and use machine learning inside causal tools. Throughout: validate on synthetic data with known truth, hence causeme.net. Long term: integrate causal discovery with physical models, for example to evaluate climate models by whether they reproduce observed causal structure rather than only means and variances.",
+  "results_explained": "As a Perspective, the paper's 'results' are demonstrations and a framework rather than new estimates, and it reports no benchmark scores from causeme.net itself. Three points carry the weight.\n\nFirst, the toy model in Box 1 is a controlled proof that method choice changes conclusions on the same data. Because the truth is known, each failure is unambiguous: lagged correlation reports spurious links via the common driver Y and the indirect path Y -> Z -> W; Granger causality reports a false Y -> W and misses a true contemporaneous Y -> X; PC fixes the spurious links but cannot orient everything; LiNGAM and FCI each add information under different assumptions. The lesson is that every causal claim is conditional on assumptions.\n\nSecond, the real examples (Fig. 1) show the same pattern outside the toy world: pairwise methods produce dense, unphysical graphs, while multivariate or appropriately chosen nonlinear methods recover structures that physics or ecology independently supports (Walker circulation; sea ice influence on winter circulation; temperature as common driver of sardine and anchovy). These are illustrations, not tests - the cases were chosen because the answer was known.\n\nThird, the challenge map (Fig. 4) and method table (Table 1) are the most reusable output. They make explicit that no method handles all 17 challenges; for example, PCMCI is strong on high dimensionality, time delays and autocorrelation but still weak on unobserved variables, deterministic and synergistic effects, multiple time scales and contemporaneous feedback cycles (Table 1). The authors are candid that comparison studies were largely missing, which is exactly what causeme.net is meant to fix.",
+  "limitations": [
+    "Authors: Table 1 is only a rough method guide, because systematic comparison studies were largely lacking at the time.",
+    "Authors: causal conclusions rest on assumptions (causal sufficiency, Markov condition, faithfulness, stationarity) that often cannot be tested.",
+    "Authors: real datasets with known causal ground truth are scarce in Earth sciences; synthetic data only approximate real challenges.",
+    "Reviewer: the paper launches causeme.net but reports no benchmark results, so readers cannot see how methods actually rank.",
+    "Reviewer: the three real examples are selected success stories where the answer was already known; they illustrate but do not test the methods.",
+    "Reviewer: several authors developed the methods that come out well (e.g., PCMCI, CCM), so the overview, though balanced, is not independent.",
+    "Reviewer: economics-specific issues (structural breaks from policy, expectations, endogenous feedback on daily data) are only touched on via Granger's origins; commodity applications require extra care.",
+    "Note: despite the file name 'SyntheticBenchmarking', this PDF is the 2019 Nature Communications Perspective, not a dedicated benchmarking study."
+  ],
+  "practical_takeaways": [
+    "Do not read causation from correlation or bivariate Granger tests in systems with common drivers - condition on other candidate drivers.",
+    "Check your data against the 17 challenges before choosing a method; time aggregation and hidden variables are frequent traps in monthly market data.",
+    "Pick the method to match the problem: PCMCI for many autocorrelated stochastic series, SCMs for contemporaneous direction, FCI-type methods when hidden drivers are likely, CCM for deterministic nonlinear dynamics.",
+    "Validate on synthetic data with a known answer (e.g., causeme.net) at your sample size before trusting results on real data.",
+    "Report assumptions alongside causal graphs; treat 'no link' findings as more robust than 'link' findings.",
+    "Combine causal discovery with domain expertise to define variables and interpret results."
+  ],
+  "study_questions": [
+    {
+      "q": "In Box 1, why does multivariate Granger causality wrongly conclude Y -> W?",
+      "a": "Y(t-1) affects Z(t), which affects W(t) in the same time step. Granger only conditions on the past, not on the contemporaneous Z(t), so Y's past appears to improve prediction of W."
+    },
+    {
+      "q": "Why can the PC algorithm not orient the link between X and Y in Box 1?",
+      "a": "X and Y are contemporaneously dependent with no other variables or time order to break the tie; both directions imply the same independencies (Markov equivalence)."
+    },
+    {
+      "q": "How does LiNGAM decide the direction Y -> X?",
+      "a": "It assumes a linear model with non-Gaussian noise; only in the true direction are the regression residuals independent of the regressor."
+    },
+    {
+      "q": "Why is concluding 'no causal link' considered more robust than concluding 'a causal link exists'?",
+      "a": "A detected link can be produced by an unobserved common driver (violating causal sufficiency), but absence of dependence given controls only needs the weaker faithfulness assumption."
+    },
+    {
+      "q": "Why does monthly averaging cause problems for Granger causality?",
+      "a": "Effects faster than a month appear contemporaneous in aggregated data, and Granger causality only tests lagged effects, so it misses or misattributes them."
+    },
+    {
+      "q": "Why do the authors push for synthetic benchmarks rather than real-data comparisons?",
+      "a": "Real data rarely come with a known causal graph, so you cannot score methods; synthetic models that mimic real challenges give a known truth for fair comparison."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GC",
+      "definition": "Granger causality."
+    },
+    {
+      "term": "CCM",
+      "definition": "Convergent cross mapping, a nonlinear state-space causal method based on Takens' theorem."
+    },
+    {
+      "term": "PC",
+      "definition": "Constraint-based causal discovery algorithm named after Peter Spirtes and Clark Glymour."
+    },
+    {
+      "term": "FCI",
+      "definition": "Fast Causal Inference, a PC-type algorithm that allows hidden common drivers."
+    },
+    {
+      "term": "PCMCI",
+      "definition": "PC condition selection + momentary conditional independence test, for autocorrelated time series."
+    },
+    {
+      "term": "SCM",
+      "definition": "Structural causal model."
+    },
+    {
+      "term": "LiNGAM",
+      "definition": "Linear Non-Gaussian Acyclic Model, an SCM method that orients links using non-Gaussian noise."
+    },
+    {
+      "term": "Markov equivalence class",
+      "definition": "Set of causal graphs implying the same conditional independencies."
+    },
+    {
+      "term": "ENSO / Walker circulation",
+      "definition": "Tropical Pacific climate variability / the east-west atmospheric circulation over the Pacific."
+    },
+    {
+      "term": "causeme.net",
+      "definition": "Benchmark platform for causal discovery methods launched with this paper."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Full methodological paper for PCMCI, the method this Perspective uses for the Walker circulation example."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Addresses a challenge flagged here - contemporaneous links (e.g., from time aggregation) - by extending PCMCI."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Addresses the 'unobserved variables' challenge with an FCI-style extension of PCMCI."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Addresses state dependence/non-stationarity (regime shifts) mentioned here as a challenge."
+    },
+    {
+      "file": "DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf",
+      "relation": "Tackles challenge 17, uncertainty estimation, for causal effects estimated from time series."
+    }
+  ]
+}

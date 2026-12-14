@@ -1,0 +1,670 @@
+{
+  "meta": {
+    "title": "High-recall causal discovery for autocorrelated time series with latent confounders",
+    "short_title": "LPCMCI: causal discovery with hidden confounders",
+    "authors": [
+      "Andreas Gerhardus",
+      "Jakob Runge"
+    ],
+    "year": 2020,
+    "venue": "34th Conference on Neural Information Processing Systems (NeurIPS 2020)",
+    "source_file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+    "field": "Causal inference / machine learning",
+    "method_tags": [
+      "LPCMCI",
+      "Constraint-based causal discovery",
+      "Conditional independence testing",
+      "Monte Carlo simulation",
+      "Benchmarking"
+    ],
+    "domain_tags": [
+      "Synthetic benchmarks",
+      "River discharge (Danube basin)",
+      "Autocorrelated time series"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "Real data almost always have unmeasured common drivers (latent confounders). The standard tools for that case, FCI and its time series versions SVAR-FCI and SVAR-RFCI, miss many true links when series are autocorrelated. The authors trace this to low effect size in the conditional independence tests. LPCMCI (Latent PCMCI) fixes it by finding causal parents early and adding them as default conditions in later tests. It is proven sound, complete and order-independent, and in simulations it has much higher recall (e.g. more than 0.4 higher contemporaneous orientation recall) while keeping false positives near the chosen level.",
+  "research_question": "How can lagged and contemporaneous causal links be discovered from autocorrelated time series when some common causes are unobserved, without the severe loss of recall that FCI-type algorithms suffer?",
+  "why_it_matters": "Causal sufficiency (no hidden common drivers), assumed by PCMCI and PCMCI+, is almost never true in practice. Weather drives several rivers at once, and global demand or risk sentiment drives many asset prices at once (general background). If an unobserved driver is ignored, a method can report a direct causal arrow where there is only a shared cause. Latent-variable methods like FCI can express this (with a bidirected edge X <-> Y meaning 'confounded, not causal'). But on autocorrelated time series they lose so much power that they return sparse, mostly unoriented graphs. LPCMCI is the first method in this line to combine latent-confounder robustness with high recall for autocorrelated data.",
+  "at_a_glance": [
+    {
+      "label": "Contemp. orientation recall",
+      "value": "+0.4 or more",
+      "note": "LPCMCI(k=4) vs SVAR-FCI and SVAR-RFCI (Fig. 2B, text p. 8)"
+    },
+    {
+      "label": "Lagged orientation recall",
+      "value": "+0.1",
+      "note": "LPCMCI(k=4) vs both baselines (Fig. 2B)"
+    },
+    {
+      "label": "Setup",
+      "value": "N=5, T=500, 30% hidden",
+      "note": "tau_max = 5, alpha = 0.01, 500 realisations, ParCorr (Fig. 2)"
+    },
+    {
+      "label": "Separating-set size",
+      "value": "about 5",
+      "note": "moderate vs T = 500, the cost of extra default conditions"
+    },
+    {
+      "label": "Theory",
+      "value": "Sound, complete, order-indep.",
+      "note": "Theorems 2-3 under faithfulness, no selection, oracle tests"
+    },
+    {
+      "label": "Real data",
+      "value": "3 Danube-basin rivers",
+      "note": "daily discharge 2017-2019, tau_max = 2; Iller -> Danube found for k >= 1"
+    }
+  ],
+  "data": {
+    "description": "Mainly simulation. Each model is a linear structural vector autoregression with autoregressive terms and L = N-tilde random cross-links. Coefficients are drawn from ±[0.2, 0.8], 30% of links are contemporaneous and the rest have lags 1-3, and noise is Gaussian. A fraction lambda = 0.3 of the variables is then hidden, so the methods only see N = ceil(0.7 N-tilde) series. Fig. 2 varies autocorrelation a, number of variables N and tau_max, plus the LPCMCI iteration count k. The supplementary material (not part of this PDF) adds nonlinear models with the GPDC test, non-time-series and discrete data. A small real case uses daily river discharge from three gauges in the upper Danube basin.",
+    "period": "Real data: 2017-2019 (daily); simulations: T = 500 by default",
+    "frequency": "Daily (rivers); discrete time steps (simulations)",
+    "variables": [
+      {
+        "name": "Autocorrelation a",
+        "detail": "a_j drawn from [max(0, a-0.3), a]; a varied 0 to 0.99"
+      },
+      {
+        "name": "Observed variables N",
+        "detail": "3 to 15 in Fig. 2C (default 5), 30% of the underlying variables latent"
+      },
+      {
+        "name": "tau_max",
+        "detail": "analysis window, varied in Fig. 2D (default 5); changes the true PAG"
+      },
+      {
+        "name": "Iller at Kempten (X)",
+        "detail": "flows into the Danube upstream of Dillingen within about a day"
+      },
+      {
+        "name": "Danube at Dillingen (Y)",
+        "detail": "expected to be caused by X contemporaneously"
+      },
+      {
+        "name": "Isar at Lenggries (Z)",
+        "detail": "joins the Danube downstream; links to X, Y should be absent or confounded by weather"
+      }
+    ],
+    "sources": [
+      "Simulated SCMs (eq. 3)",
+      "Bavarian Environmental Agency (gkd.bayern.de)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "FCI-type methods lose recall because of low effect size",
+      "detail": "In the toy model (auto-coefficients 0.9, cross-coefficients 0.6), SVAR-FCI misses the true link Y(t-1) -> Z(t), reports the false Y(t-2) -> Z(t), and mostly fails to find or orient the confounded pair X(t) <-> Y(t). Autocorrelation shrinks the relevant (partial) correlations below significance.",
+      "evidence": "Fig. 1, Sec. 2.4"
+    },
+    {
+      "headline": "Conditioning on known parents provably raises effect size",
+      "detail": "Theorem 1 shows that adding the parents of both variables as default conditions gives a minimum test statistic strictly larger than SVAR-FCI's under mild conditions, without creating spurious dependence. This extends the MCI idea to the latent case.",
+      "evidence": "Theorem 1, Lemmas S4-S5"
+    },
+    {
+      "headline": "Much higher recall, growing with autocorrelation",
+      "detail": "LPCMCI(k=4) has more than 0.4 higher contemporaneous and about 0.1 higher lagged orientation recall than SVAR-FCI/SVAR-RFCI. It keeps high recall for a >= 0.5, while the baselines' recall drops sharply.",
+      "evidence": "Fig. 2B"
+    },
+    {
+      "headline": "Most of the gain comes from the first iteration",
+      "detail": "Going from k = 0 to k = 1 gives the largest gain in both recall and precision. Further iterations improve recall until convergence at about k = 4, with only marginal extra runtime thanks to caching.",
+      "evidence": "Fig. 2A"
+    },
+    {
+      "headline": "Better false-positive control than baselines in small systems",
+      "detail": "For N = 3, SVAR-FCI and SVAR-RFCI cannot control lagged false positives (ill-calibrated tests under autocorrelation). LPCMCI controls them better. LPCMCI(k=0) is roughly as fast as SVAR-RFCI and k = 4 is comparable to SVAR-FCI, while SVAR-FCI's runtime explodes for large tau_max.",
+      "evidence": "Fig. 2C-D"
+    },
+    {
+      "headline": "Partially correct on real river data",
+      "detail": "With alpha = 0.01, LPCMCI finds Iller -> Danube for k = 1-4 (bidirected for k = 0) and a plausible weather-confounded Iller <-> Isar. But for k = 3-4 it wrongly reports Isar -> Danube. SVAR-FCI leaves all contemporaneous links unoriented for most alpha values.",
+      "evidence": "Sec. 5, SM Sec. S10"
+    }
+  ],
+  "contributions": [
+    "Identifies low effect size of CI tests as the main reason for low recall of FCI-type algorithms on autocorrelated time series, and proves that using parents as default conditions raises it (Theorem 1).",
+    "LPCMCI: an algorithm that interleaves edge removal and edge orientation, so that ancestral relations learned early are used to restrict and extend later conditioning sets.",
+    "New graphical tools: 'middle marks' on edges (LPCMCI-PAGs) that give an unambiguous causal reading at every step, weakly minimal separating sets, and generalised orientation rules (R0'-R10', ancestor-parent rule).",
+    "Proofs that LPCMCI is sound, complete and order-independent in the oracle case.",
+    "Extensive simulation benchmarks and open Python implementations of LPCMCI, SVAR-FCI and SVAR-RFCI in Tigramite."
+  ],
+  "paper_mindmap": {
+    "label": "LPCMCI (2020)",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Causal discovery with hidden confounders",
+            "note": "Lagged and contemporaneous links, latent drivers allowed"
+          },
+          {
+            "label": "Why FCI variants fail",
+            "note": "Low recall under autocorrelation"
+          },
+          {
+            "label": "Goal: high recall, FPR control",
+            "note": "Keep false positives at alpha"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Simulated linear SVAR models",
+            "note": "30% of variables hidden, 30% links contemporaneous"
+          },
+          {
+            "label": "Sweeps over a, N, tau_max, k",
+            "note": "500 realisations, T = 500"
+          },
+          {
+            "label": "Danube river discharges",
+            "note": "3 gauges, daily, 2017-2019"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Effect-size theorem",
+            "note": "Parents as default conditions raise min CI statistic"
+          },
+          {
+            "label": "Two design principles",
+            "children": [
+              {
+                "label": "Drop non-ancestor conditions",
+                "note": "Only ancestors of A or B are needed to separate"
+              },
+              {
+                "label": "Add known parents by default",
+                "note": "S plus S_def = parents of A and B"
+              }
+            ]
+          },
+          {
+            "label": "Middle marks and LPCMCI-PAGs",
+            "note": "Edges keep a sound meaning at every step"
+          },
+          {
+            "label": "Iterative preliminary phase (k)",
+            "note": "Learn parents, restart with them as defaults"
+          },
+          {
+            "label": "Final removal phases",
+            "note": "Alg. S2 then S3 (like FCI's second phase)"
+          },
+          {
+            "label": "Baselines",
+            "note": "SVAR-FCI, SVAR-RFCI with ParCorr"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "+0.4 contemp. orientation recall",
+            "note": "k = 4 vs baselines, Fig. 2B"
+          },
+          {
+            "label": "Recall holds for high autocorrelation",
+            "note": "Baselines collapse for a >= 0.5"
+          },
+          {
+            "label": "k = 1 gives biggest jump",
+            "note": "Converges by k = 4"
+          },
+          {
+            "label": "Better FPR control at small N",
+            "note": "Baselines inflate lagged FPR at N = 3"
+          },
+          {
+            "label": "Lower lagged precision at k = 0",
+            "note": "Precision cost before iterating"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Diagnosis: effect size, not dimension",
+            "note": "Main cause of missed links"
+          },
+          {
+            "label": "New orientation rules",
+            "note": "Applicable at any point, in any order"
+          },
+          {
+            "label": "Sound, complete, order-independent",
+            "note": "Theorems 2-3"
+          },
+          {
+            "label": "Open-source baselines",
+            "note": "Tigramite"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Faithfulness required",
+            "note": "Adjacency-faithfulness version open"
+          },
+          {
+            "label": "Only equivalence class",
+            "note": "Cannot separate all PAG members"
+          },
+          {
+            "label": "Worse for discrete / non-time-series",
+            "note": "Inflated FPR for k = 4 there"
+          },
+          {
+            "label": "Real-data demo is small",
+            "note": "One wrong arrow; stationarity doubtful"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Recall loss is an effect-size problem",
+            "note": "Not mainly estimation dimension"
+          },
+          {
+            "label": "Parents as defaults raise effect size",
+            "note": "Theorem 1 conditions i) and ii)"
+          },
+          {
+            "label": "Ancestors only: no spurious dependence",
+            "note": "Lemma S4"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Motivational toy (Fig. 1)",
+            "note": "Latent confounder of X and Y, autocorrelation 0.9"
+          },
+          {
+            "label": "Simulation sweeps",
+            "children": [
+              {
+                "label": "Iterations k = 0..4",
+                "note": "Fig. 2A"
+              },
+              {
+                "label": "Autocorrelation a",
+                "note": "Fig. 2B"
+              },
+              {
+                "label": "Number of variables N",
+                "note": "Fig. 2C"
+              },
+              {
+                "label": "Time window tau_max",
+                "note": "Fig. 2D"
+              }
+            ]
+          },
+          {
+            "label": "Real-data plausibility check",
+            "note": "Danube network with known flow directions"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Hide 30% of variables",
+            "note": "lambda = 0.3 latent"
+          },
+          {
+            "label": "Stationary models only",
+            "note": "Unstable draws discarded"
+          },
+          {
+            "label": "True PAG per tau_max",
+            "note": "Target depends on time window"
+          }
+        ]
+      },
+      {
+        "label": "Estimation",
+        "children": [
+          {
+            "label": "Initialise complete LPCMCI-PAG",
+            "note": "Lagged o-> with middle mark L, contemporaneous o-o with ?"
+          },
+          {
+            "label": "Preliminary phase x k",
+            "note": "Remove edges, orient, keep parents, restart"
+          },
+          {
+            "label": "Final Alg. S2 + S3",
+            "note": "Remove remaining false links between non-ancestors"
+          },
+          {
+            "label": "Cap |S| at 3 in late phase",
+            "note": "For runtime; defaults may add more"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Adjacency TPR/FPR by link type",
+            "note": "Lagged, contemporaneous, auto"
+          },
+          {
+            "label": "Edgemark recall and precision",
+            "note": "Orientation quality"
+          },
+          {
+            "label": "Effect size and cardinality",
+            "note": "Mechanism check for the theory"
+          },
+          {
+            "label": "Runtime with 90% range",
+            "note": "Xeon Platinum 8260"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Output is a PAG",
+            "note": "-> causal, <-> confounded, o marks undecided"
+          },
+          {
+            "label": "Bidirected = hidden common driver",
+            "note": "Not a direct causal effect"
+          },
+          {
+            "label": "Interruptible with sound meaning",
+            "note": "Middle marks keep claims valid"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Define the target: a time-window PAG",
+      "what": "Assume a stationary structural vector-autoregressive process, some of whose series are unobserved. The target is the partial ancestral graph (PAG) of the observed variables within the window t - tau_max to t, with stationarity and time order enforced.",
+      "why": "With latent variables, a DAG over observed series is not enough. A MAG/PAG can say 'X causes Y', 'X and Y share a hidden cause' (<->), or 'undecided' (circle marks). In the latent case, changing tau_max can change the true graph, so tau_max is an analysis choice rather than a tuning knob.",
+      "tools": [
+        "MAG / PAG",
+        "m-separation"
+      ],
+      "output": "Well-defined estimand P(G)"
+    },
+    {
+      "title": "Initialise a complete LPCMCI-PAG with middle marks",
+      "what": "Connect every pair: lagged pairs as o-> with middle mark 'L' (time order means the later variable cannot cause the earlier), same-time pairs as o-o with middle mark '?'.",
+      "why": "Middle marks record how much is already known about an edge, so the graph has a valid causal meaning at every step. This is what allows orientation rules to be applied during, not after, edge removal.",
+      "tools": [
+        "Middle marks ?, L, R, !, empty"
+      ],
+      "output": "Starting graph C(G)"
+    },
+    {
+      "title": "Preliminary phase: remove and orient together (Alg. S2)",
+      "what": "Run CI tests with growing conditioning sets, removing edges when independence is found. Apply the generalised orientation rules (R0'-R10', ancestor-parent rule) as soon as possible. Conditioning sets exclude known non-ancestors and always include the known parents of both tested variables (default conditions).",
+      "why": "These are the two design principles. Non-ancestors are never needed to separate two variables, so dropping them avoids weak tests. Parents of both variables remove autocorrelation noise and raise effect size (Theorem 1), so fewer true links are lost.",
+      "tools": [
+        "ParCorr / GPDC",
+        "Generalised FCI rules"
+      ],
+      "output": "Graph with many false links removed and some parentships identified"
+    },
+    {
+      "title": "Iterate k times, carrying forward parents",
+      "what": "Re-initialise the graph but keep the parentships found (as -> edges), then rerun Alg. S2 so the known parents are used as default conditions from the very first test (p = 0).",
+      "why": "Early tests in the first pass ran without good defaults and may have removed true links. Restarting with known parents lets those links survive and removes false links (e.g. Y(t-2) -> Z(t) in the toy example) whose separating variable is now retained.",
+      "tools": [
+        "Hyperparameter k (0-4)",
+        "Cached CI tests"
+      ],
+      "output": "More accurate set of parents"
+    },
+    {
+      "title": "Final removal phases (Alg. S2 + S3)",
+      "what": "One more pass of Alg. S2, then Alg. S3, which removes remaining false links between variables where neither is an ancestor of the other, again applying orientation rules.",
+      "why": "Alg. S2 alone cannot remove every false link in the latent case. S3 plays the role of FCI's second removal phase (possible-d-sep search) but with more restricted, hence faster and stronger, conditioning sets.",
+      "tools": [
+        "Alg. S3"
+      ],
+      "output": "Final PAG with empty middle marks"
+    },
+    {
+      "title": "Benchmark and apply",
+      "what": "Compare with SVAR-FCI and SVAR-RFCI on simulated data, measuring adjacency TPR/FPR, edgemark recall and precision, effect size, conditioning-set size and runtime. Apply to Danube discharges as a sanity check.",
+      "why": "The guarantees are asymptotic. Only simulations with known truth show whether higher effect size outweighs the larger conditioning sets in finite samples.",
+      "tools": [
+        "Monte Carlo (500 runs)",
+        "Tigramite"
+      ],
+      "output": "Fig. 2 performance profiles; river PAGs"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Interleave edge removal and orientation",
+      "instead_of": "FCI's strict order (first find skeleton, then orient)",
+      "why": "Default conditioning on parents is only possible if parents are known before all tests are done. Novel rules valid on partially processed graphs make this possible."
+    },
+    {
+      "choice": "Default conditions = parents of both variables",
+      "instead_of": "Minimal conditioning sets (FCI) or all past variables (Granger)",
+      "why": "Parents carry the autocorrelation 'noise'. Conditioning them out raises the test's effect size (Thm. 1) and calibration. Using only ancestors guarantees no spurious dependence is opened, which matters with latent variables."
+    },
+    {
+      "choice": "Restrict conditioning sets to possible ancestors",
+      "instead_of": "Searching all subsets of neighbours",
+      "why": "Lemma S5 shows ancestors suffice to remove all wrong links. Excluding non-ancestors cuts the number of tests and avoids the tiny minimum effect size that comes from testing many sets."
+    },
+    {
+      "choice": "Middle marks on edges",
+      "instead_of": "Standard PAG edge marks only",
+      "why": "They let the algorithm record partial knowledge, such as 'adjacent unless...', so every intermediate graph has a sound causal interpretation and orientation rules can fire early."
+    },
+    {
+      "choice": "SVAR-FCI and SVAR-RFCI as baselines",
+      "instead_of": "tsFCI or SCM methods (TS-LiNGAM, TiMINo)",
+      "why": "SVAR-FCI also exploits stationarity and makes no functional or confounding-structure assumptions, so it is the fairest like-for-like comparison. SCM methods restrict functional forms."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Latent confounders and causal sufficiency",
+      "plain": "A latent confounder is an unobserved variable that causes two or more observed variables. Causal sufficiency means there are none. Most real analyses violate it.",
+      "intuition": "Umbrella sales and wet streets move together because of rain. If rain is not in your dataset, a naive method may conclude that umbrellas wet the streets.",
+      "in_this_paper": "PCMCI and PCMCI+ assume sufficiency. LPCMCI drops it and marks confounded pairs with bidirected edges (X <-> Y), as with the Iller and Isar rivers, both driven by weather."
+    },
+    {
+      "concept": "MAGs and PAGs: the graph language for hidden variables",
+      "plain": "A maximal ancestral graph (MAG) summarises the observed variables after marginalising out hidden ones. -> means 'is an ancestor of', <-> means 'neither causes the other; they share a hidden cause'. A partial ancestral graph (PAG) represents all MAGs that fit the data equally well, with circles (o) where the data cannot decide.",
+      "intuition": "A PAG is like a family tree drawn from DNA tests: some parent-child links are certain, some are only 'related through someone not tested', and some are unknown.",
+      "in_this_paper": "LPCMCI's output is a PAG. Its intermediate graphs are LPCMCI-PAGs with extra middle marks."
+    },
+    {
+      "concept": "FCI and its time series versions",
+      "plain": "The Fast Causal Inference (FCI) algorithm is the latent-variable counterpart of PC. It removes edges by CI tests, runs a second, more expensive removal phase to catch links that need non-neighbour conditioning sets, then orients with rules R0-R10. SVAR-FCI adds time order and stationarity. RFCI skips the expensive second phase.",
+      "intuition": "PC assumes all suspects are in the room. FCI allows that the real culprit may never have been brought in, and labels conclusions accordingly.",
+      "in_this_paper": "SVAR-FCI and SVAR-RFCI are the baselines. Their low recall under autocorrelation motivates the paper."
+    },
+    {
+      "concept": "Effect size of CI tests (and interaction information)",
+      "plain": "The power to keep a true link depends on the smallest test statistic (e.g. partial correlation) across all conditioning sets tried. Conditioning on some variables can shrink the statistic, while conditioning on others, such as the parents carrying autocorrelation noise, can enlarge it.",
+      "intuition": "Hearing a quiet voice in a noisy room: removing the background hum (the parents) makes it clearer, while covering the speaker's mouth (conditioning on the cause's own past) makes it quieter.",
+      "formula": "I(A;B;C|D) = I(A;B|D) - I(A;B|C ∪ D); negative values mean conditioning on C increases dependence",
+      "in_this_paper": "Theorem 1 uses this to show that default conditioning on parents gives a strictly larger minimum effect size than SVAR-FCI's tests."
+    },
+    {
+      "concept": "Colliders and the unshielded triple rule",
+      "plain": "For A - B - C with A and C not adjacent, B is a collider (A *-> B <-* C) if B is not in the set that separates A and C. This is the main source of orientations in constraint-based methods.",
+      "intuition": "Two independent causes of a common effect become linked once you look only at cases with that effect.",
+      "in_this_paper": "LPCMCI generalises this rule (R0', R1') to its non-minimal separating sets via 'weakly minimal' sets, which lets it orient X(t) <-> Y(t) correctly in the toy example."
+    },
+    {
+      "concept": "Autocorrelation and signal-to-noise",
+      "plain": "When each series has strong memory, much of its variance is its own past. This 'noise' hides the smaller cross-variable signal unless it is conditioned out.",
+      "intuition": "Trying to hear whether a tap changes a bathtub's level when the tub is already sloshing back and forth.",
+      "formula": "V_t = a V_{t-1} + Σ c_i f_i(V^i_{t-τ}) + η_t",
+      "in_this_paper": "Recall of the baselines collapses for a >= 0.5. LPCMCI's gain grows with autocorrelation."
+    }
+  ],
+  "background_business": {
+    "context": "In markets, hidden common drivers are the norm, not the exception. Global demand, risk appetite, dollar liquidity, policy news and weather move many commodity prices and currencies at once, and many of these drivers are unobserved or measured only imperfectly (general background). A causal method that assumes all drivers are observed can turn a shared exposure into a false 'A drives B' signal, which is dangerous for hedging and trading decisions. LPCMCI's output distinguishes 'A causes B' (->) from 'A and B share a hidden cause' (<->). That distinction matters directly for practitioners. The paper itself is methodological, with simulated data and a small river example. Applying it to markets is an extrapolation that still requires stationarity and faithfulness, and markets often violate both.",
+    "stakeholders": [
+      {
+        "who": "Hedgers (miners, producers, consumers of metals and energy)",
+        "use": "Before hedging exposure A with instrument B, check whether the link is causal (->) or only confounded (<->). A confounded relation can break when the hidden driver changes."
+      },
+      {
+        "who": "Portfolio and risk managers",
+        "use": "Spot pairs of assets whose co-movement comes from a common latent factor, a diversification risk that does not show up as direct causation."
+      },
+      {
+        "who": "Quant researchers",
+        "use": "Build causal feature sets that are robust to omitted variables. The authors note the orientation rules may also help causal feature selection with hidden confounders."
+      },
+      {
+        "who": "Commodity and macro analysts",
+        "use": "Test narratives such as 'the currency drives the metal price' against the alternative that both respond to an unobserved global factor."
+      }
+    ],
+    "decisions": [
+      "Whether a lead-lag or same-period relation is stable enough to base a hedge ratio or trading rule on.",
+      "Which relations to stress-test for a breakdown when an unobserved common driver (e.g. a policy regime) shifts.",
+      "Whether more data collection is needed to measure a suspected hidden driver before acting on a causal claim."
+    ]
+  },
+  "walkthrough": "**The setting.** We observe some, but not all, series of a stationary system with lagged and same-time causal links. Because some drivers are hidden, the answer is a PAG. Each edge says 'causes' (->), 'shares a hidden cause' (<->) or, with circle marks, 'undecided'. The standard algorithm for this, FCI, and its time series version SVAR-FCI, start from a complete graph, delete edges using CI tests with small conditioning sets, run a second removal phase, then orient edges with rules R0-R10.\n\n**What goes wrong.** In the toy model of Fig. 1, X and Y are both driven by a hidden variable, and Y(t-1) drives Z(t). Every series has autocorrelation 0.9. SVAR-FCI first tests whether X(t) and Y(t) are correlated. Their strong memories inflate their variance and bury the shared hidden signal, so the correlation is often not significant and the edge is wrongly removed. Next it tests Y(t-1) -> Z(t) given Y(t-2). Conditioning on Y's own past weakens the signal while Z's memory keeps the noise high, so this true link is also removed. Now Y(t-1) is never used as a condition, the path Y(t-2) -> Y(t-1) -> Z(t) stays open, and a false Y(t-2) -> Z(t) survives. The authors' diagnosis is that the effect size (the smallest test statistic over all sets tried) is too low. It is not mainly a dimension problem.\n\n**Two design principles.** (1) When testing A against B, only consider conditioning sets made of possible ancestors of A or B. Lemma S5 shows these suffice to remove every wrong link. (2) Always add the known parents of A and B as default conditions. Lemma S4 shows this never creates spurious dependence, and Theorem 1 shows it strictly raises the minimum effect size under mild conditions. This is the MCI idea from PCMCI, carried over to the latent case.\n\n**The chicken-and-egg problem.** Both principles need to know ancestors and parents before testing is finished. FCI only orients edges at the end. LPCMCI therefore interleaves removal and orientation. It introduces 'middle marks' on edges (?, L, R, !, empty) recording what has been established so far, so the graph has a sound causal reading at every moment. It also derives orientation rules that remain valid on such partial graphs, including generalised collider and non-collider rules built on 'weakly minimal' separating sets.\n\n**The algorithm.** Initialise a complete graph, with lagged edges o-> (time order already excludes the reverse direction) and same-time edges o-o. Run the preliminary phase (Alg. S2), removing edges and orienting as soon as possible. Remember the parents found, re-initialise, and repeat k times, so later passes use these parents as defaults from the very first test. Finish with one more Alg. S2 pass and Alg. S3, which removes remaining false links between non-ancestors (the counterpart of FCI's second phase). Stationarity is enforced at every step, so all time-shifted copies of an edge are removed or oriented together.\n\n**Back to the toy.** After the first pass, auto-links are oriented, so X(t-1) and Y(t-1) become default conditions. The partial correlation of X(t) and Y(t) given their pasts is now significant. The collider test correctly gives X(t) <-> Y(t). Y(t-1) -> Z(t) survives because Z's past is also conditioned out, and the false Y(t-2) -> Z(t) is removed.",
+  "results_explained": "Fig. 2A shows the role of the iteration count k. The largest improvement in recall and precision comes from k = 0 to k = 1, and recall keeps improving until it converges at about k = 4 without losing false-positive control. The diagnostic panels show the gain tracks a higher effect size, as the theory predicts. The cost is larger conditioning sets (higher cardinality), but runtime barely rises because later passes converge quickly and CI results are cached.\n\nAgainst the baselines (Fig. 2B, N = 5, T = 500, 30% hidden), all methods are on par without autocorrelation (a = 0). As a grows, SVAR-FCI and SVAR-RFCI recall drops sharply for a >= 0.5. LPCMCI(k=4) keeps high recall, with more than 0.4 higher contemporaneous and about 0.1 higher lagged orientation recall. Lagged precision is also higher at high autocorrelation, and contemporaneous precision is slightly lower. LPCMCI(k=0) already wins on recall but pays with lower (especially lagged orientation) precision, which is why iterating matters. Separating sets grow to about 5 variables, moderate relative to T = 500.\n\nAs N grows (Fig. 2C), every method loses recall, but LPCMCI starts much higher. At N = 3 the baselines over-report lagged links because their tests are ill-calibrated under autocorrelation. Their FPR appears controlled for larger N only because sequential testing removes more links. For larger tau_max (Fig. 2D), lagged recall and precision fall for all methods, and SVAR-FCI's runtime explodes from its exhaustive second-phase search, which LPCMCI largely avoids. The supplement (not in this PDF) reports similar relative results for nonlinear GPDC models. LPCMCI(k=4) shows inflated false positives for non-time-series and discrete data, so the advantage is specific to autocorrelated continuous series.",
+  "limitations": [
+    "Relies on faithfulness. Only the weaker adjacency-faithfulness would be safer, but it is an open problem in the latent case (authors).",
+    "Like all constraint-based methods, it cannot distinguish all members of a Markov equivalence class. SCM methods (TS-LiNGAM, TiMINo) can, under stronger functional assumptions (authors).",
+    "False-positive control is not proven, only shown in simulations (authors). For non-time-series and discrete data, LPCMCI(k=4) inflates false positives (authors, SM).",
+    "Assumes no selection variables, stationarity and acyclic contemporaneous relations. Future work is to relax selection bias and nonstationarity (authors).",
+    "The real-data application is small and imperfect. It wrongly finds Isar -> Danube for some k and alpha, and the extreme discharge events likely violate stationarity (authors).",
+    "Reviewer: Fig. 2 gives no numeric tables, and most comparative statements ('more than 0.4 higher', 'about 0.1 higher', cardinality about 5) come from the text. The PDF in the collection contains only the 11-page main paper, without the supplementary material it refers to (Secs. S1-S10).",
+    "Reviewer: the simulations are linear Gaussian, small (default N = 5 observed) and sparse. Behaviour with many latent factors, as in financial markets, is untested.",
+    "Reviewer: the iteration count k is a new hyperparameter with no selection rule beyond 'converges around 4'. The real-data results change with k."
+  ],
+  "practical_takeaways": [
+    "If unobserved common drivers are plausible (they almost always are in markets and climate), prefer a latent-aware method like LPCMCI. Read <-> edges as 'shared cause', not as a tradable causal link.",
+    "With autocorrelated series, standard FCI/SVAR-FCI will miss many true links. LPCMCI with k around 4 is the better default for continuous data.",
+    "Do not use high k for discrete or non-time-series data. There k = 0 behaves like the baselines and larger k inflates false positives.",
+    "Treat tau_max as part of the question you are asking: in the latent case, a different window can legitimately give a different graph.",
+    "Check robustness across alpha and k, as the authors do for the river data, before trusting any single arrow."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does SVAR-FCI often fail to detect X(t) <-> Y(t) in the toy example?",
+      "a": "Both series are strongly autocorrelated, so their own past dominates their variance. The common signal from the hidden driver is small relative to that noise, the unconditional correlation is often insignificant, and the edge is removed at p = 0."
+    },
+    {
+      "q": "What are LPCMCI's two design principles?",
+      "a": "(1) Only use conditioning sets made of (possible) ancestors of the tested pair, since non-ancestors are never needed. (2) Always add the known parents of both variables as default conditions, which raises effect size without creating spurious dependence."
+    },
+    {
+      "q": "Why does LPCMCI need new orientation rules and 'middle marks', when PCMCI+ does not?",
+      "a": "With latent variables, default conditions must be restricted to ancestors, so ancestry must be known during edge removal. Middle marks keep the intermediate graph causally interpretable, so orientation rules can be applied before the skeleton is final. In the causally sufficient case, PCMCI+ can condition on lagged adjacencies without this restriction."
+    },
+    {
+      "q": "Why can increasing tau_max remove an edge that lies entirely inside the smaller window?",
+      "a": "In the latent case the MAG is obtained by marginalising out variables outside the window. A larger window adds observed variables that can separate two variables previously only connected through unobserved earlier times, so the true graph itself changes."
+    },
+    {
+      "q": "What does a bidirected edge X <-> Y mean for a hedger?",
+      "a": "Neither variable causes the other; they move together because of a hidden common driver. A hedge based on that co-movement can fail if the hidden driver's influence changes."
+    },
+    {
+      "q": "Why is LPCMCI(k=0) less precise than LPCMCI(k=4)?",
+      "a": "With k = 0 the parents used as defaults are found within a single pass, so early tests lack good defaults. Errors made then (e.g. the false Y(t-2) -> Z(t)) persist. Iterating restarts with known parents from the first test, correcting such errors."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "LPCMCI",
+      "definition": "Latent PCMCI: constraint-based time series causal discovery allowing latent confounders."
+    },
+    {
+      "term": "FCI / RFCI",
+      "definition": "Fast Causal Inference and its faster 'Really Fast' variant; constraint-based methods for latent-variable graphs."
+    },
+    {
+      "term": "SVAR-FCI / SVAR-RFCI",
+      "definition": "Time series adaptations using time order and stationarity; baselines in this paper."
+    },
+    {
+      "term": "MAG / PAG",
+      "definition": "Maximal / partial ancestral graph; graph types representing causal structure with hidden variables."
+    },
+    {
+      "term": "Bidirected edge (<->)",
+      "definition": "The two variables share a hidden common cause and neither causes the other."
+    },
+    {
+      "term": "Middle mark",
+      "definition": "Extra mark (?, L, R, !, empty) on an LPCMCI edge recording partial knowledge during the algorithm."
+    },
+    {
+      "term": "Default conditions S_def",
+      "definition": "Known parents of the two tested variables, always added to the conditioning set."
+    },
+    {
+      "term": "Weakly minimal separating set",
+      "definition": "A separating set that may include ancestors beyond a minimal set but nothing superfluous otherwise."
+    },
+    {
+      "term": "k",
+      "definition": "Number of preliminary iterations in LPCMCI."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Origin of the MCI idea (condition on parents of both variables) that LPCMCI generalises to the latent-confounder case."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Causally sufficient predecessor for lagged plus contemporaneous links; LPCMCI explains why it can drop the sufficiency assumption only with new orientation rules."
+    },
+    {
+      "file": "Butler_2026_TSCasualDiscovery.pdf",
+      "relation": "Review/tutorial that presents LPCMCI as the PCMCI-family method for hidden confounders."
+    },
+    {
+      "file": "DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf",
+      "relation": "Later work by the same group (Gerhardus, Runge) on causal effects in spatiotemporal systems, using the PCMCI family for discovery."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Parallel extension of PCMCI for nonstationary regimes, a limitation LPCMCI leaves open."
+    }
+  ]
+}

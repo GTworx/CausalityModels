@@ -1,0 +1,716 @@
+{
+  "meta": {
+    "title": "Globality in the metal markets: Leveraging cross-learning to forecast aluminum and copper prices",
+    "short_title": "Cross-learning for Al & Cu",
+    "authors": [
+      "Konstantinos Oikonomou",
+      "Dimitris Damigos",
+      "Dimitrios Dimitriou"
+    ],
+    "year": 2025,
+    "venue": "Resources Policy 103, 105558",
+    "doi": "10.1016/j.resourpol.2025.105558",
+    "source_file": "Oikonomou_2025_GlobalitymetalMarkets.pdf",
+    "field": "Forecasting / mineral economics",
+    "method_tags": [
+      "Machine learning forecasting",
+      "Global forecasting (cross-learning)",
+      "Forecast combination",
+      "Forecast evaluation",
+      "ARIMA"
+    ],
+    "domain_tags": [
+      "Aluminium",
+      "Copper",
+      "Mining equities",
+      "Base metals"
+    ],
+    "paper_type": "Applied ML"
+  },
+  "tldr": "Instead of fitting one model per price series, the authors train a single 'global' neural network on a pool of related series: LME aluminium and copper prices plus the share prices of 22 aluminium and copper producers. Over a 100-month rolling test (to mid-2024), the global models beat the naive, ARIMA and single-series neural network benchmarks. For aluminium the gain grows with horizon, reaching about 22% lower MAE than naive at 12 months. For copper the winners are 50/50 blends of a global model with a simple local model.",
+  "research_question": "Does training one global forecasting model on a pool of related series (metal prices plus mining-company share prices) produce more accurate 3-, 6- and 12-month-ahead forecasts of LME aluminium and copper prices than standard single-series (local) models?",
+  "why_it_matters": "Aluminium and copper prices swung hugely over the last 25 years. Aluminium fell from about $3,000 to $1,300/t and copper from $9,500 to $3,000/t in 2008-09, followed by COVID-19 crashes and record highs (Introduction). These swings hit the budgets of mining countries through royalties and taxes, the investment plans of miners and the input costs of manufacturers. Each metal has only a couple of hundred monthly observations, which is too few for data-hungry machine-learning models. Cross-learning, which did well in the M4/M5 forecasting competitions, offers a way around this. It borrows strength from related series, such as producers' share prices, that reflect investors' expectations about the same metals.",
+  "at_a_glance": [
+    {
+      "label": "Sample",
+      "value": "Oct 2002 - Jul 2024",
+      "note": "monthly; World Bank Pink Sheet (LME) + Yahoo Finance"
+    },
+    {
+      "label": "Series pooled",
+      "value": "24",
+      "note": "2 LME metal prices + 22 producer share prices (Table A.1)"
+    },
+    {
+      "label": "Test window",
+      "value": "last 100 months",
+      "note": "rolling origin, horizons 3 / 6 / 12 months"
+    },
+    {
+      "label": "Aluminium 12-m MAE",
+      "value": "$203.8 vs $260.6",
+      "note": "GlobalUn vs naive: ≈22% lower (Table 3)"
+    },
+    {
+      "label": "Copper 12-m MAE",
+      "value": "$702.0 vs $798.4",
+      "note": "Naive-GlobalSG vs best local (ARIMA): ≈12% lower (Table 4)"
+    },
+    {
+      "label": "Models compared",
+      "value": "15",
+      "note": "3 local, 3 global, 9 local-global 50/50 ensembles"
+    }
+  ],
+  "data": {
+    "description": "Monthly LME aluminium and copper prices (US$/t) from the World Bank 'Pink Sheet', and daily closing prices of 22 listed companies involved in mining and processing these two metals, from Yahoo Finance. Daily stock prices were averaged to monthly values so that all series share the same frequency. Companies were chosen mainly by 2022/2023 production tonnage (Statista), plus some chosen by author judgement. Only firms with price history back to 2002 were kept. The firms trade on many exchanges and in many currencies (USD, HKD, GBp, SEK, AUD, CAD, INR, CNY, NOK). The authors argue that this diversity dilutes company-specific noise and leaves the common, demand-driven signal. Each company is labelled by its 'core metal' (aluminium or copper), which is used for the sector-grouped model.",
+    "period": "October 2002 - July 2024",
+    "frequency": "Monthly (stocks downsampled from daily by averaging)",
+    "variables": [
+      {
+        "name": "LME aluminium price",
+        "detail": "target series, US$/t"
+      },
+      {
+        "name": "LME copper price",
+        "detail": "target series, US$/t"
+      },
+      {
+        "name": "Aluminium producers' shares (8)",
+        "detail": "e.g. Alcoa, Chalco, Century, Hindalco, Norsk Hydro, Rio Tinto, Shandong Nanshan, Vedanta"
+      },
+      {
+        "name": "Copper producers' shares (14)",
+        "detail": "e.g. Freeport-McMoRan, Southern Copper, Antofagasta, Anglo American, BHP, Teck, First Quantum, Jiangxi Copper"
+      },
+      {
+        "name": "Time-series features",
+        "detail": "trend strength, stability, lumpiness, ACF1, PACF5 (for clustering, Table 2, A.2)"
+      }
+    ],
+    "sources": [
+      "World Bank Commodity Markets (Pink Sheet)",
+      "Yahoo Finance",
+      "Statista (company selection)",
+      "tsfeatures (Python)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "For aluminium, the unrefined global model wins at every horizon",
+      "detail": "GlobalUn has the lowest ME, MAE, MASE and RMSE at 3, 6 and 12 months. MAE is $110.4 / $144.8 / $203.8 against naive $124.67 / $173.13 / $260.64, roughly 11%, 16% and 22% lower. MASE at 12 months is 2.56 vs 3.29.",
+      "evidence": "Table 3, Fig. 4-5"
+    },
+    {
+      "headline": "The advantage of global models grows with the horizon",
+      "detail": "For aluminium, the MAE gap between GlobalUn and the best local model widens from about 7% (3 months, vs NN $119.15) to about 20% (12 months, vs ARIMA $255.02).",
+      "evidence": "Table 3"
+    },
+    {
+      "headline": "For copper, local-global blends win, but the best one depends on metric and horizon",
+      "detail": "Lowest MAE: ARIMA-GlobalUn at 3 months ($389.04, MASE 1.36), Naive-GlobalUn at 6 months ($526.42). Naive-GlobalSG is best at 12 months (MAE $702.03, RMSE $815.42 vs ARIMA $798.40 / $922.75, about 12% lower). Gains at 3 months are small, about 3% below ARIMA.",
+      "evidence": "Table 4, Fig. 6-7"
+    },
+    {
+      "headline": "All models under-forecast; global models are less biased",
+      "detail": "Every model has a positive mean error because none fully tracked the post-COVID rally of mid-2020 to early 2022. For aluminium, GlobalUn's bias is the smallest ($10.61 / $10.29 / $7.19), while NN's 12-month bias is $63.12. For copper, local models have the largest bias (naive $101.35 at 3 months, NN $334.53 at 12 months).",
+      "evidence": "Tables 3-4"
+    },
+    {
+      "headline": "Feature-based clustering did not beat simple pooling",
+      "detail": "k-means on five time-series features (elbow → 4 clusters, WSS 25.96) placed aluminium and copper in the same 10-series cluster with eight producers. However, GlobalFBCL was never the most accurate model on MAE or RMSE for either metal.",
+      "evidence": "Fig. 2, Table A.3, Tables 3-4"
+    },
+    {
+      "headline": "Benchmarks: ARIMA(1,1,0) fits both metals with white-noise residuals",
+      "detail": "Auto-ARIMA picked ARIMA(1,1,0) for both metals, with AR coefficients of 0.25 for aluminium and 0.33 for copper. The Ljung-Box p-values of 0.08 and 0.22 indicate white-noise residuals. Among local models, NN was best at 3 months for aluminium and ARIMA at longer horizons.",
+      "evidence": "Table 1, Section 5.3.1"
+    }
+  ],
+  "contributions": [
+    "First application (per the authors) of global forecasting / cross-learning to the prices of the two most widely used base metals.",
+    "Uses producers' share prices as auxiliary training series, motivated by efficient-markets, APT/CAPM and herding arguments that equity prices embed expectations about metal prices.",
+    "Compares three ways to build the training pool (no refinement, grouping by sector, clustering by features) and combines each with three local models, giving 15 models in a rolling-origin evaluation.",
+    "Provides a reproducible design and benchmark numbers that future studies (other base models, other auxiliary series) can be compared against."
+  ],
+  "paper_mindmap": {
+    "label": "Cross-learning for Al & Cu",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Does cross-learning beat local models?",
+            "note": "Global NN trained on pooled series vs one-model-per-series"
+          },
+          {
+            "label": "Stocks as auxiliary series",
+            "note": "Producers' share prices assumed to carry metal-price expectations"
+          },
+          {
+            "label": "Horizons 3, 6, 12 months",
+            "note": "Budgeting and planning horizons"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "LME Al and Cu, World Bank",
+            "note": "Monthly, Oct 2002 - Jul 2024"
+          },
+          {
+            "label": "22 producer stocks, Yahoo",
+            "note": "Daily closes averaged to monthly; many currencies"
+          },
+          {
+            "label": "Test: last 100 months",
+            "note": "Covers COVID crash and 2020-22 rally"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Local benchmarks",
+            "children": [
+              {
+                "label": "Naive (no change)",
+                "note": "Forecast = last observed price"
+              },
+              {
+                "label": "ARIMA(1,1,0)",
+                "note": "Auto-ARIMA by AICc; Ljung-Box checked"
+              },
+              {
+                "label": "Local NN",
+                "note": "6 lags, 10 ReLU units, differenced, recursive"
+              }
+            ]
+          },
+          {
+            "label": "Global NNs",
+            "children": [
+              {
+                "label": "GlobalUn: all 24 series",
+                "note": "No refinement of the pool"
+              },
+              {
+                "label": "GlobalSG: by core metal",
+                "note": "One model per metal with its producers"
+              },
+              {
+                "label": "GlobalFBCL: k-means clusters",
+                "note": "5 features, 4 clusters"
+              },
+              {
+                "label": "50 ReLU units, lags + rolling stats",
+                "note": "6 lags, 12-month rolling mean and std, z-scored"
+              }
+            ]
+          },
+          {
+            "label": "Local-global ensembles",
+            "note": "Simple 50/50 average of one GM and one LM"
+          },
+          {
+            "label": "Rolling-origin evaluation",
+            "note": "ME, MAE, MASE, RMSE"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Al: GlobalUn best everywhere",
+            "note": "MAE 22% below naive at 12 months"
+          },
+          {
+            "label": "Cu: blends best, metric-dependent",
+            "note": "ARIMA-GlobalUn, Naive-GlobalUn, Naive-GlobalSG"
+          },
+          {
+            "label": "Gain grows with horizon",
+            "note": "Small at 3 months, large at 12"
+          },
+          {
+            "label": "All models under-forecast",
+            "note": "Missed the post-COVID rally"
+          },
+          {
+            "label": "Clustering adds little",
+            "note": "GlobalFBCL never top on MAE/RMSE"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "First GM study for Al/Cu",
+            "note": "Brings M4/M5 ideas to metals"
+          },
+          {
+            "label": "Equities as training data",
+            "note": "Cross-market information transfer"
+          },
+          {
+            "label": "Three pooling strategies compared",
+            "note": "Unrefined, sector, feature-cluster"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "No significance tests",
+            "note": "Differences, especially for copper, may be noise"
+          },
+          {
+            "label": "Fixed architecture and inputs",
+            "note": "No tuning or feature selection"
+          },
+          {
+            "label": "One test window, survivor stocks",
+            "note": "Only firms listed since 2002 kept"
+          },
+          {
+            "label": "Clustering features ad hoc",
+            "note": "Other features or methods may cluster better"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "H1: pooled training improves accuracy",
+            "note": "More data lets a richer model learn shared patterns"
+          },
+          {
+            "label": "H2: equity prices carry metal signals",
+            "note": "EMH, APT, CAPM, herding arguments"
+          },
+          {
+            "label": "H3: blending local and global helps",
+            "note": "Combination diversifies model risk"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Forecast horse race",
+            "note": "15 models, same data, same test window"
+          },
+          {
+            "label": "Factorial: pool strategy x combination",
+            "note": "3 GMs x (standalone + 3 LM blends)"
+          },
+          {
+            "label": "Fixed base learner (FFNN)",
+            "note": "Isolates the effect of globality, not of the algorithm"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Daily stocks to monthly averages",
+            "note": "Matches Pink Sheet frequency"
+          },
+          {
+            "label": "Train/test split before preprocessing",
+            "note": "Avoids leakage of test information"
+          },
+          {
+            "label": "Z-score per series (train stats)",
+            "note": "Puts $ prices and HKD shares on one scale"
+          },
+          {
+            "label": "Differencing for local NN",
+            "note": "Removes trend for the single-series network"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Auto-ARIMA (Hyndman-Khandakar)",
+            "note": "Unit-root tests + AICc search"
+          },
+          {
+            "label": "Moving-window training matrices",
+            "note": "Each series sliced into lag windows and stacked"
+          },
+          {
+            "label": "Pool selection",
+            "children": [
+              {
+                "label": "Sector labels",
+                "note": "Core metal from Table A.1"
+              },
+              {
+                "label": "tsfeatures + k-means",
+                "note": "Trend, stability, lumpiness, ACF1, PACF5; elbow → k = 4"
+              }
+            ]
+          },
+          {
+            "label": "Recursive multi-step forecasts",
+            "note": "One-step model iterated to 3, 6, 12"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Rolling forecasting origin",
+            "note": "Refit each month over 100-month test"
+          },
+          {
+            "label": "Bias and three accuracy metrics",
+            "note": "ME, MAE, MASE, RMSE"
+          },
+          {
+            "label": "Residual diagnostics for ARIMA",
+            "note": "Mean residual and Ljung-Box (10 lags)"
+          },
+          {
+            "label": "No significance testing",
+            "note": "No Diebold-Mariano or similar test"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Information transfers across markets",
+            "note": "Stocks help forecast metals"
+          },
+          {
+            "label": "Al: use standalone GlobalUn",
+            "note": "Blending did not help"
+          },
+          {
+            "label": "Cu long horizon: Naive + sector GM",
+            "note": "Metal-specific pool plus anchor"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Assemble a pool of related series",
+      "what": "Collect monthly LME aluminium and copper prices plus share prices of 22 producers listed since 2002, and average daily stock closes to monthly values.",
+      "why": "A single metal series has only about 260 monthly points, too few for a neural network to learn without overfitting. Related series that share drivers (metal demand, the economic cycle) enlarge the training sample.",
+      "tools": [
+        "World Bank Pink Sheet",
+        "Yahoo Finance",
+        "Statista"
+      ],
+      "output": "24 aligned monthly series, Oct 2002 - Jul 2024"
+    },
+    {
+      "title": "Split and normalise",
+      "what": "Hold out the last 100 months as the test period before any preprocessing. Z-score each series using its training mean and standard deviation.",
+      "why": "Splitting first prevents information from the test period leaking into the model. Z-scoring is essential because a $9,000 copper price and a HK$5 share must be on a common scale before one network can learn from both.",
+      "tools": [
+        "Z-score"
+      ],
+      "output": "Scale-free training series"
+    },
+    {
+      "title": "Fit local benchmarks",
+      "what": "Fit three single-series models: naive (last value), auto-ARIMA (selected ARIMA(1,1,0) for both metals) and an autoregressive neural network (6 lags, one hidden layer of 10 ReLU units, on first differences).",
+      "why": "A new method is only useful if it beats simple, well-known benchmarks. The naive model is hard to beat for near-random-walk prices.",
+      "tools": [
+        "Naive",
+        "Auto-ARIMA (AICc)",
+        "Ljung-Box",
+        "Feed-forward NN"
+      ],
+      "output": "Benchmark forecasts; ARIMA residuals white noise (Table 1)"
+    },
+    {
+      "title": "Build three global training pools",
+      "what": "GlobalUn uses all 24 series. GlobalSG builds one pool per metal from its 'core metal' producers. GlobalFBCL extracts five features per series, clusters them with k-means (k = 4 by the elbow method) and uses the cluster containing the metals.",
+      "why": "Pooling dissimilar series can confuse a model. Refining the pool by domain knowledge (sector) or by data (features) tests whether a more homogeneous pool works better.",
+      "tools": [
+        "tsfeatures",
+        "STL",
+        "k-means",
+        "Elbow method"
+      ],
+      "output": "3 training pools; Al and Cu end up in the same 10-series cluster (Table A.3)"
+    },
+    {
+      "title": "Train global neural networks",
+      "what": "Slice every series in a pool into windows of 6 lags plus the 12-month rolling mean and standard deviation, stack all windows, and train one feed-forward network (one hidden layer of 50 ReLU units) to predict the next value.",
+      "why": "One function is fitted to all series, so its parameters are estimated from many more examples. This makes a larger network (50 vs 10 units) feasible and lets patterns learned from stocks inform the metal forecasts.",
+      "tools": [
+        "Feed-forward NN",
+        "ReLU",
+        "Moving window"
+      ],
+      "output": "GlobalUn, GlobalSG, GlobalFBCL models"
+    },
+    {
+      "title": "Combine local and global forecasts",
+      "what": "Average each global model's forecast 50/50 with each local model's forecast, giving 9 ensembles.",
+      "why": "Combining models with different assumptions diversifies model risk and is robust to structural breaks or misspecification (Bates and Granger 1969). The local model captures series-specific patterns and the global model captures shared ones.",
+      "tools": [
+        "Simple averaging"
+      ],
+      "output": "9 local-global ensembles"
+    },
+    {
+      "title": "Rolling-origin evaluation",
+      "what": "Over the 100-month test period, refit all models each month on an expanding window and forecast 3, 6 and 12 months ahead recursively. Score with ME (bias), MAE, MASE and RMSE.",
+      "why": "A single train/test split can favour a model by luck in one period. Rolling the origin produces many forecasts across different market conditions. MASE scales errors by the in-sample naive error, so it can be compared across metals.",
+      "tools": [
+        "Rolling origin",
+        "ME",
+        "MAE",
+        "MASE",
+        "RMSE"
+      ],
+      "output": "Tables 3-4, Figs. 4-7"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Global (cross-learning) model",
+      "instead_of": "One local model per series",
+      "why": "Local models only see about 260 points, so complex learners overfit. A global model fits one function to many series, pooling information and allowing a richer model (50 hidden units)."
+    },
+    {
+      "choice": "Pooling auxiliary series as extra training examples",
+      "instead_of": "Using stock prices as explanatory regressors (multivariate regression / VAR)",
+      "why": "In a global model the stocks are not inputs when forecasting copper. They are additional examples of the same kind of dynamics, so there is no need to forecast the stocks first in order to forecast copper."
+    },
+    {
+      "choice": "Simple feed-forward neural network as base learner",
+      "instead_of": "Tree-based models such as LightGBM",
+      "why": "The aim was to test globality, not algorithms. Also, tree models cannot extrapolate trends without extra preprocessing, while a neural network can."
+    },
+    {
+      "choice": "Equal-weight (50/50) ensembles",
+      "instead_of": "Optimised combination weights",
+      "why": "Simple averages are hard to beat in the forecasting literature, and estimating weights on short samples adds noise."
+    },
+    {
+      "choice": "Rolling-origin evaluation with MASE",
+      "instead_of": "Single train/test split and only scale-dependent errors",
+      "why": "Many forecast origins give a more reliable picture. MASE puts aluminium ($ hundreds) and copper ($ thousands) errors on a comparable scale relative to a naive forecast."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Local vs global forecasting models",
+      "plain": "A local model is fitted to one series using only that series' history. A global model fits one shared function to many series at once and then forecasts each of them with it.",
+      "intuition": "A local model is a tutor who only ever saw one student. A global model is a teacher who has taught hundreds: less tailored, but much more experienced with common patterns.",
+      "formula": "Local: ŷ_{i,t+1} = f_i(y_{i,t}, …, y_{i,t−p+1}); Global: ŷ_{i,t+1} = f(y_{i,t}, …, y_{i,t−p+1}) for all series i",
+      "in_this_paper": "GlobalUn learns one function from 24 series (2 metals + 22 stocks) and applies it to aluminium and copper."
+    },
+    {
+      "concept": "Feed-forward neural network",
+      "plain": "A model that takes a vector of inputs, forms weighted sums in a hidden layer, passes them through a non-linear 'activation' (here ReLU = max(0, z)), and combines the results into a prediction. Weights are learned by gradient descent (backpropagation).",
+      "intuition": "Many simple 'if the input is high enough, contribute this much' units added together can approximate curved relationships that a straight line cannot.",
+      "formula": "z_j = Σ_i w_ij·x_i + b_j ; a_j = max(0, z_j) ; ŷ = Σ_j w'_j·a_j + b'",
+      "in_this_paper": "Local NN: 10 hidden units with 6 lags as inputs. Global NNs: 50 hidden units with 6 lags plus 12-month rolling mean and standard deviation."
+    },
+    {
+      "concept": "ARIMA and the naive benchmark",
+      "plain": "ARIMA forecasts a series from its own past values and past errors after differencing to remove trends. The naive (no-change) forecast simply repeats the last value. It is optimal when prices follow a random walk.",
+      "intuition": "If tomorrow's price is today's price plus unpredictable noise, nothing beats 'tomorrow = today'. Any model must first prove it beats that.",
+      "formula": "ARIMA(1,1,0): Δy_t = c + φ·Δy_{t−1} + ε_t ; naive: ŷ_{T+h} = y_T",
+      "in_this_paper": "Auto-ARIMA chose (1,1,0) with φ = 0.25 for aluminium and 0.33 for copper (Table 1). Naive is the hurdle that most ML papers on metals fail to report."
+    },
+    {
+      "concept": "Forecast combination (ensembles)",
+      "plain": "Averaging forecasts from different models usually reduces error, because their mistakes partly cancel out.",
+      "intuition": "Asking two experts with different blind spots and averaging their answers is safer than trusting either alone.",
+      "formula": "ŷ_ens = ½·ŷ_local + ½·ŷ_global",
+      "in_this_paper": "Local-global blends were the most accurate models for copper but did not help aluminium, where GlobalUn alone was best."
+    },
+    {
+      "concept": "Rolling-origin (time-series cross-) validation",
+      "plain": "Repeatedly move the forecast origin forward one period, refit on all data up to the origin and forecast h steps ahead. Errors are averaged over all origins.",
+      "intuition": "Like back-testing a trading rule month by month instead of checking it on one lucky year.",
+      "formula": "for T = T0 … T0+99: fit on y_1..y_T, forecast y_{T+1..T+h}",
+      "in_this_paper": "Applied over the final 100 months for horizons of 3, 6 and 12 months, for all 15 models."
+    },
+    {
+      "concept": "Error metrics: ME, MAE, RMSE, MASE",
+      "plain": "ME measures average signed error (bias). MAE is the average absolute error. RMSE squares errors, so large misses count more. MASE divides MAE by the in-sample MAE of a one-step naive forecast, so a value of 1 means 'as good as naive one step ahead'.",
+      "intuition": "ME shows whether you are systematically too low or high. MAE shows the typical miss. RMSE shows how bad the big misses are. MASE makes the result unit-free.",
+      "formula": "MASE = MAE / [ (1/(T−1)) Σ_{t=2..T} |y_t − y_{t−1}| ]",
+      "in_this_paper": "MASE above 1 at all horizons is expected, because multi-step errors are compared with one-step naive errors. For aluminium at 12 months, MASE ranges from 2.56 (GlobalUn) to 3.29 (naive)."
+    },
+    {
+      "concept": "Feature-based clustering of time series",
+      "plain": "Describe each series by a few summary statistics (features), then group similar series with a clustering algorithm such as k-means.",
+      "intuition": "Sorting runners by pace, stamina and consistency rather than by their full race traces.",
+      "formula": "Trend strength = max(0, 1 − Var(R_t)/Var(T_t + R_t)) from an STL decomposition",
+      "in_this_paper": "Five features (trend, stability, lumpiness, ACF1, PACF5) grouped into k = 4 clusters by the elbow method. Aluminium and copper fell into a 10-series cluster, but this pool did not beat simple pooling."
+    }
+  ],
+  "background_business": {
+    "context": "Aluminium and copper are the two most widely used base metals, priced on the London Metal Exchange (LME). Their prices drive royalties and tax revenue in producing countries, which is especially important for economies dependent on one or a few commodities. They also drive the capital and exploration budgets of miners and the input costs of manufacturers (Introduction). In booms, governments and companies expand spending. In busts they face deficits, high-cost mine closures and cancelled projects.\n\nListed miners' share prices react quickly to news about metal demand. In this paper's argument, they partly anticipate metal prices because investors buy producers when they expect a stronger economy. This paper uses that relationship only as a source of extra training data for a forecasting model, not as a trading signal.",
+    "stakeholders": [
+      {
+        "who": "Governments of mining countries",
+        "use": "Base budget revenue assumptions (royalties, taxes) on 6-12 month price forecasts and avoid over-taxing the sector in a coming downturn."
+      },
+      {
+        "who": "Mining and smelting companies",
+        "use": "Plan capital and operating expenditure, exploration budgets and hedging programmes on more accurate price paths."
+      },
+      {
+        "who": "Metal-consuming manufacturers",
+        "use": "Schedule procurement, set product prices and manage inventory of aluminium and copper inputs."
+      },
+      {
+        "who": "Banks, funds and commodity investors",
+        "use": "Use model forecasts as one input for portfolio allocation and risk mitigation in metals and mining equities."
+      },
+      {
+        "who": "Commodity analysts",
+        "use": "Add global models trained on related series to their benchmark set instead of relying only on ARIMA or naive forecasts."
+      }
+    ],
+    "decisions": [
+      "Which price path to use in next year's budget or mine plan for aluminium or copper.",
+      "Whether to invest in a richer forecasting pipeline that pools related series (equities, other metals) rather than single-series models.",
+      "How much to trust a 12-month forecast. Even the best models miss by about $200/t for aluminium and $700/t for copper on average over this test window.",
+      "Whether to combine a simple anchor forecast (naive, ARIMA) with a machine-learning model rather than replace it."
+    ]
+  },
+  "walkthrough": "**The problem with forecasting one metal at a time.** A monthly aluminium price from 2002 to 2024 has about 260 observations. Classical models such as ARIMA need few parameters and cope well. Neural networks need many examples and overfit when trained on so few. The usual response is to keep the network tiny. This paper instead gives the network more examples.\n\n**What 'global' means.** Take every series in a pool (aluminium, copper, and 22 producer share prices). Slide a window along each one: each window gives 6 consecutive monthly values plus the 12-month rolling mean and standard deviation (the inputs), and the next month's value (the target). Then stack the windows from all series into one big training table and fit a single network. The same function now has to predict Alcoa's next month, Freeport's next month and copper's next month from their own recent histories. When it is used to forecast copper, it is fed copper's own lags. The stock series influence the copper forecast through the shared parameters they helped estimate, not as extra input columns. This is the key difference from a multivariate regression in which stocks would be predictors.\n\n**Making the series comparable.** A copper price in dollars and a Hong Kong share in HK dollars live on wildly different scales. Each series is therefore z-scored (subtract its training mean, divide by its training standard deviation) before pooling. The statistics come only from the training part, so nothing from the test period leaks in.\n\n**Three ways to choose the pool.** *GlobalUn* uses everything and assumes one shared data-generating process. *GlobalSG* trains one network per metal using only that metal's producers, which assumes two separate processes. *GlobalFBCL* lets the data decide: five features describe each series (how trending, how stable its level, how variable its variance, its lag-1 autocorrelation and lag-5 partial autocorrelation). k-means then groups the series, and the elbow method picks 4 clusters. The network is trained on whichever cluster contains the metals. Here aluminium and copper landed together with eight producers.\n\n**Benchmarks and blends.** Three local models set the bar: naive (repeat the last price), ARIMA(1,1,0) chosen automatically by AICc, and a small autoregressive network (6 lags, 10 units, trained on first differences). Each global model is also averaged 50/50 with each local model. The local model captures patterns specific to that series and the global model captures shared ones, and averaging diversifies away some model error.\n\n**Fair testing.** Over the last 100 months, every model is refitted each month on all data available up to that point. It then forecasts 3, 6 and 12 months ahead by feeding its own one-step forecasts back in (recursive forecasting). Errors are summarised by ME (bias), MAE, RMSE and MASE. Because the origin rolls through the COVID-19 crash and the 2020-22 rally, the evaluation covers calm and turbulent periods rather than one lucky split.",
+  "results_explained": "**Aluminium: a clear win for pooling everything.** GlobalUn has the lowest error on every metric and horizon (Table 3). At 3 months its MAE of $110.4 is about 7% below the best local model (NN, $119.15). At 12 months the gap widens to about 20% ($203.8 vs ARIMA $255.02). This makes sense, because the shared information matters most when a series' own recent lags say little about where it will be a year out. Interestingly, the unrefined pool beat both refined pools, and blending with local models only diluted GlobalUn. The authors read this as evidence that copper and copper-producer series also contain useful information for aluminium.\n\n**Copper: blends win, but by less.** No single model dominates (Table 4). At 3 months the best MAE (ARIMA-GlobalUn, $389.04) is only about 3% below ARIMA alone ($400.14). The best RMSE (Naive-GlobalSG, $434.28) is equally close. Over 6 and 12 months the gains grow: Naive-GlobalSG reaches MAE $702.03 and RMSE $815.42 at 12 months, against ARIMA's $798.40 and $922.75, about 12% lower. A naive anchor combined with a copper-specific global model seems the most robust choice for longer horizons.\n\n**Bias tells a story.** Every model under-forecasts on average. The test period includes the steep 2020-22 rally, which models trained on the past could not anticipate. Global models are consistently less biased, which suggests they extrapolated the upturn better.\n\n**How much to believe.** The differences are point estimates from one 100-month window with heavily overlapping multi-step forecasts, and no significance test is reported. The aluminium gains at 6-12 months are large enough to be persuasive. The copper gains at 3 months are within what noise could produce. Note also that in Table 4 the NN-GlobalUn row is identical to the GlobalUn row, which looks like a transcription error.",
+  "limitations": [
+    "Authors: only one base learner (a simple feed-forward network) with fixed inputs (6 lags + rolling mean/std) for all horizons; other algorithms or inputs might do better.",
+    "Authors: the five clustering features and k-means are not necessarily optimal; other features or methods such as dynamic time warping or model-based clustering could form better pools, and better refinement does not guarantee better accuracy.",
+    "Authors: the auxiliary pool could be enriched with other related series; the effect of feature selection was not explored.",
+    "Reviewer: no statistical test of forecast accuracy (e.g. Diebold-Mariano or the Giacomini-White conditional predictive ability test). Many copper differences of 1-3% may not be significant.",
+    "Reviewer: neural-network training is stochastic, but results from a single training run are reported, with no averaging over random seeds and no hyperparameter tuning for the network size (10 vs 50 units).",
+    "Reviewer: survivorship bias. Only companies with listings back to 2002 were kept, so the pool excludes firms that failed or were acquired.",
+    "Reviewer: the 'core metal' labels are coarse. BHP and Vale (large iron ore producers) are labelled copper, and Rio Tinto aluminium, which blurs the sector-grouping experiment.",
+    "Reviewer: the design cannot separate 'more training data' from 'information in stock prices'. A control pool of unrelated series of the same size would show whether mining equities specifically matter.",
+    "Reviewer: one test window dominated by the COVID-19 shock and rally; results may differ in other regimes. There is also a typo in the ME formula and an apparent duplicated row in Table 4 (NN-GlobalUn = GlobalUn)."
+  ],
+  "practical_takeaways": [
+    "When a series is short, consider borrowing strength from related series (peers' share prices, other metals) by training one global model rather than many tiny local ones.",
+    "Always report naive and ARIMA benchmarks. Here they were within 3% of the best copper model at 3 months.",
+    "Start with a simple pool (all related series). In this study, clever refinement by sector or clustering did not beat it for aluminium.",
+    "For longer horizons (6-12 months), blending a global ML model with a naive or ARIMA anchor is a cheap, robust default, especially for copper.",
+    "Expect systematic under-forecasting in strong rallies. Monitor bias (ME), not only MAE or RMSE, and add judgemental or scenario overlays around regime shifts.",
+    "Ask for significance tests and multiple training runs before adopting a model on the basis of small accuracy differences."
+  ],
+  "study_questions": [
+    {
+      "q": "In GlobalUn, are Freeport's or Alcoa's share prices used as input variables when forecasting copper?",
+      "a": "No. Copper is forecast from its own lags and rolling statistics. The share-price series were extra training examples that shaped the network's shared weights. That is the information-transfer channel."
+    },
+    {
+      "q": "Why is z-score normalisation essential before pooling, and why use only training data for it?",
+      "a": "The series have very different scales and currencies. Without scaling, the network would mainly fit the large-valued series. Using only training-set statistics prevents future information from leaking into the model."
+    },
+    {
+      "q": "Why can MASE be above 1 for every model and yet the models still be useful?",
+      "a": "MASE divides multi-step out-of-sample errors (3-12 months) by the one-step in-sample naive error. Multi-step errors are naturally larger. What matters is the comparison across models at the same horizon."
+    },
+    {
+      "q": "Why might blending help copper but not aluminium?",
+      "a": "For aluminium, GlobalUn was already clearly better than every local model, so averaging with a weaker model diluted it. For copper, local and global models had similar accuracy and different errors, so averaging reduced error."
+    },
+    {
+      "q": "Name one experiment that would show whether mining stocks specifically help, rather than just more data.",
+      "a": "Train a global model on an equally large pool of unrelated series (e.g. retail sales) or on randomly shuffled stock series, and compare its accuracy with GlobalUn."
+    },
+    {
+      "q": "All models under-forecast in the test window. What does that imply for a budget officer?",
+      "a": "Model forecasts tended to lag rallies, so in a rising market they are conservative. Budgets based on them would under-estimate revenue in booms and need scenario ranges, not point forecasts."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GM / LM",
+      "definition": "Global model / local model."
+    },
+    {
+      "term": "GlobalUn",
+      "definition": "Global model trained on the unrefined pool of all 24 series."
+    },
+    {
+      "term": "GlobalSG",
+      "definition": "Global model per metal, trained on series grouped by sector (core metal)."
+    },
+    {
+      "term": "GlobalFBCL",
+      "definition": "Global model trained on the k-means cluster (feature-based) containing the metals."
+    },
+    {
+      "term": "LME",
+      "definition": "London Metal Exchange, the main price-setting venue for base metals."
+    },
+    {
+      "term": "ReLU",
+      "definition": "Rectified linear unit activation, max(0, z)."
+    },
+    {
+      "term": "AICc",
+      "definition": "Corrected Akaike Information Criterion, used to choose ARIMA orders."
+    },
+    {
+      "term": "MASE",
+      "definition": "Mean absolute scaled error: MAE divided by in-sample one-step naive MAE."
+    },
+    {
+      "term": "STL",
+      "definition": "Seasonal-Trend decomposition using Loess."
+    },
+    {
+      "term": "EMH / APT / CAPM",
+      "definition": "Efficient Market Hypothesis / Arbitrage Pricing Theory / Capital Asset Pricing Model."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Oikonomou_2025_shorttermForecastingBaseMetals.pdf",
+      "relation": "Same authors' earlier paper: local autoregressive LightGBM and LightGBM-ARIMA ensemble for six base metals. This paper moves from local to global models."
+    },
+    {
+      "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+      "relation": "Provides the conditional predictive ability test that could check whether the reported accuracy gains are statistically significant."
+    },
+    {
+      "file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+      "relation": "Co-integration and causality between iron ore and copper/aluminium. An econometric view of the cross-market links this paper exploits for forecasting."
+    },
+    {
+      "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+      "relation": "Another application of machine learning to commodity price modelling (gold); compare its benchmarking and evaluation design."
+    },
+    {
+      "file": "Esposti_2024_WhoMoveFirstResourcePrice.pdf",
+      "relation": "Studies which resource prices lead others. This bears on the premise here that equity prices may lead metal prices."
+    }
+  ]
+}

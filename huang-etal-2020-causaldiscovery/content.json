@@ -1,0 +1,712 @@
+{
+  "meta": {
+    "title": "Causal Discovery from Heterogeneous/Nonstationary Data",
+    "short_title": "CD-NOD: causal discovery under change",
+    "authors": [
+      "Biwei Huang",
+      "Kun Zhang",
+      "Jiji Zhang",
+      "Joseph Ramsey",
+      "Ruben Sanchez-Romero",
+      "Clark Glymour",
+      "Bernhard Schölkopf"
+    ],
+    "year": 2020,
+    "venue": "Journal of Machine Learning Research 21, 1-53",
+    "source_file": "HUang_etal_2020_CausalDiscovery.pdf",
+    "field": "Causal inference / machine learning",
+    "method_tags": [
+      "Constraint-based causal discovery",
+      "Conditional independence testing",
+      "Functional causal models",
+      "Kernel methods",
+      "Monte Carlo simulation"
+    ],
+    "domain_tags": [
+      "Nonstationary time series",
+      "Stock markets",
+      "2008 financial crisis",
+      "Neuroscience (fMRI)"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "Most causal discovery methods assume the data come from one fixed causal mechanism; when mechanisms drift over time or differ across datasets they produce spurious links and wrong directions. CD-NOD fixes this by adding a time or domain index C as an extra variable: conditional-independence tests involving C reveal which variables' mechanisms change, remove spurious edges, and - because cause and mechanism change independently - help orient edges. A kernel method (KNV) then extracts a low-dimensional 'driving force' showing when and how each mechanism changed; on US and Hong Kong stocks those change points line up with the 2007-08 financial crisis.",
+  "research_question": "How can we recover a causal graph, identify which causal mechanisms change, and describe how they change, when the data-generating process shifts across domains or over time?",
+  "why_it_matters": "Real data are rarely stationary: market relationships shift across crises and policy regimes, brain connectivity changes with tasks, and data pooled from different sites or periods have different distributions. Standard methods (PC, FCI, LiNGAM) assume a single fixed causal model, so pooled or drifting data create false edges - two series that are both pushed by an unmodelled changing factor look causally linked - and corrupt direction estimates. The paper turns the problem around: distribution change is not only a nuisance but also information, because nature's 'soft interventions' reveal causal direction (source: HUang_etal_2020_CausalDiscovery.pdf, Sections 1-2, 7).",
+  "at_a_glance": [
+    {
+      "label": "Changing-module detection F1",
+      "value": "0.93-0.97",
+      "note": "synthetic data, N = 600-1500 (Table 2)"
+    },
+    {
+      "label": "Synthetic design",
+      "value": "6 variables",
+      "note": "random DAGs, edge prob. 0.3; 100 runs per setting"
+    },
+    {
+      "label": "US stocks",
+      "value": "80 NYSE",
+      "note": "daily returns 07/2006-12/2009; 63 spurious PC edges removed"
+    },
+    {
+      "label": "Changing mechanisms (US)",
+      "value": "37 of 80",
+      "note": "finance 7/9, energy 10/28 (Section 8.2.2)"
+    },
+    {
+      "label": "HK stocks",
+      "value": "10 blue chips",
+      "note": "10/2006-08/2010; change points match 2007-09 crisis"
+    },
+    {
+      "label": "Task fMRI",
+      "value": "25 brain ROIs",
+      "note": "16 PC edges removed; 10 changing modules"
+    }
+  ],
+  "data": {
+    "description": "Three kinds of data. (1) Synthetic data with known truth: random 6-variable causal graphs in which 4-6 variables have changing mechanisms (causal strengths and noise levels vary by domain or drift smoothly over time via a Gaussian-process prior), with linear, cubic, tanh, sinc or mixed functions and uniform or Gaussian noise. (2) Task fMRI (star/plus experiment): 25 regions of interest recorded at 500 ms resolution while the subject alternates rest and two sentence-picture tasks. (3) Daily stock returns from Yahoo Finance: 10 major Hong Kong stocks and 80 major NYSE stocks across 10 sectors, spanning the 2007-09 financial crisis - a natural test because market mechanisms are believed to have changed during that period.",
+    "period": "HK stocks 10/09/2006 - 08/09/2010; US stocks 07/05/2006 - 12/16/2009; synthetic N = 600-1500",
+    "frequency": "Daily (stocks); 500 ms (fMRI)",
+    "variables": [
+      {
+        "name": "Synthetic variables V1..V6",
+        "detail": "V_i,t = Σ b_ij,t f_i(V_j,t) + σ_i,t ε_i,t; b ~ U(0.5, 2.5), σ² ~ U(1, 3) per domain, or GP-drifting over time"
+      },
+      {
+        "name": "Surrogate variable C",
+        "detail": "time index (nonstationary data) or domain index (heterogeneous data)"
+      },
+      {
+        "name": "HK stock returns",
+        "detail": "Cheung Kong, Wharf, HSBC, HK Electric, Hang Seng Bank, Henderson Land, Sun Hung Kai, Swire, Cathay Pacific, BOC HK; V_t = (P_t − P_{t−1})/P_{t−1}"
+      },
+      {
+        "name": "US stock returns",
+        "detail": "80 NYSE stocks in energy, utilities, capital goods, health care, consumer services, finance, transportation, consumer non-durables, basic industry, technology"
+      },
+      {
+        "name": "fMRI ROIs",
+        "detail": "25 brain regions, three stimulus states"
+      },
+      {
+        "name": "TED spread",
+        "detail": "used only as an external benchmark of credit stress for HK change points"
+      }
+    ],
+    "sources": [
+      "Simulation",
+      "Yahoo Finance",
+      "Star/plus task-fMRI experiment (Wang et al., 2004)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Adding a time/domain index removes spurious edges",
+      "detail": "CD-NOD phase I gives the best F1 and precision for the causal skeleton on both heterogeneous and nonstationary synthetic data at all sample sizes (600-1500); plain PC-with-KCI and the linear IB/MC methods have much lower precision, i.e. many false edges.",
+      "evidence": "Fig. 8"
+    },
+    {
+      "headline": "Changing mechanisms are detected almost perfectly",
+      "detail": "F1 for identifying which variables have changing mechanisms is 0.93-0.96 (heterogeneous) and 0.94-0.97 (nonstationary), with precision 0.97-1.00 and recall 0.89-0.96.",
+      "evidence": "Table 2"
+    },
+    {
+      "headline": "Independent changes orient edges better than windows",
+      "detail": "Using the independence of changes in P(cause) and P(effect|cause) gives the best F1 for full graphs and for 2-, 4- and 6-variable fully connected graphs, beating the sliding-window approach (especially on smoothly drifting data) and linear IB/MC.",
+      "evidence": "Figs. 9-10"
+    },
+    {
+      "headline": "Driving forces recover smooth and sudden changes",
+      "detail": "KNV tracks the true change pattern for both smooth drift and abrupt shifts; Bayesian change-point detection misses smooth changes and a linear time-varying GP fails when noise levels change.",
+      "evidence": "Fig. 12"
+    },
+    {
+      "headline": "Stock-market change points align with the 2008 crisis",
+      "detail": "US: 63 PC edges removed (19 within, 44 between sectors); 37 of 80 stocks have changing mechanisms; SAN, MS, DOW change around 07/16/2007 and 05/05/2008. HK: 5 spurious edges removed; banks and property stocks drive others; change points around Jul 2007-Feb 2009 track the TED spread.",
+      "evidence": "Section 8.2.2, Figs. 15-18"
+    }
+  ],
+  "contributions": [
+    "A three-phase framework (CD-NOD) for causal discovery when causal mechanisms change across domains or over time: detect changing modules and the skeleton, orient edges, and estimate driving forces.",
+    "Proof that adding a surrogate index C to a constraint-based search recovers the true skeleton as if the hidden changing factors were observed (Theorem 1), under 'pseudo causal sufficiency'.",
+    "A new way to identify causal direction from distribution shift - independence of changes in P(cause) and P(effect|cause), measured with a kernel embedding and normalised HSIC - that works for general nonlinear mechanisms without sliding windows.",
+    "Kernel Nonstationary Visualization (KNV): a nonparametric, window-free estimate of the low-dimensional 'driving force' behind each changing mechanism.",
+    "Extensions to lagged + instantaneous effects, stationary confounders and combination with functional causal models, and a formal link between nonstationarity and soft interventions."
+  ],
+  "paper_mindmap": {
+    "label": "CD-NOD",
+    "note": "Huang, Zhang et al., JMLR 2020",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Mechanisms change over time",
+            "note": "Fixed-model methods give spurious edges"
+          },
+          {
+            "label": "Can change help?",
+            "note": "Use distribution shift to find directions"
+          },
+          {
+            "label": "How do mechanisms change?",
+            "note": "Low-dimensional driving force"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Synthetic graphs",
+            "children": [
+              {
+                "label": "6 variables, 4-6 changing",
+                "note": "Random DAGs, edge probability 0.3"
+              },
+              {
+                "label": "Heterogeneous vs nonstationary",
+                "note": "Domain jumps vs GP drift"
+              },
+              {
+                "label": "N = 600-1500",
+                "note": "100 realisations per setting"
+              }
+            ]
+          },
+          {
+            "label": "Task fMRI",
+            "note": "25 ROIs, rest vs two tasks"
+          },
+          {
+            "label": "Stock returns",
+            "children": [
+              {
+                "label": "HK: 10 stocks",
+                "note": "10/2006-08/2010"
+              },
+              {
+                "label": "US: 80 NYSE stocks",
+                "note": "07/2006-12/2009, 10 sectors"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Phase I: skeleton + changes",
+            "note": "PC with KCI test on V ∪ {C}"
+          },
+          {
+            "label": "Phase II: directions",
+            "children": [
+              {
+                "label": "Invariance rule",
+                "note": "C → V_k − V_l triples (Alg. 2)"
+              },
+              {
+                "label": "Independent changes",
+                "note": "Kernel embedding + HSIC (Alg. 3)"
+              },
+              {
+                "label": "Meek rules",
+                "note": "Propagate remaining orientations"
+              }
+            ]
+          },
+          {
+            "label": "Phase III: driving force",
+            "note": "KNV = kernel PCA on embeddings"
+          },
+          {
+            "label": "Extensions",
+            "note": "Lags, stationary confounders, FCMs"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Best skeleton precision/F1",
+            "note": "vs PC, IB, MC (Fig. 8)"
+          },
+          {
+            "label": "Change detection F1 0.93-0.97",
+            "note": "Table 2"
+          },
+          {
+            "label": "Best orientation accuracy",
+            "note": "vs window-based, IB, MC (Figs. 9-10)"
+          },
+          {
+            "label": "Crisis change points",
+            "note": "Jul 2007, May 2008 in US stocks"
+          },
+          {
+            "label": "Finance/energy drive others",
+            "note": "Banks lead in HK and US"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Surrogate index C",
+            "note": "Theorem 1 guarantee"
+          },
+          {
+            "label": "Change as information",
+            "note": "Independent-change principle"
+          },
+          {
+            "label": "Window-free nonparametric",
+            "note": "No segmentation, no linearity"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Pseudo causal sufficiency",
+            "note": "Confounders must be smooth in C"
+          },
+          {
+            "label": "No direction flips",
+            "note": "Assumes directions stay fixed"
+          },
+          {
+            "label": "Cubic cost O(N³)",
+            "note": "Kernel tests scale poorly"
+          },
+          {
+            "label": "No ground truth in real data",
+            "note": "Plausibility judged by narrative"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Change is localised",
+            "note": "Only a few mechanisms shift"
+          },
+          {
+            "label": "Changes are independent",
+            "note": "P(cause) and P(effect|cause) vary separately"
+          },
+          {
+            "label": "Confounders depend on C",
+            "note": "Pseudo causal sufficiency"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Augmented graph",
+            "note": "Add C, g(C), θ(C) to the DAG"
+          },
+          {
+            "label": "Synthetic benchmark",
+            "note": "Known truth, four settings"
+          },
+          {
+            "label": "Real-data case studies",
+            "note": "fMRI, HK and US stocks"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Choose surrogate C",
+            "note": "Time index or domain index"
+          },
+          {
+            "label": "Returns from prices",
+            "note": "Linear interpolation of missing days"
+          },
+          {
+            "label": "Kernel hyperparameters",
+            "note": "GP marginal likelihood; empirical widths"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Skeleton via CI tests",
+            "children": [
+              {
+                "label": "V_i vs C",
+                "note": "Dependence = changing mechanism"
+              },
+              {
+                "label": "V_i vs V_j given S ∪ {C}",
+                "note": "Removes change-induced edges"
+              }
+            ]
+          },
+          {
+            "label": "Orientation",
+            "children": [
+              {
+                "label": "V-structures with C",
+                "note": "C is never an effect"
+              },
+              {
+                "label": "HSIC on module embeddings",
+                "note": "Lower Δ = causal direction"
+              }
+            ]
+          },
+          {
+            "label": "Driving force",
+            "note": "Eigenvectors of Gram matrix M"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Precision, recall, F1",
+            "note": "Skeleton, change detection, directions"
+          },
+          {
+            "label": "Competing methods",
+            "note": "PC, IB, MC, windows, change-point, GP"
+          },
+          {
+            "label": "Sample size per domain",
+            "note": "N0 = 10-100; +~5% from 40 to 60"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Identifiability conditions",
+            "note": "Theorem 2; else CD-NOD equivalence class"
+          },
+          {
+            "label": "Soft intervention view",
+            "note": "Nature's interventions reveal direction"
+          },
+          {
+            "label": "External validation",
+            "note": "TED spread, stimulus timing"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Add the surrogate variable C",
+      "what": "Append a time index (for drifting time series) or a domain index (for pooled datasets) to the variable set as an extra node C.",
+      "why": "Hidden factors that make mechanisms change - policy, attention, crisis regime - are functions of time/domain. Including C lets the tests 'see' them; without it, two variables pushed by the same unobserved changing factor look directly linked.",
+      "tools": [
+        "Pseudo causal sufficiency assumption"
+      ],
+      "output": "Augmented variable set V ∪ {C}"
+    },
+    {
+      "title": "Detect changing mechanisms",
+      "what": "For each variable V_i, test whether V_i is independent of C given some subset of other variables. If never independent, V_i has a changing mechanism (edge C - V_i).",
+      "why": "If P(V_i | parents) never changes, then V_i ⊥ C given its parents; persistent dependence on C flags a mechanism that shifts. This tells you where the system is non-stationary.",
+      "tools": [
+        "KCI kernel conditional independence test",
+        "α = 0.05"
+      ],
+      "output": "Set of 'C-specific' variables with changing modules"
+    },
+    {
+      "title": "Recover the causal skeleton",
+      "what": "Run a PC-style search over V ∪ {C}: remove the edge V_i - V_j if they are independent given some subset of other variables plus C.",
+      "why": "Theorem 1: conditioning on C recovers exactly the true adjacencies, as if the changing factors were observed. A nonparametric kernel test is essential because dependence on C is usually very nonlinear; partial correlations would miss it.",
+      "tools": [
+        "PC search",
+        "KCI test"
+      ],
+      "output": "Undirected skeleton, spurious change-driven edges removed"
+    },
+    {
+      "title": "Orient edges using invariance",
+      "what": "For triples C → V_k − V_l with V_l not linked to C, use standard collider logic: if V_l ⊥ C without V_k in the conditioning set, orient V_l → V_k; otherwise V_k → V_l.",
+      "why": "C cannot be an effect of anything, so it behaves like an exogenous intervention: if the cause's distribution is stable while the effect's mechanism changes, the change 'shows' which way the arrow points.",
+      "tools": [
+        "Algorithm 2"
+      ],
+      "output": "Partially oriented graph"
+    },
+    {
+      "title": "Orient edges using independent changes",
+      "what": "Where both variables change, embed the changing distributions P(X|C) and P(Y|X,C) in a kernel space (Proposition 1, no sliding windows) and measure their dependence with normalised HSIC. Choose the direction with lower dependence (Δ_{X→Y} < Δ_{Y→X} ⇒ X → Y), adjusting for common causes via deconfounding sets.",
+      "why": "In the true direction the cause's distribution and the effect's mechanism change independently (modularity); in the wrong direction the factorised pieces share the same changing parameters and become dependent. This works for any nonlinear mechanism, unlike LiNGAM/ANM-type methods.",
+      "tools": [
+        "Kernel embedding",
+        "HSIC",
+        "Algorithm 3",
+        "Meek rules"
+      ],
+      "output": "Fully or largely oriented causal graph"
+    },
+    {
+      "title": "Estimate the driving force (KNV)",
+      "what": "Compute the Gram matrix of the kernel embeddings of P(V_i | PA_i, C) across time and apply kernel PCA; the top eigenvectors are the low-dimensional driving force λ_i(C).",
+      "why": "Change-point detectors only see marginal or joint distributions and miss smooth drifts; a GP with linear time-varying coefficients misses noise changes. KNV summarises how the conditional mechanism itself moves, without windows.",
+      "tools": [
+        "Kernel PCA",
+        "Algorithm 4"
+      ],
+      "output": "Time profile of each mechanism's change"
+    },
+    {
+      "title": "Validate and interpret",
+      "what": "On synthetic data compare skeleton, change detection, directions and driving forces with ground truth and competitors; on real data compare graphs with domain knowledge and change points with external events (TED spread, stimulus timing).",
+      "why": "Synthetic truth tests accuracy; real-data narrative checks plausibility where no ground truth exists.",
+      "tools": [
+        "F1, precision, recall",
+        "Visual comparison"
+      ],
+      "output": "Evidence of accuracy and interpretability"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Surrogate index C inside the causal search",
+      "instead_of": "Fitting separate graphs in sliding windows or per domain and merging them",
+      "why": "Windows waste data (high variance, many tests, type II errors) and need a window length that is hard to choose when change is fast; C uses all data at once and comes with a correctness guarantee (Theorem 1)."
+    },
+    {
+      "choice": "Kernel-based conditional independence test (KCI)",
+      "instead_of": "Partial correlation tests",
+      "why": "How variables depend on C is unknown and usually strongly nonlinear; linear tests would miss changing modules and leave spurious edges."
+    },
+    {
+      "choice": "Independent-change principle for direction",
+      "instead_of": "Functional causal models (LiNGAM, additive noise)",
+      "why": "Functional models need restrictive function classes and are themselves broken by distribution shift (Fig. 2: pooled data make residuals depend on the cause); independent changes work for general mechanisms."
+    },
+    {
+      "choice": "Kernel PCA on conditional-distribution embeddings (KNV)",
+      "instead_of": "Bayesian change-point detection or linear time-varying GP",
+      "why": "Change-point methods look at marginals and assume abrupt jumps; the GP assumes linearity and ignores noise changes; KNV handles smooth and sudden changes in the conditional mechanism nonparametrically."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Causal graph and causal modules",
+      "plain": "A directed acyclic graph says which variables directly cause which. The joint distribution factorises into 'causal modules' P(V_i | parents of V_i), one per variable.",
+      "intuition": "A recipe: each step (module) takes ingredients from earlier steps. Changing one step (e.g. more sugar) leaves the other steps' instructions unchanged.",
+      "formula": "P(V) = Π_i P(V_i | PA_i)",
+      "in_this_paper": "Nonstationarity is modelled as some modules changing with C while others stay fixed; finding which modules change is a main output."
+    },
+    {
+      "concept": "Constraint-based discovery (PC algorithm)",
+      "plain": "Start with all variables connected; delete an edge whenever two variables are independent given some set of others; then orient edges using colliders (A → B ← C patterns) and propagation rules.",
+      "intuition": "Two stocks may move together only because both follow the market; once you condition on the market, the link disappears and is deleted.",
+      "in_this_paper": "CD-NOD is PC run on V plus the index C, with kernel tests. Under faithfulness this yields a graph with the minimum number of changing modules."
+    },
+    {
+      "concept": "Nonstationarity and spurious edges",
+      "plain": "If an unobserved factor that changes over time shifts two variables' mechanisms, pooling all data makes those variables look dependent even after conditioning on everything observed.",
+      "intuition": "Ice-cream sales and sunburn both rise in summer; in a pooled year of data they look linked unless you account for the season (here, C).",
+      "in_this_paper": "Fig. 1: a hidden g(C) driving V2 and V4 creates false edges V1 − V4 and V2 − V4 in PC/FCI. In the US stock data, accounting for C removes 63 such edges."
+    },
+    {
+      "concept": "Independent-change (modularity) principle",
+      "plain": "If X causes Y and nothing confounds them, the process generating X and the mechanism turning X into Y are separate, so their changes over time are unrelated. Written the wrong way round, P(Y) and P(X|Y) share information and change together.",
+      "intuition": "Rainfall patterns (cause) shift with climate; the way soil turns rain into runoff (mechanism) shifts with land use. Those two changes are unrelated - but 'runoff distribution' and 'rain given runoff' would both move with each.",
+      "formula": "Choose X → Y if Δ_{X→Y} = HSIC(P(X), P(Y|X)) < Δ_{Y→X} = HSIC(P(Y), P(X|Y))",
+      "in_this_paper": "The engine of Algorithm 3; it only works because distributions change - in stationary data the modules are fixed and their independence is untestable."
+    },
+    {
+      "concept": "Kernel embeddings, KCI and HSIC",
+      "plain": "Kernel methods map data into a rich feature space where a whole distribution becomes a single point (its mean embedding). Distances and covariances between these points measure differences and dependence between distributions, including nonlinear ones.",
+      "intuition": "Instead of comparing two distributions by mean and variance only, compare them using thousands of automatically generated features at once.",
+      "formula": "HSIC_N = tr(M_U H M_V H) / [tr(M_U H) · tr(M_V H)],  H = I − 1/N",
+      "in_this_paper": "KCI tests conditional independence for the skeleton; normalised HSIC between embeddings of changing modules decides directions; Gram matrices of embeddings feed KNV. Each test costs O(N³)."
+    },
+    {
+      "concept": "Soft intervention",
+      "plain": "An intervention that changes a variable's mechanism without cutting its links to its causes (e.g. adjusting a dosage rather than fixing it).",
+      "intuition": "A central bank nudging a rate within a corridor rather than pegging it.",
+      "in_this_paper": "Section 7 shows that heterogeneity/nonstationarity is a set of soft interventions 'done by nature' - with unknown targets and continuous timing - which is why change helps causal discovery."
+    },
+    {
+      "concept": "Kernel PCA and the driving force",
+      "plain": "Principal component analysis finds the directions of largest variation; kernel PCA does this in kernel feature space, capturing nonlinear variation.",
+      "intuition": "Compress a movie of a changing mechanism into one or two curves showing when it changed and by how much.",
+      "in_this_paper": "Applied to the Gram matrix of mechanism embeddings over time to give λ_i(C); in the stocks, its jumps mark the crisis dates."
+    }
+  ],
+  "background_business": {
+    "context": "Financial and commodity relationships are not constant: correlations between banks, energy companies and metals producers shift sharply in crises, and drivers that matter in one regime fade in another (general background). Models that assume one fixed structure either average across regimes (and see links that are artefacts of a shared regime shift) or miss the shift entirely. This paper offers two things practitioners want: a cleaner causal map that removes links created only by common regime changes, and a time profile showing when each relationship changed (source: HUang_etal_2020_CausalDiscovery.pdf).\n\nIn the paper's stock applications, finance and energy stocks emerge as causes of other sectors in both the US and Hong Kong, 37 of 80 US stocks show changing mechanisms (most in finance, 7 of 9), and the estimated change points (around July 2007 and May 2008 in the US; mid-2007 to early 2009 in HK) coincide with the liquidity phase of the 2007-08 crisis and with the TED spread. For a commodity trader or miner the analogue would be detecting when, say, the dollar-gold or oil-metals mechanism changed, rather than assuming a stable beta.",
+    "stakeholders": [
+      {
+        "who": "Risk managers",
+        "use": "Monitor driving-force curves as early indicators that the mechanism linking key exposures has shifted, triggering model re-estimation or hedge review."
+      },
+      {
+        "who": "Portfolio managers and sector strategists",
+        "use": "Use the causal graph to identify 'source' sectors (finance, energy in the paper) whose shocks propagate, and spurious co-movements that disappear once regime change is accounted for."
+      },
+      {
+        "who": "Commodity and macro analysts",
+        "use": "Apply CD-NOD to commodity, currency and rate series to separate genuine drivers from co-movement caused by shared regime shifts (e.g. policy changes)."
+      },
+      {
+        "who": "Quant researchers",
+        "use": "Pool data across periods or markets without assuming one fixed model; use changing-module detection to decide which relationships need time-varying treatment."
+      }
+    ],
+    "decisions": [
+      "Whether an observed co-movement between two assets reflects a causal channel or a shared regime change.",
+      "When to re-estimate hedge ratios or factor models because the underlying mechanism shifted.",
+      "Which sectors or assets to monitor as transmitters of stress in a crisis.",
+      "Whether data from different periods or markets can be pooled for causal analysis."
+    ]
+  },
+  "walkthrough": "CD-NOD has three phases, and each answers one of the paper's three questions.\n\n**The core trick: treat time as a variable.** Suppose a hidden factor - an economic policy, a crisis, a subject's attention - changes over time and alters the mechanisms of several variables. Because it is hidden, a standard method sees its fingerprints as direct links between those variables. The authors assume such hidden factors are functions of a domain index or smooth functions of time ('pseudo causal sufficiency'). Then the observed index C stands in for all of them. Add C as an extra node, and conditioning on C is as good as conditioning on the hidden factors (Theorem 1).\n\n**Phase I - find what changes and the skeleton.** For each variable V_i, test whether it is independent of C given some other variables. If V_i's mechanism P(V_i | parents) never changes, it is independent of C given its parents; if no conditioning set makes it independent, its mechanism changes, and an edge C − V_i is kept. Next, for every pair V_i, V_j, remove their edge if some conditioning set - which may include C - makes them independent. This is the PC algorithm on V ∪ {C}. The tests use KCI, a kernel-based conditional independence test, because dependence on time is typically very nonlinear; partial correlations would miss it.\n\n**Phase II - orient the edges.** C cannot be caused by anything, so it acts like an outside intervention. If C → V_k − V_l and V_l is not linked to C, ordinary collider logic applies: if V_l and C are independent without conditioning on V_k, V_k is a collider and V_l → V_k; otherwise V_k → V_l. Intuitively, a change in the effect's mechanism doesn't spread back to the cause, but a change in the cause does propagate forward.\n\nWhen both ends change, a subtler principle is needed. In the true direction X → Y, the distribution of the cause P(X) and the mechanism P(Y|X) are driven by separate parameters, so their changes are independent. Factorise the other way - P(Y) and P(X|Y) - and both pieces mix the same parameters, so their changes become dependent. To measure this, the authors embed each changing distribution in a kernel feature space at every time point (Proposition 1, using all data rather than windows) and compute a normalised HSIC dependence score Δ for each direction. The direction with the smaller Δ wins. With more variables, Algorithm 3 adds 'deconfounding sets' to block common causes, growing the set size step by step like PC. If both scores are high, a pseudo-confounder is suspected and the edge is left undirected. Meek's rules orient whatever remains.\n\n**Phase III - describe the change.** For each changing mechanism, the authors build an N × N Gram matrix measuring how similar the mechanism is at every pair of time points, and apply kernel PCA. The first principal component, λ_i(C), is the 'driving force': a curve that is flat when the mechanism is stable and moves when it changes. This is window-free and nonparametric, and it captures changes in noise as well as in causal strength.\n\n**Extensions.** Time-lagged effects are handled by stacking lagged copies of each series and forbidding future-to-past edges (Algorithm 5). With stationary hidden confounders, distribution change still helps in some cases (Fig. 7). Where CD-NOD cannot orient an edge, functional causal models can be added.",
+  "results_explained": "**Synthetic data.** With known truth, CD-NOD's skeleton has the best F1 and precision at every sample size (600-1500) on both domain-shifted and drifting data (Fig. 8). Plain PC with the same kernel test has much lower precision - it keeps the spurious edges that hidden changes create - and the linear IB and MC methods also add false edges because the data are nonlinear. Changing-module detection is very accurate: F1 0.93-0.97 with precision 0.97-1.00 (Table 2). For direction-finding, CD-NOD beats the sliding-window version of the same idea, especially on smoothly drifting data where windows blur fast changes (Figs. 9-10). Performance improves with data per domain, with a jump of around 5% between 40 and 60 samples per domain (Fig. 11). KNV recovers both smooth and abrupt change patterns where change-point detection and a linear GP fail (Fig. 12). Note that these comparisons are shown as plots; apart from Table 2, exact values are not tabulated.\n\n**fMRI.** Over 25 brain regions, accounting for nonstationarity removes 16 PC edges, and 10 regions - key visual and language areas - have changing mechanisms. Their driving forces correlate with the stimulus state at 0.22-0.49 and shift mainly between rest and task.\n\n**Stocks.** In Hong Kong, PC alone finds five extra edges, four of them between finance and property stocks - consistent with a hidden common factor such as policy. Directions follow ownership (e.g. Hang Seng Bank → HSBC, which partly owns it), and finance stocks lead commerce and industry. In the US, 63 PC edges (44 between sectors) disappear, 37 of 80 stocks have changing mechanisms, and energy and finance appear as causes of other sectors. The driving forces of SAN, MS and DOW jump around 16 July 2007 and 5 May 2008, close to the start of the liquidity crisis. These real-data findings are plausibility checks, not proofs: there is no ground-truth graph for markets.",
+  "limitations": [
+    "Authors: assumes causal directions do not flip over time; feedback loops and direction changes are left to future work.",
+    "Authors: distribution shift can reduce the power of conditional independence tests; better tests are needed.",
+    "Authors: only pseudo confounders (functions of domain/smooth in time) are fully handled; general nonstationary confounders are not.",
+    "Authors: each kernel test costs O(N³), and the PC search grows quickly with the number of variables and maximum degree.",
+    "Reviewer: synthetic experiments use only 6-variable graphs; scalability to dozens of commodities or factors is untested here, although the 80-stock study shows it can run.",
+    "Reviewer: daily stock returns have volatility clustering and fat tails; the main stock analysis treats returns contemporaneously and does not report lag choices, so some 'instantaneous' links may reflect timing/aggregation.",
+    "Reviewer: real-data validation is qualitative (agreement with background knowledge and crisis dates) - susceptible to confirmation bias.",
+    "Reviewer: source inconsistency - the text dates HK change points T3/T4 as 06/30/2008 and 02/11/2009, while the Fig. 16 caption gives 05/03/2008 and 11/02/2009.",
+    "Reviewer: synthetic comparisons are reported only as plots (Figs. 8-11), so precise effect sizes cannot be quoted."
+  ],
+  "practical_takeaways": [
+    "When pooling data across regimes, periods or markets, include a time or regime index in causal analysis; otherwise expect spurious links from shared regime changes.",
+    "Testing whether a variable depends on time given its causes is a direct way to flag which relationships are unstable and need time-varying modelling.",
+    "Regime changes are information: shifts in one variable's behaviour that do not propagate backward reveal the causal direction.",
+    "Use nonparametric (kernel) tests when relationships with time or between variables may be nonlinear; linear tests can miss them.",
+    "Driving-force curves can serve as monitoring tools - a moving curve means the mechanism is changing and models built on the old regime may be stale."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does pooling data from two regimes make a fixed-model method like LiNGAM fail, even if each regime alone is fine (Fig. 2)?",
+      "a": "In pooled data the coefficient changes between regimes (0.3 vs 0.7), so the residual from a single regression depends on the cause; the independence-of-noise assumption used to orient edges is violated."
+    },
+    {
+      "q": "What does an edge between C and V_i mean in CD-NOD's output, and why is C oriented C → V_i?",
+      "a": "That V_i's causal mechanism changes over time/domain; C is a time or domain index that nothing can cause, so it is treated as exogenous (without claiming it is a real cause)."
+    },
+    {
+      "q": "Why can the independence of P(cause) and P(effect|cause) be tested in nonstationary data but not in stationary data?",
+      "a": "Testing independence needs variation: with distribution shift, each module takes many values over time, so their co-variation can be measured; with a fixed distribution each module is a single object."
+    },
+    {
+      "q": "How does KNV differ from Bayesian change-point detection?",
+      "a": "KNV tracks changes in the conditional mechanism P(effect|causes) and handles smooth drift; change-point detection looks at marginal/joint distributions and assumes abrupt changes."
+    },
+    {
+      "q": "In the US stock analysis, 63 PC edges disappeared after adding C. What economic story could explain them?",
+      "a": "Common changing factors such as crisis-period liquidity or policy shifts moved many stocks' mechanisms at once, making them look directly linked; conditioning on time removes that shared influence."
+    },
+    {
+      "q": "What is 'pseudo causal sufficiency' and when would it fail for commodity data?",
+      "a": "The assumption that every hidden confounder is a function of domain or a smooth function of time. It fails if hidden drivers fluctuate quickly and randomly (e.g. daily news shocks) rather than smoothly."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "CD-NOD",
+      "definition": "Constraint-based causal Discovery from heterogeneous/NOnstationary Data."
+    },
+    {
+      "term": "Causal module",
+      "definition": "The conditional distribution P(V_i | parents of V_i)."
+    },
+    {
+      "term": "Surrogate variable C",
+      "definition": "Observed time or domain index standing in for hidden changing factors."
+    },
+    {
+      "term": "Pseudo confounder",
+      "definition": "A hidden common cause that is a function of domain or a smooth function of time."
+    },
+    {
+      "term": "KCI",
+      "definition": "Kernel-based conditional independence test (Zhang et al., 2011)."
+    },
+    {
+      "term": "HSIC",
+      "definition": "Hilbert-Schmidt Independence Criterion, a kernel measure of dependence."
+    },
+    {
+      "term": "KNV",
+      "definition": "Kernel Nonstationary Visualization: kernel PCA of changing mechanisms to estimate driving forces."
+    },
+    {
+      "term": "IB / MC",
+      "definition": "Identical Boundaries and Minimal Changes methods (Ghassami et al., 2018), linear multi-domain competitors."
+    },
+    {
+      "term": "Meek rules",
+      "definition": "Graph rules that propagate edge orientations without creating new colliders or cycles."
+    },
+    {
+      "term": "TED spread",
+      "definition": "Gap between 3-month interbank (LIBOR) and Treasury bill rates; a credit-stress indicator."
+    },
+    {
+      "term": "ROI",
+      "definition": "Region of interest (brain area) in fMRI."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Competing approach to nonstationarity: learns regime-specific causal graphs within PCMCI, whereas CD-NOD uses a time index and kernel tests."
+    },
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Standard constraint-based time-series discovery assuming a fixed causal structure - the stationarity assumption CD-NOD relaxes."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Handles contemporaneous plus lagged links in stationary time series; CD-NOD's Algorithm 5 targets the same structure under change."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Relaxes causal sufficiency for general latent confounders; CD-NOD relaxes it only for 'pseudo' confounders tied to time/domain."
+    },
+    {
+      "file": "Butler_2026_TSCasualDiscovery.pdf",
+      "relation": "Tutorial on time-series causal discovery that leaves non-stationarity out of scope - this paper fills that gap."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Time-varying Granger causality for gold: an econometric, predictive alternative for relationships that change over time."
+    },
+    {
+      "file": "Nair_2026_ExplainableCausalDL.pdf",
+      "relation": "Applies static causal discovery to crypto markets and lists time-varying causality as future work - the problem CD-NOD addresses."
+    }
+  ]
+}

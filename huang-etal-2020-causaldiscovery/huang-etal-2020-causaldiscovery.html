@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CD-NOD: causal discovery under change - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Causal inference / machine learning</div>
+  <h1>Causal Discovery from Heterogeneous/Nonstationary Data</h1>
+  <div class="by">Biwei Huang, Kun Zhang, Jiji Zhang, Joseph Ramsey, Ruben Sanchez-Romero, Clark Glymour, Bernhard Schölkopf · Journal of Machine Learning Research 21, 1-53 · 2020</div>
+  <div class="tags"><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Conditional independence testing</span><span class="tag m">Functional causal models</span><span class="tag m">Kernel methods</span><span class="tag m">Monte Carlo simulation</span><span class="tag">Nonstationary time series</span><span class="tag">Stock markets</span><span class="tag">2008 financial crisis</span><span class="tag">Neuroscience (fMRI)</span><span class="tag">Methodological</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Most causal discovery methods assume the data come from one fixed causal mechanism; when mechanisms drift over time or differ across datasets they produce spurious links and wrong directions. CD-NOD fixes this by adding a time or domain index C as an extra variable: conditional-independence tests involving C reveal which variables&#x27; mechanisms change, remove spurious edges, and - because cause and mechanism change independently - help orient edges. A kernel method (KNV) then extracts a low-dimensional &#x27;driving force&#x27; showing when and how each mechanism changed; on US and Hong Kong stocks those change points line up with the 2007-08 financial crisis.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How can we recover a causal graph, identify which causal mechanisms change, and describe how they change, when the data-generating process shifts across domains or over time?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Changing-module detection F1</div><div class="v">0.93-0.97</div><div class=nt>synthetic data, N = 600-1500 (Table 2)</div></div><div class="stat"><div class="l">Synthetic design</div><div class="v">6 variables</div><div class=nt>random DAGs, edge prob. 0.3; 100 runs per setting</div></div><div class="stat"><div class="l">US stocks</div><div class="v">80 NYSE</div><div class=nt>daily returns 07/2006-12/2009; 63 spurious PC edges removed</div></div><div class="stat"><div class="l">Changing mechanisms (US)</div><div class="v">37 of 80</div><div class=nt>finance 7/9, energy 10/28 (Section 8.2.2)</div></div><div class="stat"><div class="l">HK stocks</div><div class="v">10 blue chips</div><div class=nt>10/2006-08/2010; change points match 2007-09 crisis</div></div><div class="stat"><div class="l">Task fMRI</div><div class="v">25 brain ROIs</div><div class=nt>16 PC edges removed; 10 changing modules</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Three kinds of data. (1) Synthetic data with known truth: random 6-variable causal graphs in which 4-6 variables have changing mechanisms (causal strengths and noise levels vary by domain or drift smoothly over time via a Gaussian-process prior), with linear, cubic, tanh, sinc or mixed functions and uniform or Gaussian noise. (2) Task fMRI (star/plus experiment): 25 regions of interest recorded at 500 ms resolution while the subject alternates rest and two sentence-picture tasks. (3) Daily stock returns from Yahoo Finance: 10 major Hong Kong stocks and 80 major NYSE stocks across 10 sectors, spanning the 2007-09 financial crisis - a natural test because market mechanisms are believed to have changed during that period.</p><div class="var"><b>Period</b><span>HK stocks 10/09/2006 - 08/09/2010; US stocks 07/05/2006 - 12/16/2009; synthetic N = 600-1500</span></div><div class="var"><b>Frequency</b><span>Daily (stocks); 500 ms (fMRI)</span></div><div class="var"><b>Synthetic variables V1..V6</b><span>V_i,t = Σ b_ij,t f_i(V_j,t) + σ_i,t ε_i,t; b ~ U(0.5, 2.5), σ² ~ U(1, 3) per domain, or GP-drifting over time</span></div><div class="var"><b>Surrogate variable C</b><span>time index (nonstationary data) or domain index (heterogeneous data)</span></div><div class="var"><b>HK stock returns</b><span>Cheung Kong, Wharf, HSBC, HK Electric, Hang Seng Bank, Henderson Land, Sun Hung Kai, Swire, Cathay Pacific, BOC HK; V_t = (P_t − P_{t−1})/P_{t−1}</span></div><div class="var"><b>US stock returns</b><span>80 NYSE stocks in energy, utilities, capital goods, health care, consumer services, finance, transportation, consumer non-durables, basic industry, technology</span></div><div class="var"><b>fMRI ROIs</b><span>25 brain regions, three stimulus states</span></div><div class="var"><b>TED spread</b><span>used only as an external benchmark of credit stress for HK change points</span></div><div class="var"><b>Sources</b><span>Simulation, Yahoo Finance, Star/plus task-fMRI experiment (Wang et al., 2004)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Adding a time/domain index removes spurious edges</div><div class="dt">CD-NOD phase I gives the best F1 and precision for the causal skeleton on both heterogeneous and nonstationary synthetic data at all sample sizes (600-1500); plain PC-with-KCI and the linear IB/MC methods have much lower precision, i.e. many false edges.</div><div class=ev>Evidence: Fig. 8</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Changing mechanisms are detected almost perfectly</div><div class="dt">F1 for identifying which variables have changing mechanisms is 0.93-0.96 (heterogeneous) and 0.94-0.97 (nonstationary), with precision 0.97-1.00 and recall 0.89-0.96.</div><div class=ev>Evidence: Table 2</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Independent changes orient edges better than windows</div><div class="dt">Using the independence of changes in P(cause) and P(effect|cause) gives the best F1 for full graphs and for 2-, 4- and 6-variable fully connected graphs, beating the sliding-window approach (especially on smoothly drifting data) and linear IB/MC.</div><div class=ev>Evidence: Figs. 9-10</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Driving forces recover smooth and sudden changes</div><div class="dt">KNV tracks the true change pattern for both smooth drift and abrupt shifts; Bayesian change-point detection misses smooth changes and a linear time-varying GP fails when noise levels change.</div><div class=ev>Evidence: Fig. 12</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Stock-market change points align with the 2008 crisis</div><div class="dt">US: 63 PC edges removed (19 within, 44 between sectors); 37 of 80 stocks have changing mechanisms; SAN, MS, DOW change around 07/16/2007 and 05/05/2008. HK: 5 spurious edges removed; banks and property stocks drive others; change points around Jul 2007-Feb 2009 track the TED spread.</div><div class=ev>Evidence: Section 8.2.2, Figs. 15-18</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>A three-phase framework (CD-NOD) for causal discovery when causal mechanisms change across domains or over time: detect changing modules and the skeleton, orient edges, and estimate driving forces.</li><li>Proof that adding a surrogate index C to a constraint-based search recovers the true skeleton as if the hidden changing factors were observed (Theorem 1), under &#x27;pseudo causal sufficiency&#x27;.</li><li>A new way to identify causal direction from distribution shift - independence of changes in P(cause) and P(effect|cause), measured with a kernel embedding and normalised HSIC - that works for general nonlinear mechanisms without sliding windows.</li><li>Kernel Nonstationary Visualization (KNV): a nonparametric, window-free estimate of the low-dimensional &#x27;driving force&#x27; behind each changing mechanism.</li><li>Extensions to lagged + instantaneous effects, stationary confounders and combination with functional causal models, and a formal link between nonstationarity and soft interventions.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>When pooling data across regimes, periods or markets, include a time or regime index in causal analysis; otherwise expect spurious links from shared regime changes.</li><li>Testing whether a variable depends on time given its causes is a direct way to flag which relationships are unstable and need time-varying modelling.</li><li>Regime changes are information: shifts in one variable&#x27;s behaviour that do not propagate backward reveal the causal direction.</li><li>Use nonparametric (kernel) tests when relationships with time or between variables may be nonlinear; linear tests can miss them.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Real data are rarely stationary: market relationships shift across crises and policy regimes, brain connectivity changes with tasks, and data pooled from different sites or periods have different distributions. Standard methods (PC, FCI, LiNGAM) assume a single fixed causal model, so pooled or drifting data create false edges - two series that are both pushed by an unmodelled changing factor look causally linked - and corrupt direction estimates. The paper turns the problem around: distribution change is not only a nuisance but also information, because nature&#x27;s &#x27;soft interventions&#x27; reveal causal direction (source: HUang_etal_2020_CausalDiscovery.pdf, Sections 1-2, 7).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Causal graph and causal modules</h4><p><span class="k">In plain words</span>A directed acyclic graph says which variables directly cause which. The joint distribution factorises into &#x27;causal modules&#x27; P(V_i | parents of V_i), one per variable.</p><p><span class="k">Intuition</span>A recipe: each step (module) takes ingredients from earlier steps. Changing one step (e.g. more sugar) leaves the other steps&#x27; instructions unchanged.</p><div class="formula">P(V) = Π_i P(V_i | PA_i)</div><div class="here"><span class="k">In this paper</span>Nonstationarity is modelled as some modules changing with C while others stay fixed; finding which modules change is a main output.</div></div><div class="card concept"><h4>Constraint-based discovery (PC algorithm)</h4><p><span class="k">In plain words</span>Start with all variables connected; delete an edge whenever two variables are independent given some set of others; then orient edges using colliders (A → B ← C patterns) and propagation rules.</p><p><span class="k">Intuition</span>Two stocks may move together only because both follow the market; once you condition on the market, the link disappears and is deleted.</p><div class="here"><span class="k">In this paper</span>CD-NOD is PC run on V plus the index C, with kernel tests. Under faithfulness this yields a graph with the minimum number of changing modules.</div></div><div class="card concept"><h4>Nonstationarity and spurious edges</h4><p><span class="k">In plain words</span>If an unobserved factor that changes over time shifts two variables&#x27; mechanisms, pooling all data makes those variables look dependent even after conditioning on everything observed.</p><p><span class="k">Intuition</span>Ice-cream sales and sunburn both rise in summer; in a pooled year of data they look linked unless you account for the season (here, C).</p><div class="here"><span class="k">In this paper</span>Fig. 1: a hidden g(C) driving V2 and V4 creates false edges V1 − V4 and V2 − V4 in PC/FCI. In the US stock data, accounting for C removes 63 such edges.</div></div><div class="card concept"><h4>Independent-change (modularity) principle</h4><p><span class="k">In plain words</span>If X causes Y and nothing confounds them, the process generating X and the mechanism turning X into Y are separate, so their changes over time are unrelated. Written the wrong way round, P(Y) and P(X|Y) share information and change together.</p><p><span class="k">Intuition</span>Rainfall patterns (cause) shift with climate; the way soil turns rain into runoff (mechanism) shifts with land use. Those two changes are unrelated - but &#x27;runoff distribution&#x27; and &#x27;rain given runoff&#x27; would both move with each.</p><div class="formula">Choose X → Y if Δ_{X→Y} = HSIC(P(X), P(Y|X)) &lt; Δ_{Y→X} = HSIC(P(Y), P(X|Y))</div><div class="here"><span class="k">In this paper</span>The engine of Algorithm 3; it only works because distributions change - in stationary data the modules are fixed and their independence is untestable.</div></div><div class="card concept"><h4>Kernel embeddings, KCI and HSIC</h4><p><span class="k">In plain words</span>Kernel methods map data into a rich feature space where a whole distribution becomes a single point (its mean embedding). Distances and covariances between these points measure differences and dependence between distributions, including nonlinear ones.</p><p><span class="k">Intuition</span>Instead of comparing two distributions by mean and variance only, compare them using thousands of automatically generated features at once.</p><div class="formula">HSIC_N = tr(M_U H M_V H) / [tr(M_U H) · tr(M_V H)],  H = I − 1/N</div><div class="here"><span class="k">In this paper</span>KCI tests conditional independence for the skeleton; normalised HSIC between embeddings of changing modules decides directions; Gram matrices of embeddings feed KNV. Each test costs O(N³).</div></div><div class="card concept"><h4>Soft intervention</h4><p><span class="k">In plain words</span>An intervention that changes a variable&#x27;s mechanism without cutting its links to its causes (e.g. adjusting a dosage rather than fixing it).</p><p><span class="k">Intuition</span>A central bank nudging a rate within a corridor rather than pegging it.</p><div class="here"><span class="k">In this paper</span>Section 7 shows that heterogeneity/nonstationarity is a set of soft interventions &#x27;done by nature&#x27; - with unknown targets and continuous timing - which is why change helps causal discovery.</div></div><div class="card concept"><h4>Kernel PCA and the driving force</h4><p><span class="k">In plain words</span>Principal component analysis finds the directions of largest variation; kernel PCA does this in kernel feature space, capturing nonlinear variation.</p><p><span class="k">Intuition</span>Compress a movie of a changing mechanism into one or two curves showing when it changed and by how much.</p><div class="here"><span class="k">In this paper</span>Applied to the Gram matrix of mechanism embeddings over time to give λ_i(C); in the stocks, its jumps mark the crisis dates.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Financial and commodity relationships are not constant: correlations between banks, energy companies and metals producers shift sharply in crises, and drivers that matter in one regime fade in another (general background). Models that assume one fixed structure either average across regimes (and see links that are artefacts of a shared regime shift) or miss the shift entirely. This paper offers two things practitioners want: a cleaner causal map that removes links created only by common regime changes, and a time profile showing when each relationship changed (source: HUang_etal_2020_CausalDiscovery.pdf).</p><p>In the paper&#x27;s stock applications, finance and energy stocks emerge as causes of other sectors in both the US and Hong Kong, 37 of 80 US stocks show changing mechanisms (most in finance, 7 of 9), and the estimated change points (around July 2007 and May 2008 in the US; mid-2007 to early 2009 in HK) coincide with the liquidity phase of the 2007-08 crisis and with the TED spread. For a commodity trader or miner the analogue would be detecting when, say, the dollar-gold or oil-metals mechanism changed, rather than assuming a stable beta.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Monitor driving-force curves as early indicators that the mechanism linking key exposures has shifted, triggering model re-estimation or hedge review.</span></div></div><div class="stake"><div class="ico">P</div><div><b>Portfolio managers and sector strategists</b><span>Use the causal graph to identify &#x27;source&#x27; sectors (finance, energy in the paper) whose shocks propagate, and spurious co-movements that disappear once regime change is accounted for.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity and macro analysts</b><span>Apply CD-NOD to commodity, currency and rate series to separate genuine drivers from co-movement caused by shared regime shifts (e.g. policy changes).</span></div></div><div class="stake"><div class="ico">Q</div><div><b>Quant researchers</b><span>Pool data across periods or markets without assuming one fixed model; use changing-module detection to decide which relationships need time-varying treatment.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether an observed co-movement between two assets reflects a causal channel or a shared regime change.</li><li>When to re-estimate hedge ratios or factor models because the underlying mechanism shifted.</li><li>Which sectors or assets to monitor as transmitters of stress in a crisis.</li><li>Whether data from different periods or markets can be pooled for causal analysis.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Add the surrogate variable C</h4><p class="what">Append a time index (for drifting time series) or a domain index (for pooled datasets) to the variable set as an extra node C.</p><p class="why"><b>Why:</b> Hidden factors that make mechanisms change - policy, attention, crisis regime - are functions of time/domain. Including C lets the tests &#x27;see&#x27; them; without it, two variables pushed by the same unobserved changing factor look directly linked.</p><div class="tools"><span class="chip">Pseudo causal sufficiency assumption</span></div><div class="out"><b>Output →</b> Augmented variable set V ∪ {C}</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Detect changing mechanisms</h4><p class="what">For each variable V_i, test whether V_i is independent of C given some subset of other variables. If never independent, V_i has a changing mechanism (edge C - V_i).</p><p class="why"><b>Why:</b> If P(V_i | parents) never changes, then V_i ⊥ C given its parents; persistent dependence on C flags a mechanism that shifts. This tells you where the system is non-stationary.</p><div class="tools"><span class="chip">KCI kernel conditional independence test</span><span class="chip">α = 0.05</span></div><div class="out"><b>Output →</b> Set of &#x27;C-specific&#x27; variables with changing modules</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Recover the causal skeleton</h4><p class="what">Run a PC-style search over V ∪ {C}: remove the edge V_i - V_j if they are independent given some subset of other variables plus C.</p><p class="why"><b>Why:</b> Theorem 1: conditioning on C recovers exactly the true adjacencies, as if the changing factors were observed. A nonparametric kernel test is essential because dependence on C is usually very nonlinear; partial correlations would miss it.</p><div class="tools"><span class="chip">PC search</span><span class="chip">KCI test</span></div><div class="out"><b>Output →</b> Undirected skeleton, spurious change-driven edges removed</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Orient edges using invariance</h4><p class="what">For triples C → V_k − V_l with V_l not linked to C, use standard collider logic: if V_l ⊥ C without V_k in the conditioning set, orient V_l → V_k; otherwise V_k → V_l.</p><p class="why"><b>Why:</b> C cannot be an effect of anything, so it behaves like an exogenous intervention: if the cause&#x27;s distribution is stable while the effect&#x27;s mechanism changes, the change &#x27;shows&#x27; which way the arrow points.</p><div class="tools"><span class="chip">Algorithm 2</span></div><div class="out"><b>Output →</b> Partially oriented graph</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Orient edges using independent changes</h4><p class="what">Where both variables change, embed the changing distributions P(X|C) and P(Y|X,C) in a kernel space (Proposition 1, no sliding windows) and measure their dependence with normalised HSIC. Choose the direction with lower dependence (Δ_{X→Y} &lt; Δ_{Y→X} ⇒ X → Y), adjusting for common causes via deconfounding sets.</p><p class="why"><b>Why:</b> In the true direction the cause&#x27;s distribution and the effect&#x27;s mechanism change independently (modularity); in the wrong direction the factorised pieces share the same changing parameters and become dependent. This works for any nonlinear mechanism, unlike LiNGAM/ANM-type methods.</p><div class="tools"><span class="chip">Kernel embedding</span><span class="chip">HSIC</span><span class="chip">Algorithm 3</span><span class="chip">Meek rules</span></div><div class="out"><b>Output →</b> Fully or largely oriented causal graph</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Estimate the driving force (KNV)</h4><p class="what">Compute the Gram matrix of the kernel embeddings of P(V_i | PA_i, C) across time and apply kernel PCA; the top eigenvectors are the low-dimensional driving force λ_i(C).</p><p class="why"><b>Why:</b> Change-point detectors only see marginal or joint distributions and miss smooth drifts; a GP with linear time-varying coefficients misses noise changes. KNV summarises how the conditional mechanism itself moves, without windows.</p><div class="tools"><span class="chip">Kernel PCA</span><span class="chip">Algorithm 4</span></div><div class="out"><b>Output →</b> Time profile of each mechanism&#x27;s change</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Validate and interpret</h4><p class="what">On synthetic data compare skeleton, change detection, directions and driving forces with ground truth and competitors; on real data compare graphs with domain knowledge and change points with external events (TED spread, stimulus timing).</p><p class="why"><b>Why:</b> Synthetic truth tests accuracy; real-data narrative checks plausibility where no ground truth exists.</p><div class="tools"><span class="chip">F1, precision, recall</span><span class="chip">Visual comparison</span></div><div class="out"><b>Output →</b> Evidence of accuracy and interpretability</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Surrogate index C inside the causal search</td><td>Fitting separate graphs in sliding windows or per domain and merging them</td><td>Windows waste data (high variance, many tests, type II errors) and need a window length that is hard to choose when change is fast; C uses all data at once and comes with a correctness guarantee (Theorem 1).</td></tr><tr><td>Kernel-based conditional independence test (KCI)</td><td>Partial correlation tests</td><td>How variables depend on C is unknown and usually strongly nonlinear; linear tests would miss changing modules and leave spurious edges.</td></tr><tr><td>Independent-change principle for direction</td><td>Functional causal models (LiNGAM, additive noise)</td><td>Functional models need restrictive function classes and are themselves broken by distribution shift (Fig. 2: pooled data make residuals depend on the cause); independent changes work for general mechanisms.</td></tr><tr><td>Kernel PCA on conditional-distribution embeddings (KNV)</td><td>Bayesian change-point detection or linear time-varying GP</td><td>Change-point methods look at marginals and assume abrupt jumps; the GP assumes linearity and ignores noise changes; KNV handles smooth and sudden changes in the conditional mechanism nonparametrically.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p>CD-NOD has three phases, and each answers one of the paper&#x27;s three questions.</p><p><b>The core trick: treat time as a variable.</b> Suppose a hidden factor - an economic policy, a crisis, a subject&#x27;s attention - changes over time and alters the mechanisms of several variables. Because it is hidden, a standard method sees its fingerprints as direct links between those variables. The authors assume such hidden factors are functions of a domain index or smooth functions of time (&#x27;pseudo causal sufficiency&#x27;). Then the observed index C stands in for all of them. Add C as an extra node, and conditioning on C is as good as conditioning on the hidden factors (Theorem 1).</p><p><b>Phase I - find what changes and the skeleton.</b> For each variable V_i, test whether it is independent of C given some other variables. If V_i&#x27;s mechanism P(V_i | parents) never changes, it is independent of C given its parents; if no conditioning set makes it independent, its mechanism changes, and an edge C − V_i is kept. Next, for every pair V_i, V_j, remove their edge if some conditioning set - which may include C - makes them independent. This is the PC algorithm on V ∪ {C}. The tests use KCI, a kernel-based conditional independence test, because dependence on time is typically very nonlinear; partial correlations would miss it.</p><p><b>Phase II - orient the edges.</b> C cannot be caused by anything, so it acts like an outside intervention. If C → V_k − V_l and V_l is not linked to C, ordinary collider logic applies: if V_l and C are independent without conditioning on V_k, V_k is a collider and V_l → V_k; otherwise V_k → V_l. Intuitively, a change in the effect&#x27;s mechanism doesn&#x27;t spread back to the cause, but a change in the cause does propagate forward.</p><p>When both ends change, a subtler principle is needed. In the true direction X → Y, the distribution of the cause P(X) and the mechanism P(Y|X) are driven by separate parameters, so their changes are independent. Factorise the other way - P(Y) and P(X|Y) - and both pieces mix the same parameters, so their changes become dependent. To measure this, the authors embed each changing distribution in a kernel feature space at every time point (Proposition 1, using all data rather than windows) and compute a normalised HSIC dependence score Δ for each direction. The direction with the smaller Δ wins. With more variables, Algorithm 3 adds &#x27;deconfounding sets&#x27; to block common causes, growing the set size step by step like PC. If both scores are high, a pseudo-confounder is suspected and the edge is left undirected. Meek&#x27;s rules orient whatever remains.</p><p><b>Phase III - describe the change.</b> For each changing mechanism, the authors build an N × N Gram matrix measuring how similar the mechanism is at every pair of time points, and apply kernel PCA. The first principal component, λ_i(C), is the &#x27;driving force&#x27;: a curve that is flat when the mechanism is stable and moves when it changes. This is window-free and nonparametric, and it captures changes in noise as well as in causal strength.</p><p><b>Extensions.</b> Time-lagged effects are handled by stacking lagged copies of each series and forbidding future-to-past edges (Algorithm 5). With stationary hidden confounders, distribution change still helps in some cases (Fig. 7). Where CD-NOD cannot orient an edge, functional causal models can be added.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Synthetic data.</b> With known truth, CD-NOD&#x27;s skeleton has the best F1 and precision at every sample size (600-1500) on both domain-shifted and drifting data (Fig. 8). Plain PC with the same kernel test has much lower precision - it keeps the spurious edges that hidden changes create - and the linear IB and MC methods also add false edges because the data are nonlinear. Changing-module detection is very accurate: F1 0.93-0.97 with precision 0.97-1.00 (Table 2). For direction-finding, CD-NOD beats the sliding-window version of the same idea, especially on smoothly drifting data where windows blur fast changes (Figs. 9-10). Performance improves with data per domain, with a jump of around 5% between 40 and 60 samples per domain (Fig. 11). KNV recovers both smooth and abrupt change patterns where change-point detection and a linear GP fail (Fig. 12). Note that these comparisons are shown as plots; apart from Table 2, exact values are not tabulated.</p><p><b>fMRI.</b> Over 25 brain regions, accounting for nonstationarity removes 16 PC edges, and 10 regions - key visual and language areas - have changing mechanisms. Their driving forces correlate with the stimulus state at 0.22-0.49 and shift mainly between rest and task.</p><p><b>Stocks.</b> In Hong Kong, PC alone finds five extra edges, four of them between finance and property stocks - consistent with a hidden common factor such as policy. Directions follow ownership (e.g. Hang Seng Bank → HSBC, which partly owns it), and finance stocks lead commerce and industry. In the US, 63 PC edges (44 between sectors) disappear, 37 of 80 stocks have changing mechanisms, and energy and finance appear as causes of other sectors. The driving forces of SAN, MS and DOW jump around 16 July 2007 and 5 May 2008, close to the start of the liquidity crisis. These real-data findings are plausibility checks, not proofs: there is no ground-truth graph for markets.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: assumes causal directions do not flip over time; feedback loops and direction changes are left to future work.</li><li>Authors: distribution shift can reduce the power of conditional independence tests; better tests are needed.</li><li>Authors: only pseudo confounders (functions of domain/smooth in time) are fully handled; general nonstationary confounders are not.</li><li>Authors: each kernel test costs O(N³), and the PC search grows quickly with the number of variables and maximum degree.</li><li>Reviewer: synthetic experiments use only 6-variable graphs; scalability to dozens of commodities or factors is untested here, although the 80-stock study shows it can run.</li><li>Reviewer: daily stock returns have volatility clustering and fat tails; the main stock analysis treats returns contemporaneously and does not report lag choices, so some &#x27;instantaneous&#x27; links may reflect timing/aggregation.</li><li>Reviewer: real-data validation is qualitative (agreement with background knowledge and crisis dates) - susceptible to confirmation bias.</li><li>Reviewer: source inconsistency - the text dates HK change points T3/T4 as 06/30/2008 and 02/11/2009, while the Fig. 16 caption gives 05/03/2008 and 11/02/2009.</li><li>Reviewer: synthetic comparisons are reported only as plots (Figs. 8-11), so precise effect sizes cannot be quoted.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>When pooling data across regimes, periods or markets, include a time or regime index in causal analysis; otherwise expect spurious links from shared regime changes.</li><li>Testing whether a variable depends on time given its causes is a direct way to flag which relationships are unstable and need time-varying modelling.</li><li>Regime changes are information: shifts in one variable&#x27;s behaviour that do not propagate backward reveal the causal direction.</li><li>Use nonparametric (kernel) tests when relationships with time or between variables may be nonlinear; linear tests can miss them.</li><li>Driving-force curves can serve as monitoring tools - a moving curve means the mechanism is changing and models built on the old regime may be stale.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why does pooling data from two regimes make a fixed-model method like LiNGAM fail, even if each regime alone is fine (Fig. 2)?</summary><div><p>In pooled data the coefficient changes between regimes (0.3 vs 0.7), so the residual from a single regression depends on the cause; the independence-of-noise assumption used to orient edges is violated.</p></div></details><details class="qa"><summary>What does an edge between C and V_i mean in CD-NOD&#x27;s output, and why is C oriented C → V_i?</summary><div><p>That V_i&#x27;s causal mechanism changes over time/domain; C is a time or domain index that nothing can cause, so it is treated as exogenous (without claiming it is a real cause).</p></div></details><details class="qa"><summary>Why can the independence of P(cause) and P(effect|cause) be tested in nonstationary data but not in stationary data?</summary><div><p>Testing independence needs variation: with distribution shift, each module takes many values over time, so their co-variation can be measured; with a fixed distribution each module is a single object.</p></div></details><details class="qa"><summary>How does KNV differ from Bayesian change-point detection?</summary><div><p>KNV tracks changes in the conditional mechanism P(effect|causes) and handles smooth drift; change-point detection looks at marginal/joint distributions and assumes abrupt changes.</p></div></details><details class="qa"><summary>In the US stock analysis, 63 PC edges disappeared after adding C. What economic story could explain them?</summary><div><p>Common changing factors such as crisis-period liquidity or policy shifts moved many stocks&#x27; mechanisms at once, making them look directly linked; conditioning on time removes that shared influence.</p></div></details><details class="qa"><summary>What is &#x27;pseudo causal sufficiency&#x27; and when would it fail for commodity data?</summary><div><p>The assumption that every hidden confounder is a function of domain or a smooth function of time. It fails if hidden drivers fluctuate quickly and randomly (e.g. daily news shocks) rather than smoothly.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>CD-NOD</b> - Constraint-based causal Discovery from heterogeneous/NOnstationary Data.</div><div><b>Causal module</b> - The conditional distribution P(V_i | parents of V_i).</div><div><b>Surrogate variable C</b> - Observed time or domain index standing in for hidden changing factors.</div><div><b>Pseudo confounder</b> - A hidden common cause that is a function of domain or a smooth function of time.</div><div><b>KCI</b> - Kernel-based conditional independence test (Zhang et al., 2011).</div><div><b>HSIC</b> - Hilbert-Schmidt Independence Criterion, a kernel measure of dependence.</div><div><b>KNV</b> - Kernel Nonstationary Visualization: kernel PCA of changing mechanisms to estimate driving forces.</div><div><b>IB / MC</b> - Identical Boundaries and Minimal Changes methods (Ghassami et al., 2018), linear multi-domain competitors.</div><div><b>Meek rules</b> - Graph rules that propagate edge orientations without creating new colliders or cycles.</div><div><b>TED spread</b> - Gap between 3-month interbank (LIBOR) and Treasury bill rates; a credit-stress indicator.</div><div><b>ROI</b> - Region of interest (brain area) in fMRI.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Competing approach to nonstationarity: learns regime-specific causal graphs within PCMCI, whereas CD-NOD uses a time index and kernel tests.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Standard constraint-based time-series discovery assuming a fixed causal structure - the stationarity assumption CD-NOD relaxes.</li><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - Handles contemporaneous plus lagged links in stationary time series; CD-NOD&#x27;s Algorithm 5 targets the same structure under change.</li><li><a href="../gerhardus-runge-2020-lpcmci/gerhardus-runge-2020-lpcmci.html">Gerhardus_Runge_2020_LPCMCI</a> - Relaxes causal sufficiency for general latent confounders; CD-NOD relaxes it only for &#x27;pseudo&#x27; confounders tied to time/domain.</li><li><a href="../butler-2026-tscasualdiscovery/butler-2026-tscasualdiscovery.html">Butler_2026_TSCasualDiscovery</a> - Tutorial on time-series causal discovery that leaves non-stationarity out of scope - this paper fills that gap.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Time-varying Granger causality for gold: an econometric, predictive alternative for relationships that change over time.</li><li><a href="../nair-2026-explainablecausaldl/nair-2026-explainablecausaldl.html">Nair_2026_ExplainableCausalDL</a> - Applies static causal discovery to crypto markets and lists time-varying causality as future work - the problem CD-NOD addresses.</li></ul></div></section>
+<footer><div class="wrap">Source: HUang_etal_2020_CausalDiscovery.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "CD-NOD", "note": "Huang, Zhang et al., JMLR 2020", "children": [{"label": "Question", "children": [{"label": "Mechanisms change over time", "note": "Fixed-model methods give spurious edges"}, {"label": "Can change help?", "note": "Use distribution shift to find directions"}, {"label": "How do mechanisms change?", "note": "Low-dimensional driving force"}]}, {"label": "Data", "children": [{"label": "Synthetic graphs", "children": [{"label": "6 variables, 4-6 changing", "note": "Random DAGs, edge probability 0.3"}, {"label": "Heterogeneous vs nonstationary", "note": "Domain jumps vs GP drift"}, {"label": "N = 600-1500", "note": "100 realisations per setting"}]}, {"label": "Task fMRI", "note": "25 ROIs, rest vs two tasks"}, {"label": "Stock returns", "children": [{"label": "HK: 10 stocks", "note": "10/2006-08/2010"}, {"label": "US: 80 NYSE stocks", "note": "07/2006-12/2009, 10 sectors"}]}]}, {"label": "Methods", "children": [{"label": "Phase I: skeleton + changes", "note": "PC with KCI test on V ∪ {C}"}, {"label": "Phase II: directions", "children": [{"label": "Invariance rule", "note": "C → V_k − V_l triples (Alg. 2)"}, {"label": "Independent changes", "note": "Kernel embedding + HSIC (Alg. 3)"}, {"label": "Meek rules", "note": "Propagate remaining orientations"}]}, {"label": "Phase III: driving force", "note": "KNV = kernel PCA on embeddings"}, {"label": "Extensions", "note": "Lags, stationary confounders, FCMs"}]}, {"label": "Findings", "children": [{"label": "Best skeleton precision/F1", "note": "vs PC, IB, MC (Fig. 8)"}, {"label": "Change detection F1 0.93-0.97", "note": "Table 2"}, {"label": "Best orientation accuracy", "note": "vs window-based, IB, MC (Figs. 9-10)"}, {"label": "Crisis change points", "note": "Jul 2007, May 2008 in US stocks"}, {"label": "Finance/energy drive others", "note": "Banks lead in HK and US"}]}, {"label": "Contributions", "children": [{"label": "Surrogate index C", "note": "Theorem 1 guarantee"}, {"label": "Change as information", "note": "Independent-change principle"}, {"label": "Window-free nonparametric", "note": "No segmentation, no linearity"}]}, {"label": "Limitations", "children": [{"label": "Pseudo causal sufficiency", "note": "Confounders must be smooth in C"}, {"label": "No direction flips", "note": "Assumes directions stay fixed"}, {"label": "Cubic cost O(N³)", "note": "Kernel tests scale poorly"}, {"label": "No ground truth in real data", "note": "Plausibility judged by narrative"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Change is localised", "note": "Only a few mechanisms shift"}, {"label": "Changes are independent", "note": "P(cause) and P(effect|cause) vary separately"}, {"label": "Confounders depend on C", "note": "Pseudo causal sufficiency"}]}, {"label": "Research design", "children": [{"label": "Augmented graph", "note": "Add C, g(C), θ(C) to the DAG"}, {"label": "Synthetic benchmark", "note": "Known truth, four settings"}, {"label": "Real-data case studies", "note": "fMRI, HK and US stocks"}]}, {"label": "Data preparation", "children": [{"label": "Choose surrogate C", "note": "Time index or domain index"}, {"label": "Returns from prices", "note": "Linear interpolation of missing days"}, {"label": "Kernel hyperparameters", "note": "GP marginal likelihood; empirical widths"}]}, {"label": "Estimation / identification", "children": [{"label": "Skeleton via CI tests", "children": [{"label": "V_i vs C", "note": "Dependence = changing mechanism"}, {"label": "V_i vs V_j given S ∪ {C}", "note": "Removes change-induced edges"}]}, {"label": "Orientation", "children": [{"label": "V-structures with C", "note": "C is never an effect"}, {"label": "HSIC on module embeddings", "note": "Lower Δ = causal direction"}]}, {"label": "Driving force", "note": "Eigenvectors of Gram matrix M"}]}, {"label": "Validation & robustness", "children": [{"label": "Precision, recall, F1", "note": "Skeleton, change detection, directions"}, {"label": "Competing methods", "note": "PC, IB, MC, windows, change-point, GP"}, {"label": "Sample size per domain", "note": "N0 = 10-100; +~5% from 40 to 60"}]}, {"label": "Inference & interpretation", "children": [{"label": "Identifiability conditions", "note": "Theorem 2; else CD-NOD equivalence class"}, {"label": "Soft intervention view", "note": "Nature's interventions reveal direction"}, {"label": "External validation", "note": "TED spread, stimulus timing"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'huang-etal-2020-causaldiscovery-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'huang-etal-2020-causaldiscovery-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

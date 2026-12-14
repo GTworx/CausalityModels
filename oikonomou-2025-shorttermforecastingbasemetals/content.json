@@ -1,0 +1,680 @@
+{
+ "meta": {
+  "title": "Short term forecasting of base metals prices using a LightGBM and a LightGBM - ARIMA ensemble",
+  "short_title": "LightGBM vs ARIMA, base metals",
+  "authors": [
+   "Konstantinos Oikonomou",
+   "Dimitris Damigos"
+  ],
+  "year": 2025,
+  "venue": "Mineral Economics 38:37-49 (online May 2024)",
+  "doi": "10.1007/s13563-024-00437-y",
+  "source_file": "Oikonomou_2025_shorttermForecastingBaseMetals.pdf",
+  "field": "Forecasting / mineral economics",
+  "method_tags": [
+   "Machine learning forecasting",
+   "Gradient boosting",
+   "ARIMA",
+   "Forecast combination",
+   "Forecast evaluation"
+  ],
+  "domain_tags": [
+   "Base metals",
+   "Aluminium",
+   "Copper",
+   "Nickel",
+   "Zinc, lead, tin"
+  ],
+  "paper_type": "Applied ML"
+ },
+ "tldr": "The authors forecast 6-month-ahead monthly log returns of six LME base metals (aluminium, copper, lead, tin, nickel, zinc; 1990-2023). They compare an autoregressive LightGBM and a 50/50 LightGBM-ARIMA ensemble with three simple benchmarks: the historical mean, exponential smoothing and ARIMA. LightGBM wins for aluminium and nickel and the ensemble for copper and zinc, while plain ARIMA stays best for lead and tin. All margins are small, at most about 1.5-2% of RMSE.",
+ "research_question": "Can a purely autoregressive LightGBM, alone or averaged with ARIMA, forecast 6-month-ahead base-metal log returns more accurately than the global mean, simple exponential smoothing and ARIMA benchmarks under rolling-origin evaluation?",
+ "why_it_matters": "Base metals are inputs to construction, electronics, transport and the energy transition. Their prices determine the export and tax revenue of countries such as Zambia, Chile and Peru (copper), Mozambique (aluminium) and Indonesia (nickel), as well as the profitability of miners and the input costs of manufacturers (Introduction). Gradient-boosted trees (LightGBM) won the M5 forecasting competition, but had not been tested as pure autoregressive forecasters of metal prices. Many earlier metal-forecasting studies also evaluated on a single train/test split, which can flatter a model. This paper addresses both gaps and offers a realistic check on how much machine learning can add.",
+ "at_a_glance": [
+  {
+   "label": "Sample",
+   "value": "Jan 1990 - Aug 2023",
+   "note": "monthly LME prices, World Bank; 403 log returns per metal"
+  },
+  {
+   "label": "Metals",
+   "value": "6",
+   "note": "aluminium, copper, lead, tin, nickel, zinc"
+  },
+  {
+   "label": "Horizon",
+   "value": "6 months",
+   "note": "recursive multi-step point forecasts"
+  },
+  {
+   "label": "Test design",
+   "value": "80 months, 75 forecasts",
+   "note": "rolling origin; 100-month tuning window before it"
+  },
+  {
+   "label": "Best RMSE gain",
+   "value": "≈1.6%",
+   "note": "copper ensemble 0.04330 vs global mean 0.04400 (Table 3)"
+  },
+  {
+   "label": "Winners",
+   "value": "LGBM 2 · Ens 2 · ARIMA 2",
+   "note": "Al, Ni · Cu, Zn · Pb, Sn (by RMSE)"
+  }
+ ],
+ "data": {
+  "description": "Monthly LME prices for six base metals from the World Bank commodity database (Pink Sheet), January 1990 to August 2023. Each price series is transformed into log returns r_t = ln(p_t / p_{t−1}). Taking logs stabilises the variance and taking returns removes the trend, which makes the series stationary. Stationarity is needed for ARIMA, and also for tree-based models, which cannot extrapolate beyond the range seen in training. This yields 403 return observations per metal. The latest observations form the test set (80 months). The rest is training data, of which the last 100 months are used as a tuning window for LightGBM.",
+  "period": "January 1990 - August 2023",
+  "frequency": "Monthly",
+  "variables": [
+   {
+    "name": "Aluminium log return",
+    "detail": "LME, World Bank"
+   },
+   {
+    "name": "Copper log return",
+    "detail": "LME, World Bank"
+   },
+   {
+    "name": "Lead log return",
+    "detail": "LME, World Bank"
+   },
+   {
+    "name": "Tin log return",
+    "detail": "LME, World Bank"
+   },
+   {
+    "name": "Nickel log return",
+    "detail": "LME, World Bank"
+   },
+   {
+    "name": "Zinc log return",
+    "detail": "LME, World Bank"
+   }
+  ],
+  "sources": [
+   "World Bank Commodity Markets (Pink Sheet)"
+  ]
+ },
+ "key_findings": [
+  {
+   "headline": "LightGBM is most accurate for aluminium and nickel",
+   "detail": "RMSE 0.04400 for aluminium (vs ARIMA 0.04411, global mean 0.04474) and 0.07376 for nickel (vs ARIMA 0.07427, global mean 0.07487). MAE is also lowest (0.03755 and 0.06079).",
+   "evidence": "Tables 3-4"
+  },
+  {
+   "headline": "LightGBM-ARIMA ensemble is most accurate for copper and zinc",
+   "detail": "Copper RMSE is 0.04330 (vs ARIMA 0.04396) and MAE 0.03466. Zinc RMSE is 0.05976 (vs ARIMA 0.05982), but ARIMA has the lower MAE for zinc (0.04996 vs 0.05006).",
+   "evidence": "Tables 3-4"
+  },
+  {
+   "headline": "Simple ARIMA stays best for lead and tin",
+   "detail": "Lead RMSE 0.04461 and tin RMSE 0.05711 (tin MAE 0.04743) beat both proposed models. For lead the global mean has the lowest MAE (0.03806).",
+   "evidence": "Tables 3-4"
+  },
+  {
+   "headline": "Improvements are small: returns are barely predictable",
+   "detail": "The best model's RMSE is at most about 1.5-2% below the global-mean forecast (e.g. copper 0.04330 vs 0.04400, aluminium 0.04400 vs 0.04474). Gains over ARIMA are often only 0.1-0.7%.",
+   "evidence": "Table 3"
+  },
+  {
+   "headline": "Auto-ARIMA finds weak short memory in returns",
+   "detail": "AR(1) without constant for five metals (φ = 0.26 Al, 0.39 Cu, 0.21 Pb, 0.30 Ni, 0.31 Zn) and MA(2) for tin (0.23, 0.18). Ljung-Box p-values of 0.26-0.87 indicate white-noise residuals.",
+   "evidence": "Table 1"
+  },
+  {
+   "headline": "Tuned LightGBM settings differ widely by metal",
+   "detail": "Lags range from 1 (zinc) to 6 (aluminium, copper), trees from 50 to 300, maximum depth from 3 to 30 and learning rate from 0.001 to 0.01. Exponential smoothing collapsed to the global mean for aluminium, lead and nickel.",
+   "evidence": "Table 2, Results"
+  }
+ ],
+ "contributions": [
+  "First test (per the authors) of a purely autoregressive tree-based learner (LightGBM, the M5 competition winner) for short-term base-metal price forecasting, alone and in an equal-weight ensemble with ARIMA.",
+  "Uses rolling-origin evaluation (75 six-month forecasts per metal) instead of a single train/test split, giving a more robust picture than much of the earlier metal-forecasting literature.",
+  "Joint tuning of hyperparameters and lag length by random search on a separate 100-month rolling validation window.",
+  "Provides an honest benchmark result: complex models are not a panacea, and ARIMA remains hard to beat for some metals."
+ ],
+ "paper_mindmap": {
+  "label": "LightGBM vs ARIMA, base metals",
+  "children": [
+   {
+    "label": "Question",
+    "children": [
+     {
+      "label": "Can autoregressive LightGBM beat classics?",
+      "note": "Pure lag-based tree model vs mean, ES, ARIMA"
+     },
+     {
+      "label": "Does LightGBM + ARIMA help?",
+      "note": "Equal-weight ensemble of non-linear and linear models"
+     },
+     {
+      "label": "6-month horizon",
+      "note": "Matches the maximum lag window; longer horizons revert to the mean"
+     }
+    ]
+   },
+   {
+    "label": "Data",
+    "children": [
+     {
+      "label": "Six LME metals, World Bank",
+      "note": "Al, Cu, Pb, Sn, Ni, Zn"
+     },
+     {
+      "label": "Monthly, 1990-2023",
+      "note": "403 log returns each"
+     },
+     {
+      "label": "Log returns for stationarity",
+      "note": "r_t = ln(p_t/p_{t-1})"
+     }
+    ]
+   },
+   {
+    "label": "Methods",
+    "children": [
+     {
+      "label": "Benchmarks",
+      "children": [
+       {
+        "label": "Global mean",
+        "note": "Average of all past returns"
+       },
+       {
+        "label": "Simple exponential smoothing",
+        "note": "Exponentially weighted average; α by SSE"
+       },
+       {
+        "label": "Auto-ARIMA",
+        "note": "Hyndman-Khandakar, AICc; Ljung-Box"
+       }
+      ]
+     },
+     {
+      "label": "AutoRegLightGBM",
+      "children": [
+       {
+        "label": "Lags 1-6 as only inputs",
+        "note": "Lag count tuned jointly with hyperparameters"
+       },
+       {
+        "label": "Random-search tuning",
+        "note": "Rolling 100-month validation, MSE"
+       }
+      ]
+     },
+     {
+      "label": "Ensemble = ½ ARIMA + ½ LGBM",
+      "note": "Simple average, no weight optimisation"
+     },
+     {
+      "label": "Rolling-origin test",
+      "note": "80 months, 75 forecasts; RMSE, MAE, RMSSE"
+     }
+    ]
+   },
+   {
+    "label": "Findings",
+    "children": [
+     {
+      "label": "LGBM best: Al, Ni",
+      "note": "RMSE 0.04400, 0.07376"
+     },
+     {
+      "label": "Ensemble best: Cu, Zn",
+      "note": "RMSE 0.04330, 0.05976"
+     },
+     {
+      "label": "ARIMA best: Pb, Sn",
+      "note": "RMSE 0.04461, 0.05711"
+     },
+     {
+      "label": "Gains about 0.1-2% of RMSE",
+      "note": "Returns are close to unpredictable"
+     },
+     {
+      "label": "LGBM forecasts mean-revert",
+      "note": "Except copper, which shows persistent patterns"
+     }
+    ]
+   },
+   {
+    "label": "Contributions",
+    "children": [
+     {
+      "label": "Tree-based AR for metals",
+      "note": "Fills a literature gap"
+     },
+     {
+      "label": "Robust rolling evaluation",
+      "note": "Not a single split"
+     },
+     {
+      "label": "Complexity not a panacea",
+      "note": "ARIMA still competitive"
+     }
+    ]
+   },
+   {
+    "label": "Limitations",
+    "children": [
+     {
+      "label": "No significance tests",
+      "note": "Deliberate, citing Armstrong (2007)"
+     },
+     {
+      "label": "Univariate only",
+      "note": "No external drivers or expert input"
+     },
+     {
+      "label": "Coarse random search",
+      "note": "Finer or grid search might help"
+     },
+     {
+      "label": "No economic evaluation",
+      "note": "No trading or hedging value tested"
+     }
+    ]
+   }
+  ]
+ },
+ "methodology_mindmap": {
+  "label": "Methodology",
+  "children": [
+   {
+    "label": "Hypotheses",
+    "children": [
+     {
+      "label": "H1: non-linear lag effects exist",
+      "note": "Trees may capture longer-memory, non-linear patterns"
+     },
+     {
+      "label": "H2: blending linear + non-linear helps",
+      "note": "Reduces model-selection uncertainty"
+     }
+    ]
+   },
+   {
+    "label": "Research design",
+    "children": [
+     {
+      "label": "Univariate horse race",
+      "note": "5 models x 6 metals"
+     },
+     {
+      "label": "Fixed 6-month horizon",
+      "note": "Same as maximum lag window"
+     },
+     {
+      "label": "Train / tune / test in time order",
+      "note": "No shuffling, no look-ahead"
+     }
+    ]
+   },
+   {
+    "label": "Data preparation",
+    "children": [
+     {
+      "label": "Log transform",
+      "note": "Stabilises variance"
+     },
+     {
+      "label": "First difference → returns",
+      "note": "Removes trend; trees cannot extrapolate"
+     },
+     {
+      "label": "Stationarity confirmed (d = 0)",
+      "note": "Auto-ARIMA chose no further differencing"
+     }
+    ]
+   },
+   {
+    "label": "Estimation / identification",
+    "children": [
+     {
+      "label": "ARIMA by AICc search",
+      "children": [
+       {
+        "label": "AR(1) for 5 metals",
+        "note": "φ from 0.21 to 0.39"
+       },
+       {
+        "label": "MA(2) for tin",
+        "note": "θ = 0.23, 0.18"
+       }
+      ]
+     },
+     {
+      "label": "ES α by minimising SSE",
+      "note": "Collapsed to the mean for Al, Pb, Ni"
+     },
+     {
+      "label": "LightGBM random search",
+      "children": [
+       {
+        "label": "Trees, depth, learning rate, lags",
+        "note": "Chosen by lowest tuning MSE"
+       },
+       {
+        "label": "Recursive 6-step forecasts",
+        "note": "Own predictions fed back as lags"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "label": "Validation & robustness",
+    "children": [
+     {
+      "label": "Ljung-Box on ARIMA residuals",
+      "note": "No autocorrelation in the first 10 lags"
+     },
+     {
+      "label": "Rolling origin, refit each step",
+      "note": "75 forecasts per metal"
+     },
+     {
+      "label": "Three metrics",
+      "note": "RMSE, MAE, scaled RMSSE"
+     },
+     {
+      "label": "No significance tests",
+      "note": "Author choice"
+     }
+    ]
+   },
+   {
+    "label": "Inference & interpretation",
+    "children": [
+     {
+      "label": "Metal-specific best model",
+      "note": "No universal winner"
+     },
+     {
+      "label": "Small but consistent gains",
+      "note": "Mostly vs mean / ES"
+     },
+     {
+      "label": "Combine with expert judgement",
+      "note": "Authors' recommendation"
+     }
+    ]
+   }
+  ]
+ },
+ "approach_pipeline": [
+  {
+   "title": "Transform prices to log returns",
+   "what": "Download monthly LME prices for six metals (1990-2023) and compute r_t = ln(p_t / p_{t−1}).",
+   "why": "Raw prices trend and their volatility grows with the level. Log returns are roughly stationary, which ARIMA requires, and they keep tree models inside the range of values they have seen, since trees cannot extrapolate a trend.",
+   "tools": [
+    "World Bank Pink Sheet",
+    "Log differencing"
+   ],
+   "output": "403 monthly returns per metal"
+  },
+  {
+   "title": "Split in time order",
+   "what": "Reserve the latest 80 months as the test set. Within the training data, reserve the last 100 months as a tuning window for LightGBM.",
+   "why": "Forecasts must be judged only on data the model never saw. A separate tuning window prevents hyperparameters from being chosen to fit the test period.",
+   "tools": [
+    "Train / tune / test split"
+   ],
+   "output": "Training, tuning and test windows"
+  },
+  {
+   "title": "Fit benchmark models",
+   "what": "Fit three benchmarks: the global mean (average past return), simple exponential smoothing (α chosen by SSE) and auto-ARIMA (orders chosen by unit-root tests and AICc, residuals checked for zero mean and with Ljung-Box).",
+   "why": "These cheap, well-understood models define the accuracy any new method must beat. For nearly random returns, the mean is a strong baseline.",
+   "tools": [
+    "Global mean",
+    "Simple ES",
+    "Auto-ARIMA",
+    "Ljung-Box"
+   ],
+   "output": "AR(1) for five metals, MA(2) for tin (Table 1)"
+  },
+  {
+   "title": "Tune the autoregressive LightGBM",
+   "what": "Use random search over trees, depth, learning rate and number of lags (1-6). Each candidate forecasts 6 months ahead recursively over the 100-month tuning window on a rolling origin, and the candidate with the lowest average MSE is kept.",
+   "why": "Boosted trees are sensitive to their settings and to the input window. Tuning them on a rolling scheme mimics how they will be used. Random search covers the space faster than a full grid.",
+   "tools": [
+    "LightGBM",
+    "Random search",
+    "Rolling-origin validation"
+   ],
+   "output": "Metal-specific settings (Table 2), e.g. copper: 6 lags, 200 trees, depth 5"
+  },
+  {
+   "title": "Build the ensemble",
+   "what": "Average the ARIMA and LightGBM forecasts with equal weights.",
+   "why": "ARIMA captures linear autocorrelation parsimoniously and LightGBM can approximate non-linear lag effects. Averaging diverse models reduces model-selection risk, and simple averages often beat optimised weights in practice.",
+   "tools": [
+    "Equal-weight averaging"
+   ],
+   "output": "LightGBM-ARIMA ensemble"
+  },
+  {
+   "title": "Rolling-origin out-of-sample test",
+   "what": "Across the 80-month test window, refit every model on the expanding window, forecast 6 months ahead recursively, and average RMSE, MAE and RMSSE over the 75 forecast origins.",
+   "why": "Many forecast origins across different market conditions avoid the luck of a single split. RMSE penalises big misses, MAE treats all misses equally, and RMSSE scales the error by a naive benchmark so metals can be compared.",
+   "tools": [
+    "RMSE",
+    "MAE",
+    "RMSSE"
+   ],
+   "output": "Tables 3-5; Figs. 2-3"
+  }
+ ],
+ "method_choices": [
+  {
+   "choice": "Autoregressive (lags-only) LightGBM",
+   "instead_of": "Multivariate model with external drivers (exchange rates, other commodities)",
+   "why": "To forecast with external drivers you must first forecast those drivers, or rely on scenarios. Lag-only models avoid this extra uncertainty and complexity."
+  },
+  {
+   "choice": "LightGBM",
+   "instead_of": "Other ML learners (neural networks, random forests)",
+   "why": "It won the M5 competition and is fast: histogram-based splits, leaf-wise growth, GOSS sampling and exclusive feature bundling. It can also capture non-linear lag effects."
+  },
+  {
+   "choice": "Forecasting log returns",
+   "instead_of": "Forecasting price levels",
+   "why": "Returns are stationary. Tree models cannot extrapolate trends in levels, and ARIMA needs stationarity or differencing."
+  },
+  {
+   "choice": "Equal-weight ensemble",
+   "instead_of": "Optimised weights or stacking",
+   "why": "Forecast-combination research shows simple means or medians are as good as or better than estimated weights, which add estimation noise."
+  },
+  {
+   "choice": "No significance tests",
+   "instead_of": "Diebold-Mariano / Giacomini-White tests",
+   "why": "The authors follow Armstrong (2007) and Kostenko and Hyndman (2008), who argue significance tests can mislead in forecasting. The trade-off is that readers cannot tell whether differences of 0.1-2% are real."
+  }
+ ],
+ "background_technical": [
+  {
+   "concept": "Log returns and stationarity",
+   "plain": "A log return is the percentage change between consecutive prices, measured on a log scale. Returns of commodity prices fluctuate around a stable mean, unlike prices, which trend.",
+   "intuition": "Instead of asking 'where will copper be?', ask 'by what percentage will it move?'. The second question has a stable answer range.",
+   "formula": "r_t = ln(p_t) − ln(p_{t−1}) ≈ (p_t − p_{t−1}) / p_{t−1}",
+   "in_this_paper": "All models forecast returns. Auto-ARIMA chose d = 0 for every metal, confirming the returns are already stationary."
+  },
+  {
+   "concept": "Gradient boosting and LightGBM",
+   "plain": "Gradient boosting builds many small decision trees one after another. Each new tree corrects the errors (residuals) of the trees before it, and the corrections are scaled by a learning rate. LightGBM is a fast implementation that grows trees leaf-wise and bins features into histograms.",
+   "intuition": "A team of weak forecasters: the first makes a rough guess, the second only studies where the first was wrong, the third studies what is still wrong, and so on.",
+   "formula": "F_m(x) = F_{m−1}(x) + ν·h_m(x), where h_m is fitted to residuals −∂L/∂F",
+   "in_this_paper": "Inputs are only the last 1-6 monthly returns. The number of trees (50-300), depth (3-30), learning rate (0.001-0.01) and lags are tuned per metal (Table 2)."
+  },
+  {
+   "concept": "ARIMA and automatic order selection",
+   "plain": "ARIMA(p,d,q) forecasts from p past values and q past errors after differencing d times. The Hyndman-Khandakar algorithm picks d with unit-root tests and searches p and q to minimise AICc, an information criterion that trades fit against parameter count.",
+   "intuition": "Find the simplest linear 'echo' pattern that explains how this month's return relates to the last few.",
+   "formula": "AR(1): r_t = φ·r_{t−1} + ε_t ; AICc = −2 log L + 2k + 2k(k+1)/(T−k−1)",
+   "in_this_paper": "AR(1) with φ from 0.21 to 0.39 for five metals and MA(2) for tin. Positive φ means part of last month's return tends to carry over into this month."
+  },
+  {
+   "concept": "Simple benchmarks: global mean and exponential smoothing",
+   "plain": "The global mean forecasts the average historical return. Simple exponential smoothing forecasts a weighted average in which weights decay geometrically into the past. With α near 0 it becomes the long-run mean; with α near 1 it becomes the last value.",
+   "intuition": "For a series close to white noise, 'expect the average' is very hard to beat.",
+   "formula": "ES: ℓ_T = α·r_T + (1−α)·ℓ_{T−1} ; ŷ_{T+h} = ℓ_T",
+   "in_this_paper": "ES produced almost the same forecasts as the global mean for aluminium, lead and nickel, which explains their identical errors in Tables 3-5."
+  },
+  {
+   "concept": "Recursive multi-step forecasting",
+   "plain": "A one-step-ahead model is used to forecast h steps by feeding each prediction back in as an input for the next step.",
+   "intuition": "Forecasting next week's weather by forecasting tomorrow, treating that as fact, then forecasting the day after.",
+   "formula": "r̂_{T+2} = f(r̂_{T+1}, r_T, …)",
+   "in_this_paper": "All models forecast 6 steps recursively. Errors accumulate, and stationary models drift back to the mean, which is visible in Figs. 2-3."
+  },
+  {
+   "concept": "RMSE, MAE and RMSSE",
+   "plain": "RMSE squares errors, so large misses weigh more. MAE weighs all misses equally. RMSSE divides RMSE by the in-sample error of a one-step naive forecast. Values below 1 mean the model beats that naive yardstick.",
+   "intuition": "Different metrics answer different questions: 'how bad are my worst misses?' (RMSE) versus 'what is my typical miss?' (MAE).",
+   "formula": "RMSSE = sqrt( mean(e²) / mean_{train}((r_t − r_{t−1})²) )",
+   "in_this_paper": "All RMSSE values are below 1 (0.51-0.94). Note that a naive 'repeat last month's return' forecast is a weak yardstick for returns, so RMSSE < 1 is easy to achieve. The meaningful comparison is with the global mean and ARIMA."
+  }
+ ],
+ "background_business": {
+  "context": "Base-metal prices are set mainly on the London Metal Exchange and respond to supply disruptions and to the global industrial cycle, with sharp moves in crises such as 2008 and COVID-19 (Introduction). Governments of producer countries depend on metal export and tax revenues. Miners need prices that cover large capital and operating costs. Manufacturers' costs scale with metal prices, and institutional investors hold base-metal futures. For all of them a 6-month view supports budgeting, procurement and hedging decisions.\n\nThe paper's practical message is sobering: month-to-month metal returns are close to unpredictable from their own history. Machine learning shaves only a little off the error of 'expect the average return'. In practice, statistical forecasts should be one input to decisions, combined with expert judgement and external information, rather than relied on alone.",
+  "stakeholders": [
+   {
+    "who": "Treasury / finance ministries of producer countries",
+    "use": "Use conservative, mean-reverting return forecasts for budget planning and saving windfalls when prices are temporarily high."
+   },
+   {
+    "who": "Mining and metallurgical companies",
+    "use": "Anchor 6-month revenue and cost planning. Do not expect models to call turning points, and pair forecasts with hedging."
+   },
+   {
+    "who": "Manufacturers buying metals",
+    "use": "Use forecasts for forward cost estimates and inventory planning, with ranges rather than point values."
+   },
+   {
+    "who": "Traders and investors",
+    "use": "Treat the very small edge over the mean as weak evidence of exploitable predictability; any trading use needs economic back-testing that this paper does not do."
+   },
+   {
+    "who": "Quant / analytics teams",
+    "use": "Keep ARIMA and mean forecasts as benchmarks and adopt ML only where it consistently adds value per metal."
+   }
+  ],
+  "decisions": [
+   "Whether to invest in ML forecasting for metal prices, or keep simple statistical models plus expert judgement.",
+   "Which model to deploy for each metal: LightGBM for aluminium and nickel, the ensemble for copper and zinc, ARIMA for lead and tin, based on this sample.",
+   "How wide to set price scenarios for 6-month budgets, given that the best models barely beat the mean.",
+   "Whether to supplement univariate forecasts with external information such as World Bank price projections, as the authors propose."
+  ]
+ },
+ "walkthrough": "**From prices to returns.** The six price series (1990-2023) trend and become more volatile as their level rises. Taking logs and first differences gives monthly log returns, roughly the percentage change each month. These fluctuate around a stable mean, which is what ARIMA assumes. It also matters for tree-based models: a decision tree predicts by averaging values it has seen in training, so it can never forecast a price higher than any in its training data. Working in returns removes that problem.\n\n**Three honest benchmarks.** The *global mean* forecasts the average past return for every future month. It is the right answer if returns are white noise. *Simple exponential smoothing* gives recent returns more weight. Its weight α is chosen by minimising in-sample squared errors, and for aluminium, lead and nickel α ended up so small that ES behaved exactly like the mean. *Auto-ARIMA* (the Hyndman-Khandakar algorithm) tests for unit roots, then searches AR and MA orders to minimise AICc. It chose AR(1) for five metals and MA(2) for tin, with small positive coefficients (0.21-0.39) and residuals that pass the Ljung-Box test. Returns have a little short-term momentum and little else.\n\n**The challenger: autoregressive LightGBM.** LightGBM builds a sequence of small regression trees, each fitted to the remaining errors of the previous ones. Here its only inputs are the last k monthly returns, with k between 1 and 6. Boosted trees have many settings: the number of trees, maximum depth and learning rate. The authors therefore tune them, together with k, by random search. Each candidate is judged by how well it forecasts 6 months ahead on a rolling origin across a 100-month tuning window that sits before the test period. The winners differ a lot by metal (Table 2). Zinc uses a single lag with 300 shallow trees and a tiny learning rate, while aluminium uses 6 lags with 50 deep trees. This suggests the useful structure in each series is different, or that the tuning found noise.\n\n**The ensemble.** ARIMA is linear and parsimonious, while LightGBM can bend to non-linear patterns. Averaging their forecasts 50/50 hedges against either being wrong. Equal weights are used because estimated weights add noise and rarely help in practice.\n\n**The test.** Over the final 80 months, each model is refitted at each origin on all data so far and forecasts 6 months ahead recursively, feeding its own predictions back in as lags. That gives 75 six-month forecast paths per metal. Errors are summarised by RMSE, MAE and RMSSE. RMSSE divides by the error of a 'repeat last month's return' forecast in training, so values below 1 beat that yardstick. Every model achieves this, but it is a low bar for returns.\n\n**Reading the plots.** Figures 2-3 show that LightGBM's forecasts behave like ARIMA's for the first steps and then converge to the mean, as any stationary model should. Copper is the exception: its LightGBM forecasts keep non-trivial shapes over 6 months. The authors cautiously attribute this to longer-memory non-linear effects.",
+ "results_explained": "**Winners by metal (RMSE, Table 3).** LightGBM wins for aluminium (0.04400) and nickel (0.07376). The ensemble wins for copper (0.04330) and zinc (0.05976). ARIMA wins for lead (0.04461) and tin (0.05711). MAE (Table 4) mostly agrees, but not always: for zinc ARIMA has the lower MAE (0.04996 vs 0.05006), and for lead the global mean has the lowest MAE (0.03806). RMSSE (Table 5) ranks models exactly as RMSE does, because it is just RMSE divided by a constant per metal.\n\n**How big are the gains?** They are small. The copper ensemble improves on the global mean by about 1.6% (0.04330 vs 0.04400) and on ARIMA by about 1.5%. Aluminium LightGBM beats the mean by about 1.7% but ARIMA by only 0.25%. Zinc's best model beats ARIMA by about 0.1%. Because the global mean's RMSE is essentially the standard deviation of monthly returns (about 4-7% here, RMSE 0.043-0.075), a 1-2% reduction means very little of the month-to-month variation is explained. In plain terms, the models mainly forecast 'roughly the average return' and add a small adjustment from the most recent months.\n\n**Why might LightGBM help some metals and not others?** For copper and aluminium the tuned models use 6 lags, and the plots suggest some persistent pattern, which the authors link to longer-memory non-linear effects. For lead and tin, the extra flexibility of trees seems to fit noise in training, and the parsimonious ARIMA generalises better. The authors conclude that higher complexity does not guarantee better out-of-sample accuracy.\n\n**How confident can we be?** No significance tests were run, by design. With 75 overlapping 6-month forecast paths, differences of 0.1-2% could easily be due to chance. LightGBM's random-search tuning also adds variance. The robust takeaway is the overall pattern: ML can match classical models and sometimes edge ahead, but it does not transform the predictability of metal returns.",
+ "limitations": [
+  "Authors: univariate models ignore external information, so results depend heavily on model assumptions. Combining forecasts with expert or institutional projections (e.g. World Bank) is suggested.",
+  "Authors: hyperparameters came from random search over a limited space. A finer space or grid search could do better, and tuning on MSE need not minimise MAE.",
+  "Authors: no statistical significance tests (deliberately, citing Armstrong 2007 and Kostenko & Hyndman 2008) and no economic evaluation criteria.",
+  "Authors: only one horizon (6 months), and the ensemble uses fixed equal weights. Weight optimisation and more ensemble members are left for future work.",
+  "Reviewer: the accuracy differences are tiny (often below 1% of RMSE). Without Diebold-Mariano or Giacomini-White tests, the per-metal 'winners' may not hold up in another sample.",
+  "Reviewer: deep trees (depth 20-30) with tens to hundreds of trees, trained on only a few hundred monthly returns, invite overfitting. The random-search budget and search space are not reported, which hurts reproducibility.",
+  "Reviewer: RMSSE uses a 'repeat last return' naive scale, which is a weak benchmark for returns. A zero-return (random walk in prices) benchmark would be more informative to practitioners.",
+  "Reviewer: errors are reported for returns, not for price levels or turning points. Decision-relevant metrics such as directional accuracy or hedging P&L are absent.",
+  "Reviewer: the extracted text of the paper does not show Figure 1 (methodology chart) or the full tuning grid, so some design details could not be verified from the text."
+ ],
+ "practical_takeaways": [
+  "For monthly metal returns, 'expect the long-run average' is a strong forecast. Any model should be judged against it, and against ARIMA.",
+  "Machine learning (LightGBM) can add a small edge for some metals (aluminium, nickel) and, blended with ARIMA, for copper and zinc, but it is not a universal upgrade.",
+  "Choose models per metal and re-validate regularly. The best model, its lags and its settings differ by metal.",
+  "Use simple equal-weight ensembles of diverse models as a robust default.",
+  "Communicate forecasts as ranges and combine them with expert judgement and fundamental information. The predictable part of returns is small.",
+  "For researchers: report significance tests, tuning budgets and multiple random seeds, and use price-level and directional metrics alongside return errors."
+ ],
+ "study_questions": [
+  {
+   "q": "Why do the authors forecast log returns rather than prices when using LightGBM?",
+   "a": "Tree models predict averages of training targets and cannot extrapolate beyond the range seen in training, so trending prices would break them. Returns are stationary and bounded in practice."
+  },
+  {
+   "q": "Exponential smoothing gave exactly the same errors as the global mean for aluminium, lead and nickel. Why?",
+   "a": "The SSE-optimal smoothing parameter α was close to 0, so the smoothed level is essentially the long-run average. This happens when the series looks like white noise around a constant mean."
+  },
+  {
+   "q": "Every model has RMSSE below 1. Does that mean they are all good forecasters?",
+   "a": "Not necessarily. RMSSE compares with a naive 'repeat last month's return' forecast, which is poor for nearly white-noise returns. The more relevant comparison is with the global mean, where gains are only about 0-2%."
+  },
+  {
+   "q": "Why might the ensemble beat both of its components for copper?",
+   "a": "ARIMA and LightGBM make partly different errors. ARIMA captures linear AR(1) momentum and LightGBM captures some non-linear, longer-memory patterns. Averaging cancels part of each model's error."
+  },
+  {
+   "q": "Why is a separate 100-month tuning window used before the test set?",
+   "a": "If hyperparameters were chosen on the test period, reported accuracy would be optimistically biased (look-ahead in model selection). A separate window keeps the test truly out-of-sample."
+  },
+  {
+   "q": "What extra analysis would convince a commodity trader that LightGBM adds value?",
+   "a": "Significance tests of accuracy differences, directional-accuracy statistics, and a back-test showing positive risk-adjusted P&L after costs from trading on the forecasts."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "LightGBM",
+   "definition": "Light Gradient Boosting Machine, a fast gradient-boosted decision-tree library."
+  },
+  {
+   "term": "AutoRegLightGBM",
+   "definition": "LightGBM using only lagged values of the series as inputs."
+  },
+  {
+   "term": "GM (this paper)",
+   "definition": "Global mean method: forecast = average of all past returns."
+  },
+  {
+   "term": "ES",
+   "definition": "Simple exponential smoothing."
+  },
+  {
+   "term": "AICc",
+   "definition": "Corrected Akaike Information Criterion."
+  },
+  {
+   "term": "RMSSE",
+   "definition": "Root mean squared scaled error: RMSE divided by the in-sample RMSE of a one-step naive forecast."
+  },
+  {
+   "term": "GOSS / EFB",
+   "definition": "Gradient-based One-Side Sampling / Exclusive Feature Bundling, the LightGBM speed-ups."
+  },
+  {
+   "term": "LME",
+   "definition": "London Metal Exchange."
+  },
+  {
+   "term": "Rolling origin",
+   "definition": "Evaluation that repeatedly moves the forecast start date forward and refits."
+  }
+ ],
+ "related_in_collection": [
+  {
+   "file": "Oikonomou_2025_GlobalitymetalMarkets.pdf",
+   "relation": "Follow-up by the same authors: moves from local models (this paper) to global cross-learning neural networks for aluminium and copper prices."
+  },
+  {
+   "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+   "relation": "The conditional predictive ability test is the formal tool to judge whether the small accuracy gains reported here are significant."
+  },
+  {
+   "file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+   "relation": "Studies long-run links among the same base metals (and iron ore); a multivariate econometric contrast to this univariate forecasting approach."
+  },
+  {
+   "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+   "relation": "Another machine-learning versus econometrics comparison on a commodity (gold)."
+  },
+  {
+   "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+   "relation": "Ferrous-market counterpart on ten steel price series. This paper's literature review mentions related work forecasting ten Chinese steel price indices (Xu and Zhang 2023)."
+  }
+ ]
+}

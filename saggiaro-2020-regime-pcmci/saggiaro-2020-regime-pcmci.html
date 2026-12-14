@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regime-PCMCI - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Causal inference / climate science</div>
+  <h1>Reconstructing regime-dependent causal relationships from observational time series</h1>
+  <div class="by">Elena Saggioro, Jana de Wiljes, Marlene Kretschmer, Jakob Runge · Chaos: An Interdisciplinary Journal of Nonlinear Science 30, 113115 · 2020 · <a href="https://doi.org/10.1063/5.0020538" style="color:#fff">doi:10.1063/5.0020538</a></div>
+  <div class="tags"><span class="tag m">Regime-PCMCI</span><span class="tag m">PCMCI</span><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Conditional independence testing</span><span class="tag m">Monte Carlo simulation</span><span class="tag">Climate (ENSO)</span><span class="tag">Indian monsoon rainfall</span><span class="tag">Non-stationary systems</span><span class="tag">Methodological</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Causal links between time series can switch on, switch off or flip sign depending on a hidden background state (a &#x27;regime&#x27;), and a method that assumes one fixed causal graph can then see nothing at all. Regime-PCMCI learns, at the same time, when each regime is active and what the causal graph looks like inside each regime, by alternating between PCMCI causal discovery and a linear-programming step that re-assigns time steps to regimes. On synthetic data it recovers regimes and graphs well (regime error about 3-6% in most cases), and on 146 years of real climate data it rediscovers, without being told about seasons, that El Nino lowers Indian rainfall in summer only.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Can we learn, from observational time series alone, both an unknown persistent regime variable and a separate causal graph for each regime?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Synthetic sample</div><div class="v">T = 3000</div><div class=nt>2 variables, 2 regimes, 40 switches, 100 realizations per case (Sec. IV A)</div></div><div class="stat"><div class="l">Regime error (best cases)</div><div class="v">3%</div><div class=nt>Arrow direction and Sign X1X2 cases, average share of mis-assigned time steps (Table IV)</div></div><div class="stat"><div class="l">Hard case: only strength changes</div><div class="v">43% error</div><div class=nt>&#x27;Causal effect&#x27; case, 0.8 vs 0.1 auto-link; FPR 0.11 vs 0.01 ideal (Table IV)</div></div><div class="stat"><div class="l">10-variable networks</div><div class="v">TPR 0.94</div><div class=nt>T = 15000, 70 realizations; 53 of 70 runs have 0.19% regime error (Table X)</div></div><div class="stat"><div class="l">Real data</div><div class="v">1871-2016</div><div class=nt>Monthly Nino3.4 and All-India Rainfall, 1740 values each (Sec. V)</div></div><div class="stat"><div class="l">ENSO -&gt; rain in summer regime</div><div class="v">-0.4</div><div class=nt>Standardized effect; 70% of Jun-Sep months land in that regime (Fig. 10)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Two kinds of data. (1) Synthetic data from a known linear structural causal model whose coefficients switch with a known regime-assigning process, so errors can be measured exactly: two-variable systems with 2 or 3 regimes (five scenarios: arrow direction flips, sign of a cross-link flips, sign of an auto-link flips, the lag changes from 1 to 2, or only the strength of an auto-link changes), and 10-variable random networks. (2) Real climate data where the answer is broadly known from physics: El Nino (ENSO) should reduce All-India rainfall in the summer monsoon months but matter little in winter. This is a deliberate &#x27;sanity test&#x27; on a noisy, weak signal.</p><div class="var"><b>Period</b><span>Synthetic: T = 3000 (low-dim) and T = 15000 (high-dim) steps; real: 1871-2016</span></div><div class="var"><b>Frequency</b><span>Real data: monthly</span></div><div class="var"><b>X1, X2 (synthetic)</b><span>Each auto-linked at lag 1 (coef 0.2 unless the scenario changes it); cross-link 0.8; Gaussian noise variance 1 (Table II)</span></div><div class="var"><b>10-variable networks (synthetic)</b><span>L = 30 random cross-links, coefficients in [-0.4, 0.4], auto-links 0.2/0.5/0.9, max lag 3 (Table VIII)</span></div><div class="var"><b>ENSO (Nino3.4 relative index)</b><span>Sea-surface temperature index of the tropical Pacific, NOAA ERSSTv5 via KNMI Climate Explorer</span></div><div class="var"><b>All-India Rainfall (AIR)</b><span>Monthly rainfall anomalies (climatology removed), Indian Institute of Tropical Meteorology</span></div><div class="var"><b>Sources</b><span>Synthetic SCM (Eq. 18), NOAA ERSSTv5 Nino3.4 (KNMI Climate Explorer), IITM All-India Rainfall (KNMI Climate Explorer)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Pooling across regimes can hide a real causal link entirely</div><div class="dt">If X1 drives X2 with +0.8 in one regime and -0.8 in the other, the effects cancel and standard PCMCI on the full sample finds no link at all.</div><div class=ev>Evidence: Fig. 1 (motivating example)</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Regimes and graphs recovered when the graph structure changes</div><div class="dt">With 2 regimes and T = 3000, mean regime error is 3% (arrow flip, sign X1X2), 4% (sign X1) and 6% (lag change); true-positive rate 0.98-1.0 and coefficient error 7-11%, close to the 6-8% achieved when the true regimes are given.</div><div class=ev>Evidence: Table IV, Fig. 7</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Changes in link strength alone are hard to detect</div><div class="dt">When only an auto-link changes from 0.8 to 0.1, regime error is 43%, TPR drops to 0.81, FPR rises to 0.11 and coefficient error to 120% (vs 10% with known regimes); only 16% of runs settle in a stable minimum.</div><div class=ev>Evidence: Table IV, Table XI, Fig. 6</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Scales to 3 regimes and 10-variable networks</div><div class="dt">Three regimes: 4% regime error, TPR 0.98 (Table VII). Ten variables, T = 15000: average regime error 11.7%, but 53 of 70 runs reach 0.19% with TPR 1.0 and coefficient error 1.8% vs 1.5% reference.</div><div class=ev>Evidence: Table VII, Table X</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">AICc can point to the right number of regimes</div><div class="dt">The AICc curve stops improving (plateaus) exactly at the true number of regimes, for both NK = 2 and NK = 3 test cases (29 runs each).</div><div class=ev>Evidence: Fig. 9, Sec. IV C</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Rediscovers the summer-only El Nino effect on Indian rain</div><div class="dt">On 1871-2016 monthly data, the best 13 of 100 annealing runs all find ENSO -&gt; rainfall (effect -0.4) in one regime only; 70% of June-September months fall in that regime, 60% of December-March months in the other.</div><div class=ev>Evidence: Fig. 10, Sec. V</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>A new algorithm, Regime-PCMCI, that jointly learns an unknown discrete, persistent regime variable and a separate time-series causal graph (with link coefficients) for each regime.</li><li>Combines the PCMCI causal discovery method (good false-positive control under autocorrelation and high dimension) with the persistence-constrained regime-learning (Markov-switching / finite-element clustering) framework of Horenko and de Wiljes.</li><li>Persistence is imposed only as a maximum number of switches (NC), so individual regimes may have irregular lengths - unlike earlier sliding-window approaches with fixed window lengths.</li><li>Systematic synthetic evaluation that maps which kinds of regime change are easy (direction, sign, lag) and which are hard (strength only), plus a model-selection recipe (AICc) for the number of regimes.</li><li>A real-world demonstration on ENSO and Indian monsoon rainfall where seasons are learned rather than imposed.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>A near-zero full-sample correlation or &#x27;no Granger causality&#x27; result does not prove there is no relationship - opposing effects in different regimes can cancel.</li><li>If you believe a market switches between a few states, learn the states jointly with the causal model instead of cutting the sample by hand.</li><li>Set the switch budget from domain knowledge of how long regimes last (e.g., seasons, business cycles); it is the key tuning knob.</li><li>Run many random restarts and keep only results that several good runs agree on; poor convergence signals an unreliable result.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Almost every causal discovery method (Granger causality, PC, PCMCI) assumes stationarity: a link either exists for the whole sample or not at all. Real systems are rarely like that. Monsoon rainfall responds to El Nino in summer but hardly in winter; the direction of influence between stock markets and the macro economy changes over time (both examples from the paper&#x27;s introduction). If you pool such data, opposite effects can cancel out and the method reports &#x27;no link&#x27; (the paper&#x27;s Fig. 1 shows exactly this), or it reports a blurred average link that is true in no regime. An unknown regime is in effect a hidden confounder. A method that discovers the regimes from the data, instead of requiring the analyst to cut the sample by hand, opens causal discovery to the many systems that switch between states - including markets that move between calm and crisis, or commodity cycles (general background).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Causal graph for time series</h4><p><span class="k">In plain words</span>A diagram where each node is a variable at a particular time (e.g., rainfall in July) and an arrow Xi(t-τ) -&gt; Xj(t) means Xi influences Xj τ steps later.</p><p><span class="k">Intuition</span>Like a wiring diagram unrolled in time: you can see not just who influences whom, but with what delay.</p><div class="formula">Xj(t) = gj(parents of Xj(t), noise)</div><div class="here"><span class="k">In this paper</span>Regime-PCMCI outputs one such graph per regime, so the wiring can differ between, say, summer and winter.</div></div><div class="card concept"><h4>Conditional independence and partial correlation</h4><p><span class="k">In plain words</span>Two variables are conditionally independent given Z if, once you know Z, learning X tells you nothing more about Y. In linear settings this is tested with partial correlation: correlate what is left of X and Y after regressing both on Z.</p><p><span class="k">Intuition</span>Ice-cream sales and drownings are correlated, but not once you condition on temperature.</p><div class="formula">X ⊥ Y | Z  ⇔  p(x, y | z) = p(x | z) p(y | z)</div><div class="here"><span class="k">In this paper</span>Every link decision inside PCMCI is a partial-correlation test at significance level α = 0.01 (0.05 in the 10-variable case).</div></div><div class="card concept"><h4>PCMCI (PC1 + MCI)</h4><p><span class="k">In plain words</span>A two-stage causal discovery algorithm for time series. PC1 quickly prunes each variable&#x27;s list of possible lagged drivers; MCI then tests each candidate link while conditioning on the parents of both the cause and the effect.</p><p><span class="k">Intuition</span>First a coarse sieve to throw out obvious non-drivers, then a careful one-by-one check that controls for both variables&#x27; own histories so that persistence does not masquerade as causation.</p><div class="formula">MCI: Xi(t-τ) ⊥ Xj(t) | B̂j(t) \ {Xi(t-τ)}, B̂i(t-τ)</div><div class="here"><span class="k">In this paper</span>Used unchanged as Step 1 inside each regime; αPC = 0.2 (liberal) and α = 0.01 (strict).</div></div><div class="card concept"><h4>Stationarity vs regime-stationarity</h4><p><span class="k">In plain words</span>A stationary process has the same statistical rules at all times. Regime-stationarity relaxes this: the rules are fixed within each regime but differ between regimes.</p><p><span class="k">Intuition</span>A shop&#x27;s sales follow one pattern on weekdays and another on weekends; each pattern is stable, but pooling them hides both.</p><div class="here"><span class="k">In this paper</span>Assumption 1: parents and functions are constant for an average of NM consecutive steps, within NK regimes.</div></div><div class="card concept"><h4>Regime-assigning process and persistence constraint</h4><p><span class="k">In plain words</span>A label (or weight) for every time step saying which regime is active. Persistence is enforced by allowing each regime&#x27;s label to switch at most NC times over the sample.</p><p><span class="k">Intuition</span>Like colouring a timeline with a limited number of pen lifts: you can make blocks of any length, but you cannot speckle.</p><div class="formula">Σk γk(t) = 1;  Σt |γk(t+1) − γk(t)| ≤ NC</div><div class="here"><span class="k">In this paper</span>NC = 40 for T = 3000 (toy), NC = 292 for 146 years of monthly data (about two switches per year).</div></div><div class="card concept"><h4>Alternating optimization and local minima</h4><p><span class="k">In plain words</span>When two sets of unknowns are tangled together, fix one, solve for the other, then swap, and repeat. Each round cannot make things worse, but you may get stuck in a &#x27;valley&#x27; that is not the deepest one.</p><p><span class="k">Intuition</span>Like the k-means clustering algorithm: assign points to clusters, recompute centres, repeat - and restart from several random seeds.</p><div class="here"><span class="k">In this paper</span>Graph estimation and regime assignment alternate; NA = 50-100 random restarts (annealings) guard against bad local minima.</div></div><div class="card concept"><h4>AICc (corrected Akaike information criterion)</h4><p><span class="k">In plain words</span>A score that rewards goodness of fit but charges a price for every parameter, with an extra correction for small samples.</p><p><span class="k">Intuition</span>Occam&#x27;s razor in numbers: a more complicated story must explain the data much better to be preferred.</p><div class="formula">AICc = −2 log L + 2k + 2k(k+1)/(T − k − 1), k = (NK−1)NC + number of links</div><div class="here"><span class="k">In this paper</span>Used to pick the number of regimes; the curve plateaus at the true NK (Fig. 9).</div></div><div class="card concept"><h4>True / false positive rate</h4><p><span class="k">In plain words</span>TPR is the share of real links the method finds; FPR is the share of non-existent links it wrongly reports. A good test at α = 0.01 should have FPR near 0.01.</p><p><span class="k">Intuition</span>Sensitivity versus false alarms of a smoke detector.</p><div class="here"><span class="k">In this paper</span>Regime errors leak into FPR: e.g., 0.11 in the &#x27;causal effect&#x27; case vs 0.01 when regimes are known (Table IV).</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>The paper is about climate, but the problem it solves - relationships that change with a hidden state - is central to commodity and financial markets (general background). Correlations and lead-lag links between, for example, gold, the dollar, real rates and equities are widely observed to behave differently in calm markets and in crises, and metal prices respond differently to supply news in tight and slack markets. A model estimated on the full history averages these states and can be wrong in every one of them. The paper&#x27;s own motivating example shows the extreme case: a strong link that flips sign between regimes looks like no link at all when pooled.</p><p>The real-data example is itself commodity-relevant: El Nino&#x27;s summer influence on Indian monsoon rainfall matters for agricultural output and soft-commodity supply (general background). Regime-PCMCI recovered the seasonal on/off pattern from raw monthly data, which suggests the same tool could detect state-dependent drivers in market data - with the caveats that it is linear and needs a sensible guess of how often regimes change.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">C</div><div><b>Commodity traders and strategists</b><span>Test whether a driver (e.g., dollar, rates, inventories) matters only in some market states, and learn those states from data rather than imposing crisis dates.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Avoid hedges and stress tests built on pooled relationships that may reverse in the regime that matters most.</span></div></div><div class="stake"><div class="ico">A</div><div><b>Agricultural and weather-exposed businesses</b><span>Seasonal causal links such as ENSO -&gt; monsoon rainfall inform crop, insurance and supply planning (general background).</span></div></div><div class="stake"><div class="ico">Q</div><div><b>Quantitative researchers</b><span>A principled alternative to rolling-window Granger tests when relationships switch between a few states.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether to model a driver-price relationship with one set of coefficients or with state-dependent ones.</li><li>How to define market regimes for scenario analysis: hand-picked dates versus data-learned regimes.</li><li>Whether a weak or zero full-sample correlation really means &#x27;no relationship&#x27;, or hides opposing regime effects.</li><li>How much to trust a regime-dependent signal when only a few model runs agree (the paper keeps only the 13 best of 100 runs).</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Set the regime assumptions</h4><p class="what">Choose the number of regimes NK and a maximum number of regime switches NC (from the typical regime length NM via NC ≈ T/(NM·NK)). Also choose PCMCI settings: conditional independence test, maximum lag τmax, significance levels α and αPC.</p><p class="why"><b>Why:</b> The problem is unsolvable without some structure: with unlimited switching, every time step could get its own &#x27;regime&#x27; and the model would just overfit noise. Bounding the number of switches encodes the belief that regimes are persistent.</p><div class="tools"><span class="chip">Domain knowledge</span><span class="chip">Eq. 6</span><span class="chip">AICc (Eq. 17)</span></div><div class="out"><b>Output →</b> NK = 2, NC = 40, τmax = 3, α = 0.01 for the toy cases (Table III)</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Random initial regime assignment</h4><p class="what">Draw a random regime-assigning process Γ(0): for each time step, weights γk(t) over the NK regimes that sum to one.</p><p class="why"><b>Why:</b> There is no good first guess of the regimes; random starts, repeated many times (annealing), let the algorithm explore different solutions of a non-convex problem.</p><div class="tools"><span class="chip">Random initialization</span></div><div class="out"><b>Output →</b> Initial regime labels for every time step</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Causal discovery inside each regime (PCMCI)</h4><p class="what">For each regime k, take the time steps where γk(t) ≥ 0.5 and run PCMCI: the PC1 step prunes irrelevant lagged conditions, then the MCI test keeps a link Xi(t-τ) -&gt; Xj(t) only if it remains dependent after conditioning on the parents of both variables.</p><p class="why"><b>Why:</b> PCMCI controls false positives even with strong autocorrelation and many variables; plain correlation or bivariate Granger tests would report spurious links driven by common drivers and persistence.</p><div class="tools"><span class="chip">PCMCI</span><span class="chip">Partial correlation (ParCorr)</span><span class="chip">tigramite</span></div><div class="out"><b>Output →</b> A parent set Pk (causal graph) per regime</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Estimate link strengths</h4><p class="what">Regress each variable on only its detected parents, by least squares, within each regime; coefficients of non-parents are set to zero. Use the fitted model to predict every time step under each regime&#x27;s model.</p><p class="why"><b>Why:</b> The regime-assignment step needs a quantitative model per regime to judge which regime explains each time step best; restricting to detected parents keeps the model sparse and interpretable.</p><div class="tools"><span class="chip">OLS regression (Eq. 12)</span><span class="chip">Prediction (Eq. 14)</span></div><div class="out"><b>Output →</b> Coefficients Φk and k reconstructed series</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Re-assign time steps to regimes</h4><p class="what">Solve a linear program: choose γk(t) to minimize the total weighted squared prediction error, subject to weights summing to one and at most NC switches per regime.</p><p class="why"><b>Why:</b> This is the &#x27;learn when&#x27; half. Each time step moves to the regime whose causal model fits it best, but the switch budget stops the assignment from flickering. Fixing the graphs makes this sub-problem linear and solvable exactly.</p><div class="tools"><span class="chip">Linear programming (Gurobi)</span><span class="chip">Eq. 13</span></div><div class="out"><b>Output →</b> Updated regime-assigning process Γ(q+1)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Iterate and anneal</h4><p class="what">Alternate steps 3-5 until Γ stops changing (typically 10-20 iterations). Repeat the whole thing from NA random starts and keep the run with the lowest cost.</p><p class="why"><b>Why:</b> Each alternation can only lower the cost, but the cost surface has many local minima; multiple restarts make it likely that one run finds the good basin.</p><div class="tools"><span class="chip">Alternating optimization</span><span class="chip">Simulated-annealing-style restarts</span></div><div class="out"><b>Output →</b> Best regime sequence plus causal graph and coefficients per regime</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Choose the number of regimes and interpret</h4><p class="what">Repeat for several NK and compare AICc (fit penalized by number of switches and non-zero links); pick the NK where AICc stops improving. Then read each regime&#x27;s graph and map regimes onto calendar time.</p><p class="why"><b>Why:</b> More regimes always fit better in-sample; AICc penalizes complexity so that only regimes that genuinely improve the explanation are kept.</p><div class="tools"><span class="chip">AICc</span><span class="chip">Seasonality histogram (Fig. 10d)</span></div><div class="out"><b>Output →</b> Interpretable regimes, e.g. &#x27;summer monsoon&#x27; vs &#x27;winter&#x27;</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Discrete, persistent regimes</td><td>Smoothly time-varying causal links or sliding windows</td><td>Many systems (seasons, climate states, market states) switch between a few recognizable states; discrete regimes give one interpretable graph per state, whereas continuous-drift methods output one blurred &#x27;summary&#x27; graph and window methods force all regimes to the same length.</td></tr><tr><td>PCMCI as the causal discovery engine</td><td>Bivariate Granger causality or transfer entropy</td><td>Bivariate methods cannot rule out a third variable driving both; PCMCI conditions on the parents of both variables and is designed for autocorrelated, high-dimensional series with controlled false positives.</td></tr><tr><td>Switch-count constraint NC</td><td>A Markov chain with fixed transition probabilities, or fixed-length windows</td><td>Bounding total switches imposes average persistence while allowing irregular regime durations, and keeps the assignment step a linear program.</td></tr><tr><td>Linear models with partial correlation</td><td>Nonlinear CI tests (e.g., GPDC)</td><td>Linear models make both steps tractable (least squares and linear programming) and are a reasonable first approximation in climate; the authors flag nonlinear versions as future work.</td></tr><tr><td>AICc for choosing NK</td><td>Plain AIC or fixing NK by hand</td><td>The corrected AIC adds an extra penalty when the number of parameters is large relative to the sample, which matters here because each extra regime adds a whole graph.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>The problem.</b> Suppose two series X1 and X2. In some periods X1 pushes X2 up; in others it pushes X2 down. Nothing in the data says which period is which. If you run a standard causal discovery method on the whole sample, the positive and negative effects cancel and the method reports no link (Fig. 1). The unknown regime is a hidden variable that changes the causal rules, so the authors need to learn two things at once: <i>when</i> each regime is active, and <i>what</i> the causal graph is inside each regime.</p><p><b>Turning it into one objective.</b> The authors write a single cost function (Eq. 4): for every time step and every regime, multiply the regime weight γk(t) by how badly that regime&#x27;s causal model predicts the observation. A good solution puts each time step in the regime whose model explains it best. Two constraints keep this honest. First, weights sum to one at each time step. Second, each regime may switch on or off at most NC times over the whole sample (Eq. 6). Without that second constraint the algorithm could flip regimes every step and fit pure noise; with it, regimes must be persistent, which matches physical reality (seasons, climate states). The constraint fixes only the total number of switches, so individual regimes can still be short or long.</p><p><b>Why alternate?</b> Learning graphs and regimes together has no closed-form solution and the cost surface is non-convex. But each half is easy if the other is fixed. If you know the regimes, finding the graphs is a standard causal discovery problem. If you know the graphs, finding the regimes is a linear program. So Regime-PCMCI alternates, like the familiar k-means clustering loop.</p><p><b>Step 1 - graphs given regimes.</b> For each regime, the time steps assigned to it (weight at least 0.5) are handed to PCMCI. PCMCI first runs PC1, a fast pruning pass with a liberal threshold (αPC = 0.2) that removes lagged variables clearly unrelated to each target. It then runs the momentary conditional independence (MCI) test on each remaining candidate link, conditioning on the parents of both the effect and the cause. Conditioning on the cause&#x27;s own past is what stops strong autocorrelation from producing false links. A link is kept if its p-value is at most α = 0.01. Then each variable is regressed on its detected parents by least squares to get coefficients, and each regime&#x27;s model is used to predict every time step.</p><p><b>Step 2 - regimes given graphs.</b> Now each time step has NK candidate predictions, one per regime. A linear program chooses the regime weights that minimize total prediction error while respecting the switch budget. Time steps migrate to the regime that explains them best, and the loop returns to Step 1 with the updated regimes. It stops when assignments no longer change, usually after 10-20 iterations.</p><p><b>Escaping bad solutions.</b> Each loop can only reduce the cost, but it can settle in a poor local minimum, for example a &#x27;mixed&#x27; state where each estimated regime is a blend of the true ones. The remedy is brute force: run the whole procedure from 50 (or, for the climate data, 100) random starting assignments and keep the lowest-cost run. These restarts run in parallel.</p><p><b>How many regimes?</b> More regimes always fit better, so the authors use the corrected Akaike information criterion, which penalizes the number of switch points and non-zero links. Because only non-zero links count, adding a useless regime does not add many parameters, so the AICc curve flattens rather than rising; the first point of the plateau marks the true number of regimes (Fig. 9).</p><p><b>Testing it.</b> Because the truth is unknown in real data, the main evidence comes from simulations where the true regimes and graphs are known. Each scenario changes one feature between regimes. Performance is compared with an oracle - PCMCI given the true regimes - which sets the best achievable result.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p>The synthetic results show a clear pattern. When the <i>structure</i> of the graph changes between regimes - a link reverses direction, flips sign, or acts at a different lag - Regime-PCMCI finds the regimes with 3-6% of time steps mis-assigned and recovers essentially all true links (TPR 0.98-1.0, Table IV). Its coefficient errors (7-11%) are close to the oracle that knows the true regimes (6-8%). In the detailed Sign X1X2 run, 98.6% of time steps are correctly assigned (Fig. 2).</p><p>The weak spot is when only the <i>strength</i> of a link changes (auto-link 0.8 in one regime, 0.1 in the other). Then a blend of the two regimes predicts the data almost as well as the correct split, so the optimizer cannot tell them apart: regime error 43%, TPR 0.81, false positive rate 0.11 instead of about 0.01, and only 16% of runs reach a stable minimum (Tables IV and XI). A practical lesson follows: when runs fail to converge or disagree, trust the output less.</p><p>False positive rates are generally above the nominal α = 0.01 once regimes are learned (0.02-0.04 in good cases), because mis-assigned time steps mix two different graphs. The authors are upfront that this is the price of not knowing the regimes.</p><p>With three regimes the method still works (4% regime error, Table VII), and with 10-variable networks and T = 15000, 53 of 70 runs are nearly perfect (0.19% regime error), while 7 poor runs drag the average to 11.7% (Table X). Importantly, the lowest-prediction-error run is not always the one with the best regimes, so fit alone cannot be used to pick the right answer.</p><p>On real climate data the method has no seasonal information, yet the 13 best of 100 runs agree on a regime in which ENSO lowers rainfall (standardized effect -0.4) and that regime holds 70% of June-September months - the monsoon season - while the other regime, with almost no link, holds 60% of December-March months (Fig. 10). This matches established climate science, which is the point: the tool rediscovers a known seasonal switch from raw data.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: only linear relationships (partial correlation, linear regression); nonlinear extension (e.g., GPDC test) requires a different cost function and is left for future work.</li><li>Authors: changes in link strength alone are hard to detect (43% regime error in the &#x27;causal effect&#x27; case).</li><li>Authors: NK and NC must be chosen; NC is assumed known from domain knowledge of typical regime length, and the climate results need domain knowledge to interpret.</li><li>Authors: non-convex optimization - local minima, and the lowest-cost run is not always the best regime estimate.</li><li>Authors: causal interpretation still assumes causal sufficiency (no unobserved common drivers) and only lagged links; no asymptotic consistency proof for Regime-PCMCI.</li><li>Reviewer: false positive rates exceed the nominal α once regimes are learned (up to 0.18 for cross-links in 10-variable networks), so significance levels are no longer a reliable error guarantee.</li><li>Reviewer: the real-data test is a single, well-known two-variable case; there is no competing method benchmarked (e.g., Markov-switching VAR) and no out-of-sample check.</li><li>Reviewer: the regime variable is assumed to change all links simultaneously and noise variances are assumed regime-independent; market applications may violate both.</li><li>Reviewer: small inconsistency in the text - one sentence names &#x27;arrow direction&#x27; among the hardest cases although Table IV shows it as the easiest; the table is taken as authoritative here.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>A near-zero full-sample correlation or &#x27;no Granger causality&#x27; result does not prove there is no relationship - opposing effects in different regimes can cancel.</li><li>If you believe a market switches between a few states, learn the states jointly with the causal model instead of cutting the sample by hand.</li><li>Set the switch budget from domain knowledge of how long regimes last (e.g., seasons, business cycles); it is the key tuning knob.</li><li>Run many random restarts and keep only results that several good runs agree on; poor convergence signals an unreliable result.</li><li>Expect the method to detect changes in direction, sign or timing of effects far better than mere changes in strength.</li><li>Use AICc across different numbers of regimes and pick the point where it stops improving, not the minimum.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why does standard PCMCI find no link in the motivating example of Fig. 1?</summary><div><p>X1 affects X2 with +0.8 in one regime and -0.8 in the other; pooled over equal-length regimes the effects cancel, so the overall (partial) correlation is zero.</p></div></details><details class="qa"><summary>What would go wrong without the switch-count constraint NC?</summary><div><p>The regime assignment could change at every time step, letting each step pick whichever model fits its noise best - severe overfitting and meaningless regimes.</p></div></details><details class="qa"><summary>Why is the &#x27;causal effect&#x27; scenario so much harder than the &#x27;sign&#x27; scenario?</summary><div><p>With only a strength change (0.8 vs 0.1), a mixture of the two regimes still predicts the data reasonably well, so the cost surface has no sharp minimum; with a sign flip, a mixture predicts badly, so the correct split stands out.</p></div></details><details class="qa"><summary>Why do the authors compare against PCMCI run with the true regimes?</summary><div><p>It is an oracle baseline: it shows the best achievable link detection and coefficient accuracy, so any gap measures the cost of having to learn the regimes.</p></div></details><details class="qa"><summary>Why does the AICc curve plateau rather than rise when NK exceeds the true number of regimes?</summary><div><p>Only non-zero links count as parameters; an extra regime often reuses similar sparse graphs, so the penalty grows little while the fit hardly improves.</p></div></details><details class="qa"><summary>How could Regime-PCMCI be used on commodity data, and what would you check first?</summary><div><p>E.g., to test whether real rates drive gold only in some market states. First check the linearity assumption, set NC from a plausible regime duration, run many restarts and verify that top runs agree.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>PCMCI</b> - PC1 condition selection followed by Momentary Conditional Independence tests - a time-series causal discovery algorithm (Runge et al., 2019).</div><div><b>MCI</b> - Momentary conditional independence: a link test that conditions on the parents of both the cause and the effect.</div><div><b>SCM</b> - Structural causal model: each variable is a function of its causal parents plus independent noise.</div><div><b>ENSO</b> - El Nino Southern Oscillation, the main mode of year-to-year climate variability in the tropical Pacific.</div><div><b>AIR</b> - All-India Rainfall index (monthly anomalies).</div><div><b>NK, NC, NM</b> - Number of regimes; maximum switches per regime; average regime duration.</div><div><b>AICc</b> - Small-sample corrected Akaike information criterion.</div><div><b>TPR / FPR</b> - True positive rate / false positive rate of detected links.</div><div><b>Annealing (here)</b> - Repeating the optimization from many random initial regime assignments and keeping the best.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Introduces PCMCI, the causal discovery engine used inside each regime here.</li><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - Extends PCMCI to contemporaneous links; the authors name integrating it into Regime-PCMCI as future work.</li><li><a href="../gerhardus-runge-2020-lpcmci/gerhardus-runge-2020-lpcmci.html">Gerhardus_Runge_2020_LPCMCI</a> - Handles latent confounders in PCMCI; an unknown regime is a special kind of latent confounder, treated here by learning it explicitly.</li><li><a href="../runge-etal-2019-syntheticbenchmarking/runge-etal-2019-syntheticbenchmarking.html">Runge_etal_2019_SyntheticBenchmarking</a> - Same group&#x27;s benchmarking philosophy - known-truth synthetic data with TPR/FPR scoring - which this paper applies to regime-switching systems.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Time-varying Granger causality for gold is an alternative way to let causal links change over time (continuous/rolling rather than discrete regimes).</li><li><a href="../debeirerunge-2025-uncertaintyforlongtermcausaleffects/debeirerunge-2025-uncertaintyforlongtermcausaleffects.html">DebeireRunge_2025_uncertaintyForlongtermcausaleffects</a> - Same research group; both build on the tigramite/PCMCI toolchain - this one quantifies uncertainty of causal effects once a graph is known.</li></ul></div></section>
+<footer><div class="wrap">Source: Saggiaro_2020_Regime-PCMCI.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Regime-PCMCI", "children": [{"label": "Question", "children": [{"label": "Causal links change with hidden regimes", "note": "Links can appear, vanish, flip sign or change lag depending on a persistent background state."}, {"label": "Stationarity assumption fails", "note": "PCMCI and most methods assume one fixed graph over the whole sample."}, {"label": "Learn regimes and graphs jointly", "note": "Goal: regime-assigning process Γ(t) plus parents and coefficients per regime."}]}, {"label": "Data", "children": [{"label": "Synthetic 2-variable systems", "note": "T = 3000, 2 or 3 regimes, 40 switches, 100 realizations each.", "children": [{"label": "Five change scenarios", "note": "Arrow direction, causal effect (strength), lag, sign of auto-link, sign of cross-link (Table II)."}, {"label": "Heterogeneous noise tests", "note": "Different noise variances, Gaussian vs uniform noise (Appendix A)."}]}, {"label": "Synthetic 10-variable networks", "note": "T = 15000, 30 random cross-links, 70 realizations (Table VIII)."}, {"label": "ENSO and Indian rainfall", "note": "Monthly 1871-2016, 1740 values per series (Sec. V)."}]}, {"label": "Methods", "children": [{"label": "Cost functional with regime weights", "note": "Sum over time and regimes of γk(t) times squared prediction error (Eq. 4)."}, {"label": "Persistence constraint NC", "note": "At most NC switches per regime (Eq. 6)."}, {"label": "Step 1: PCMCI per regime", "note": "Find parents with PC1 + MCI using partial correlation, then OLS coefficients."}, {"label": "Step 2: regime re-assignment", "note": "Linear program assigns each time step to the regime that predicts it best."}, {"label": "Annealing restarts", "note": "Many random starts to escape local minima; best cost kept."}, {"label": "AICc for number of regimes", "note": "Penalized fit picks NK at the plateau."}]}, {"label": "Findings", "children": [{"label": "Structure changes well recovered", "note": "Regime error 3-6%, TPR ~1 (Table IV)."}, {"label": "Strength-only change fails often", "note": "43% regime error, FPR 0.11 (Table IV)."}, {"label": "Works for 3 regimes, 10 variables", "note": "Tables VII and X."}, {"label": "AICc plateaus at true NK", "note": "Fig. 9."}, {"label": "Summer ENSO effect -0.4", "note": "70% of Jun-Sep months in the linked regime (Fig. 10)."}]}, {"label": "Contributions", "children": [{"label": "First regime-aware PCMCI", "note": "Discrete, persistent regimes learned from data."}, {"label": "Flexible regime durations", "note": "Only the number of switches is bounded."}, {"label": "Benchmark of regime-change types", "note": "Shows where the approach succeeds and fails."}]}, {"label": "Limitations", "children": [{"label": "Linear models only", "note": "Partial correlation test and linear regression; nonlinear extension left for future work."}, {"label": "NK and NC must be chosen", "note": "Needs domain knowledge of typical regime length."}, {"label": "Non-convex, local minima", "note": "Best-fit run is not always the best regime estimate."}, {"label": "No consistency proof", "note": "Asymptotic guarantees shown for PCMCI but not for Regime-PCMCI."}, {"label": "No contemporaneous links, no hidden confounders", "note": "Assumes lagged effects and causal sufficiency."}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Piece-wise stationary causal graphs", "note": "Within each regime, parents and coefficients are fixed (Assumption 1)."}, {"label": "Finite number of persistent regimes", "note": "NK regimes, each lasting NM steps on average."}, {"label": "Joint learning beats pooled analysis", "note": "Expect pooled PCMCI to miss or blur links."}]}, {"label": "Research design", "children": [{"label": "Known-truth simulations", "note": "Generate data from Eq. 18 with known regimes and graphs."}, {"label": "Vary one feature at a time", "note": "Direction, sign, lag or strength changes between regimes."}, {"label": "Oracle baseline", "note": "PCMCI given the true regimes (superscript ref) = best achievable."}, {"label": "Real case with known physics", "note": "ENSO-monsoon link expected only in summer."}]}, {"label": "Data preparation", "children": [{"label": "Random regime sequences", "note": "41 windows of 70-100 steps, T capped at 3000."}, {"label": "Unit-variance Gaussian noise", "note": "Plus appendix tests with other noise."}, {"label": "Rainfall anomalies", "note": "Seasonal climatology subtracted from AIR."}]}, {"label": "Estimation / identification", "children": [{"label": "Random initial regime weights", "note": "γ(0) drawn at random per annealing run."}, {"label": "PCMCI on each regime's subset", "note": "Time steps with γk(t) ≥ 0.5; ParCorr, α = 0.01, αPC = 0.2, τmax = 3."}, {"label": "OLS link coefficients", "note": "Regress each variable on its detected parents (Eq. 12)."}, {"label": "Linear program for Γ", "note": "Minimize weighted prediction error subject to NC switches (Eq. 13)."}, {"label": "Iterate to convergence", "note": "Stop when Γ stops changing; NQ = 20 iterations usually enough."}, {"label": "Keep lowest-cost annealing", "note": "NA = 50 random restarts (100 for ENSO)."}]}, {"label": "Validation & robustness", "children": [{"label": "Regime error Δγ%", "note": "Share of wrongly assigned time steps."}, {"label": "TPR and FPR of links", "note": "Versus the oracle values with known regimes."}, {"label": "Coefficient error Δφ%", "note": "Relative error of link strengths."}, {"label": "AICc model selection test", "note": "NK = 1..5 tried for NK true = 2, 3 (Fig. 9)."}, {"label": "Noise robustness checks", "note": "σ² of X2 = 0.25, 0.5, 2.0; uniform noise (Tables XII-XIII)."}, {"label": "Runtime and convergence", "note": "Share of runs reaching a minimum; minutes to hours (Table XI)."}]}, {"label": "Inference & interpretation", "children": [{"label": "Read graphs per regime", "note": "Each regime gives its own causal network."}, {"label": "Map regimes to calendar", "note": "Count months per regime to reveal seasonality."}, {"label": "Average over top annealings", "note": "13 best runs on real data, links above 0.1 shown."}, {"label": "Domain knowledge still needed", "note": "To set NK, NC and interpret regimes."}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'saggiaro-2020-regime-pcmci-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'saggiaro-2020-regime-pcmci-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

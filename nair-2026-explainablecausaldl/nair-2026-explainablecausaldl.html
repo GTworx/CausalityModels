@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal-LSTM crypto trading - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Applied machine learning in finance</div>
+  <h1>Explainable Causal Deep Learning for Cryptocurrency Trading: A Holistic Framework Integrating Causal Inference, Deep Time-Series Prediction, and Institutional Risk Management</h1>
+  <div class="by">Pradhyumn Nair, Oluwasola Smith · 2026 Second International Conference on Advances in Computer Science, Electrical, Electronics, and Communication Technologies (CE2CT), IEEE, pp. 248-255 · 2026 · <a href="https://doi.org/10.1109/CE2CT68422.2026.11756048" style="color:#fff">doi:10.1109/CE2CT68422.2026.11756048</a></div>
+  <div class="tags"><span class="tag m">Causal effect estimation</span><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Score-based causal discovery</span><span class="tag m">Deep learning</span><span class="tag m">Explainable AI</span><span class="tag m">Machine learning forecasting</span><span class="tag">Cryptocurrency</span><span class="tag">Bitcoin</span><span class="tag">Ethereum</span><span class="tag">Trading systems</span><span class="tag">Applied ML</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">The authors build an eight-module crypto trading system that first uses causal tools (a consensus of four causal-discovery algorithms plus Double Machine Learning) to keep only 30 of 63 candidate features that appear to genuinely drive weekly Bitcoin and Ethereum returns, and then feeds those features to an attention-equipped LSTM that forecasts the next 7 days. In an expanding-window backtest they report an 86.61% directional win rate at the 1-week horizon versus 46-66% for four re-implemented literature baselines, and every forecast comes with a feature-by-feature BULLISH/BEARISH explanation.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Can filtering features through causal inference (causal discovery + Double Machine Learning) before training a deep LSTM produce weekly crypto price forecasts that are both more accurate and explainable than correlation-based machine-learning models?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">1-week win rate</div><div class="v">86.61%</div><div class=nt>Causal-LSTM, BTC+ETH combined (Table II)</div></div><div class="stat"><div class="l">Best baseline</div><div class="v">65.75%</div><div class=nt>Simple LSTM of McNally et al.; gap +20.86 pp (Table II)</div></div><div class="stat"><div class="l">Avg. error (1 week)</div><div class="v">2.64%</div><div class=nt>vs 5.62-8.71% for baselines; RMSE 3.48% (Table IV)</div></div><div class="stat"><div class="l">Features</div><div class="v">63 -&gt; 30</div><div class=nt>six free data categories; 30 pass DML filter p&lt;0.05, |θ|&gt;0.05</div></div><div class="stat"><div class="l">Overall win rate</div><div class="v">84.03%</div><div class=nt>all horizons 1-4 weeks, both assets (Table III)</div></div><div class="stat"><div class="l">Sharpe ratio</div><div class="v">1.35</div><div class=nt>abstract only, before transaction costs</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Daily-aligned data for Bitcoin (BTC) and Ethereum (ETH) from six free sources covering six feature categories: price (OHLCV), on-chain metrics, network metrics, market sentiment, technical indicators and macro indicators - 63 features in total. Free sources were chosen deliberately to make the system reproducible and cheap. The exact start and end dates and the number of weekly test predictions are not reported; the worked example trade is dated 7 Aug 2025 with BTC near $117,500 (Table I), so the sample extends at least into mid-2025.</p><div class="var"><b>Period</b><span>Not stated in the paper (example trade dated 2025-08-07, Table I)</span></div><div class="var"><b>Frequency</b><span>Price data available at 1h, 4h and 1d; features aligned to daily close; forecasts for 1-4 week horizons</span></div><div class="var"><b>Price data</b><span>OHLCV from Yahoo Finance</span></div><div class="var"><b>On-chain metrics</b><span>CoinMetrics Community API: exchange net flows, realized cap, MVRV ratio, SOPR, active addresses</span></div><div class="var"><b>Network metrics</b><span>Blockchain.com: hash rate, mining difficulty, block production, miner revenue</span></div><div class="var"><b>Sentiment</b><span>Alternative.me: Fear &amp; Greed Index, social volume</span></div><div class="var"><b>Technical indicators</b><span>TA-Lib, 50+ indicators e.g. RSI, MACD, Bollinger Bands, moving averages</span></div><div class="var"><b>Macro indicators</b><span>FRED: DXY (dollar index), VIX, Treasury yields, other economic indicators</span></div><div class="var"><b>Target</b><span>Multi-horizon price change; main focus 7-day (1-week) ahead</span></div><div class="var"><b>Sources</b><span>Yahoo Finance, CoinMetrics Community API, Blockchain.com, Alternative.me, TA-Lib (computed), FRED</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Causal-LSTM wins 86.61% of 1-week direction calls</div><div class="dt">On BTC and ETH combined, the Causal-LSTM correctly predicts the 7-day direction 86.61% of the time with 2.64% average error, versus 65.75% (Simple LSTM), 60.27% (Random Forest), 51.37% (CNN-LSTM ensemble) and 46.58% (Fischer &amp; Krauss LSTM) - an improvement of 20.86 to 40.03 percentage points.</div><div class=ev>Evidence: Table II</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Forecast errors are 2.1-3.3 times smaller than baselines</div><div class="dt">Average error 2.64% and RMSE 3.48% for the Causal-LSTM, against average errors of 5.62-8.71% and RMSE of 7.03-10.42% for the baselines.</div><div class=ev>Evidence: Table IV</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">High win rates hold across 1-4 week horizons</div><div class="dt">Per-asset win rates range from 72.86% (BTC, 3 weeks) to 93.65% (ETH, 4 weeks); ETH is consistently easier than BTC at 1 week (90.48% vs 75.00%). Overall across horizons and assets: 84.03% win rate, 2.73% average error, 3.46% RMSE.</div><div class=ev>Evidence: Table III</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Three causal pathways drive returns</div><div class="dt">DML estimates: exchange net flow and SOPR have a negative effect on 1-, 5- and 21-day returns (θ = -0.15, p &lt; 0.001); active addresses and hash rate a positive effect on 5- and 21-day returns (θ = +0.12, p &lt; 0.001); sentiment (Fear &amp; Greed) a moderate positive effect on 1- and 5-day returns (θ = +0.06, p &lt; 0.05).</div><div class=ev>Evidence: Section III-C.4, Fig. 3</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">On-chain and technical data both matter</div><div class="dt">Ablation: removing on-chain metrics drops the win rate to 68%, removing technical indicators to 71%. Hyperparameter variations (50+ combinations) keep win rates at 84-88%; 5-fold CV gives 85.2% mean (s.d. 2.1%).</div><div class=ev>Evidence: Section IV-C</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>A two-stage hybrid that uses causal inference (multi-algorithm discovery + Double Machine Learning) as a feature filter in front of a deep LSTM forecaster, rather than feeding all correlated features to the network.</li><li>A consensus causal-discovery step that runs PC, GES, LiNGAM and a pgmpy Bayesian network in parallel and keeps edges found by at least 2 of 4 algorithms.</li><li>A fully free-data pipeline (63 features from six public APIs) intended to make institutional-style crypto research reproducible.</li><li>An explainability engine that reports, for each forecast, which on-chain and technical factors pushed it BULLISH or BEARISH, plus a Black-Litterman layer that turns forecasts into portfolio &#x27;views&#x27;.</li><li>A comparison against four re-implemented literature baselines under one expanding-window protocol on the same data.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Screening features for causal relevance before modelling is a sensible discipline, but use time-series causal methods (with lags) and correct for multiple testing.</li><li>On-chain flow and network-health indicators are worth testing as leading signals for crypto; in commodities, the analogous physical-market data deserve the same treatment.</li><li>Always report the sample period, number of out-of-sample predictions, transaction costs and a formal forecast-comparison test before trusting a high win rate.</li><li>Expanding-window (walk-forward) retraining is the minimum standard for financial backtests; keep a final untouched hold-out period for the chosen configuration.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Most ML trading models are black boxes that learn correlations, which can break the moment market conditions change and which regulators, risk committees and traders find hard to trust. If one could show which inputs actually <i>cause</i> price moves (exchange flows, network health, sentiment) and use only those, the model should be more robust and each trade could be justified in plain language. Crypto is a good test bed because rich free data exist (on-chain metrics, sentiment, macro), the market is volatile, and explainability is increasingly demanded by institutions entering the asset class (source: Nair_2026_ExplainableCausalDL.pdf, Sections I-II).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Correlation vs causation</h4><p><span class="k">In plain words</span>Two variables can move together because one drives the other, because both are driven by a third factor, or by chance. Only the first is causation.</p><p><span class="k">Intuition</span>Ice-cream sales and drownings rise together in summer; banning ice cream would not save swimmers. A trading model that learns the ice-cream pattern fails when the weather changes.</p><div class="here"><span class="k">In this paper</span>The paper&#x27;s premise is that most crypto ML models learn correlations, and that keeping only causally validated features gives more robust forecasts.</div></div><div class="card concept"><h4>Causal discovery (PC, GES, LiNGAM)</h4><p><span class="k">In plain words</span>Algorithms that try to recover a directed graph of who-causes-whom from observational data. PC removes edges when variables become independent given others; GES searches graphs to maximise a fit score (BIC); LiNGAM uses non-Gaussian noise to decide direction.</p><p><span class="k">Intuition</span>Like a detective eliminating suspects (PC), scoring whole stories (GES), or using fingerprints that only fit one direction (LiNGAM).</p><div class="formula">BIC = log-likelihood − (k/2)·log(n)</div><div class="here"><span class="k">In this paper</span>All four run in parallel on 90 days of data; an edge is kept if at least 2 of 4 agree. Note: these are i.i.d. methods - time-series versions such as PCMCI handle lags and autocorrelation explicitly.</div></div><div class="card concept"><h4>Double Machine Learning (DML)</h4><p><span class="k">In plain words</span>A method to estimate the effect θ of a &#x27;treatment&#x27; T on an outcome Y when many confounders X affect both, using machine learning to strip out the confounders&#x27; influence.</p><p><span class="k">Intuition</span>To learn whether exchange outflows raise prices, first remove from both outflows and prices everything that general market conditions explain; then see whether what is left of outflows still predicts what is left of returns.</p><div class="formula">Y = θ·T + g(X) + ε;  T = f(X) + η;  θ̂ = regression of (Y − Ê[Y|X]) on (T − Ê[T|X])</div><div class="here"><span class="k">In this paper</span>Random forests estimate E[T|X] and E[Y|X] with 5-fold cross-fitting; features with p &lt; 0.05 and |θ| &gt; 0.05 are kept (30 of 63). It assumes all confounders are in X.</div></div><div class="card concept"><h4>LSTM networks</h4><p><span class="k">In plain words</span>Long Short-Term Memory networks are recurrent neural networks with gates that decide what to remember and forget, so they can learn patterns over long sequences.</p><p><span class="k">Intuition</span>A note-taker who keeps a running summary of the market and decides each day which notes to keep and which to erase.</p><div class="here"><span class="k">In this paper</span>The weekly model is a 512-256 LSTM with self-attention and dropout 0.3, reading 90 days of the 30 causal features.</div></div><div class="card concept"><h4>Look-ahead bias and expanding-window backtests</h4><p><span class="k">In plain words</span>Look-ahead bias occurs when a backtest uses information that would not have been available at decision time. An expanding window trains only on the past at each step, then grows.</p><p><span class="k">Intuition</span>Grading a weather forecaster using tomorrow&#x27;s newspaper is cheating; you must hide tomorrow until they&#x27;ve made the call.</p><div class="here"><span class="k">In this paper</span>Initial 90-day training window, growing by 7 days per iteration, with retraining at each step for all models.</div></div><div class="card concept"><h4>Win rate, average error, RMSE, Sharpe ratio</h4><p><span class="k">In plain words</span>Win rate = share of forecasts with the correct up/down direction. Average error and RMSE measure the size of forecast misses (RMSE penalises big misses more). Sharpe ratio = average excess return divided by its volatility.</p><p><span class="k">Intuition</span>A 50% win rate is a coin toss; a high win rate with large losses on the misses can still lose money, which is why Sharpe and costs matter.</p><div class="formula">RMSE = √(mean((ŷ − y)²));  Sharpe = (mean return − risk-free) / sd(return)</div><div class="here"><span class="k">In this paper</span>Headline 86.61% win rate is directional accuracy, not profit; the Sharpe of 1.35 is reported only in the abstract and before transaction costs.</div></div><div class="card concept"><h4>Black-Litterman model</h4><p><span class="k">In plain words</span>A portfolio method that starts from market-equilibrium expected returns and tilts them toward an investor&#x27;s views, weighting each view by its confidence.</p><p><span class="k">Intuition</span>Start from the crowd&#x27;s consensus and lean toward your own opinion only as far as you trust it.</p><div class="formula">E[R] = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹ [(τΣ)⁻¹Π + PᵀΩ⁻¹Q]</div><div class="here"><span class="k">In this paper</span>Causal-LSTM forecasts become the views Q with uncertainty Ω; τ = 0.025. No portfolio results are reported.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Crypto assets trade 24/7, are highly volatile, and are increasingly held by funds, treasuries and brokers that must justify positions to risk committees and regulators (general background). Data unique to crypto - on-chain flows between exchanges and wallets, network hash rate, holder profit ratios (SOPR) - are publicly available and give a window into supply and demand that most asset classes lack. The paper argues that combining such fundamentals with causal filtering and explanations addresses both the accuracy and the &#x27;black box&#x27; objections to AI trading (source: Nair_2026_ExplainableCausalDL.pdf).</p><p>For commodity and resource readers the structure transfers directly: replace on-chain metrics with inventory, freight, mine output or positioning data, and the same pipeline (causal screen -&gt; forecaster -&gt; explanation -&gt; Black-Litterman allocation) applies. The cautions also transfer: the reported accuracy is unusually high and pre-cost, so it should be treated as a hypothesis to test, not a proven edge.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">C</div><div><b>Crypto traders and quant funds</b><span>Consider exchange net flows, SOPR, active addresses and hash rate as candidate leading signals; use the expanding-window protocol to test them honestly.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers and compliance</b><span>Per-trade BULLISH/BEARISH attributions provide an audit trail for why a model took a position, which supports model-risk governance.</span></div></div><div class="stake"><div class="ico">P</div><div><b>Portfolio managers / allocators</b><span>Black-Litterman offers a disciplined way to blend model forecasts with a neutral allocation instead of trading raw signals.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity and mining analysts</b><span>Template for screening many fundamental indicators causally before forecasting metal prices; reminds them to report pre- and post-cost performance.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether to include on-chain fundamentals (or, in commodities, physical-market fundamentals) alongside technical indicators in a forecasting model.</li><li>Whether to require a causal screen before letting a deep model use a feature.</li><li>How much capital to allocate to a model whose backtest win rate is high but not yet confirmed after costs and on new data.</li><li>How to present model rationale to investment committees and regulators.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Collect 63 features from free APIs</h4><p class="what">Download OHLCV, on-chain, network, sentiment, technical and macro data for BTC and ETH from six free sources and align everything to the daily close.</p><p class="why"><b>Why:</b> Price alone carries little information about future weekly moves; fundamentals of the blockchain (flows, hash rate) and sentiment may lead price. Free sources keep the system reproducible and cheap.</p><div class="tools"><span class="chip">Yahoo Finance</span><span class="chip">CoinMetrics</span><span class="chip">Blockchain.com</span><span class="chip">Alternative.me</span><span class="chip">TA-Lib</span><span class="chip">FRED</span></div><div class="out"><b>Output →</b> Aligned daily panel of 63 candidate features</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Clean, scale and difference</h4><p class="what">Forward-fill on-chain gaps, interpolate continuous series, winsorise at 1st/99th percentile, clip z-scores at ±3σ, MinMax-scale for the LSTM and standard-scale for causal analysis, and first-difference non-stationary series.</p><p class="why"><b>Why:</b> Crypto data have extreme spikes and trending levels; without this, a few outliers would dominate fits and trending series would produce spurious dependence in the causal tests.</p><div class="tools"><span class="chip">Winsorisation</span><span class="chip">Z-score clipping</span><span class="chip">Differencing</span></div><div class="out"><b>Output →</b> Model-ready, roughly stationary features</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Multi-algorithm causal discovery</h4><p class="what">Run PC, GES, LiNGAM and a pgmpy Bayesian network on 90 days of history; keep an edge if at least two algorithms find it and its averaged strength is at least 0.1.</p><p class="why"><b>Why:</b> Each algorithm makes different assumptions and errs differently; requiring agreement reduces algorithm-specific false edges.</p><div class="tools"><span class="chip">PC (α = 0.01)</span><span class="chip">GES (BIC)</span><span class="chip">LiNGAM</span><span class="chip">pgmpy hill climbing</span><span class="chip">CausalNex</span></div><div class="out"><b>Output →</b> Consensus causal graph of candidate drivers of 7-day returns</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Validate effects with Double Machine Learning</h4><p class="what">For each candidate driver T, estimate its effect θ on future returns Y while controlling for confounders X: random forests predict T and Y from X, residuals are regressed on each other, with 5-fold cross-fitting and bootstrap confidence intervals.</p><p class="why"><b>Why:</b> A graph edge says &#x27;maybe causal&#x27;; DML quantifies how big the effect is after removing what market conditions already explain, which guards against confounding by common drivers.</p><div class="tools"><span class="chip">EconML</span><span class="chip">Random Forest</span><span class="chip">Cross-fitting</span><span class="chip">Bootstrap</span></div><div class="out"><b>Output →</b> Effect sizes θ with p-values for each candidate feature</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Causal feature selection</h4><p class="what">Keep features with p &lt; 0.05 and |θ| &gt; 0.05.</p><p class="why"><b>Why:</b> Dropping features with no measurable causal effect is meant to remove spurious correlations that cause overfitting in deep networks.</p><div class="tools"><span class="chip">Thresholding</span></div><div class="out"><b>Output →</b> 30 causally-validated features (from 63)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Train horizon-specific LSTMs</h4><p class="what">Train a 512-256 LSTM with self-attention and dropout 0.3 on 90 days of history to forecast the 7-day move (plus shorter-horizon 128-64 and 256-128 models).</p><p class="why"><b>Why:</b> Weekly dynamics need longer memory than intraday ones; attention lets the network weight the most relevant past days.</p><div class="tools"><span class="chip">TensorFlow/Keras</span><span class="chip">Adam</span><span class="chip">L2</span><span class="chip">Early stopping</span><span class="chip">ReduceLROnPlateau</span></div><div class="out"><b>Output →</b> 7-day-ahead price forecasts</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Expanding-window backtest</h4><p class="what">Start with 90 days of training data, predict the next 7 days, add those 7 days to the training set, retrain, and repeat; baselines use the same protocol.</p><p class="why"><b>Why:</b> Training only on data available at each forecast date avoids look-ahead bias, the classic way backtests overstate performance.</p><div class="tools"><span class="chip">Walk-forward validation</span></div><div class="out"><b>Output →</b> Win rate, average error and RMSE per horizon and asset</div></div><div class="step" style="--sc:var(--c7)"><div class="sn">8</div><h4>Explain and allocate</h4><p class="what">Report each feature&#x27;s contribution to a forecast as BULLISH or BEARISH; feed forecasts as views into a Black-Litterman portfolio model.</p><p class="why"><b>Why:</b> Traders and risk committees need to know why a signal fired; Black-Litterman blends model views with market equilibrium so a single forecast does not drive an extreme position.</p><div class="tools"><span class="chip">Explainability engine</span><span class="chip">Black-Litterman (τ = 0.025)</span></div><div class="out"><b>Output →</b> Human-readable trade rationale and portfolio weights</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Causal feature filter (DML) before the LSTM</td><td>Feeding all 63 features to the network</td><td>Deep nets readily fit spurious correlations in noisy, small financial samples; restricting inputs to features with a measurable causal effect is meant to reduce overfitting and make explanations meaningful. Baselines used all 63 features without causal filtering.</td></tr><tr><td>Consensus of four discovery algorithms</td><td>A single algorithm such as PC</td><td>Constraint-, score- and function-based methods rely on different assumptions; edges that survive several of them are less likely to be artefacts of one method.</td></tr><tr><td>Double Machine Learning</td><td>Plain regression coefficients or feature importance</td><td>DML removes the part of both treatment and outcome explained by confounders using flexible ML, and cross-fitting prevents overfitting bias, giving an effect estimate with valid confidence intervals under its assumptions.</td></tr><tr><td>Expanding-window backtest</td><td>Random train/test split</td><td>A random split leaks future information into training for time series; walk-forward retraining mimics live use.</td></tr><tr><td>Black-Litterman allocation</td><td>Mean-variance optimisation on raw forecasts</td><td>Mean-variance is notoriously sensitive to return estimates; Black-Litterman shrinks the model&#x27;s views toward equilibrium in proportion to their uncertainty Ω.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p>The system is easiest to understand as three stages: collect data, decide which inputs are genuinely causal, then predict and explain.</p><p><b>Stage 1 - data.</b> For Bitcoin and Ethereum the authors gather 63 daily features from six free sources: prices and volumes (Yahoo Finance), on-chain metrics such as exchange net flows, realized cap, MVRV and SOPR (CoinMetrics), network health such as hash rate, difficulty and miner revenue (Blockchain.com), sentiment such as the Fear &amp; Greed Index (Alternative.me), 50+ technical indicators (TA-Lib) and macro series such as the dollar index, VIX and Treasury yields (FRED). Everything is aligned to the daily close. Gaps in on-chain data are forward-filled, outliers are winsorised at the 1st/99th percentile and clipped at ±3 standard deviations, and trending series are first-differenced. <i>Why?</i> Causal tests and neural networks both behave badly when a handful of spikes or a shared trend dominate the data - trends in particular make unrelated series look dependent.</p><p><b>Stage 2 - causal screening.</b> Next comes the core idea. Instead of letting the neural network sift through all 63 features, the authors first ask which features plausibly <i>cause</i> 7-day price changes. Four causal-discovery algorithms run on the latest 90 days: PC (removes edges when two variables become independent after conditioning on others, α = 0.01), GES (searches over graphs to maximise the BIC score), LiNGAM (uses non-Gaussian noise to orient edges) and a pgmpy Bayesian network (hill-climbing with BIC). An edge survives only if at least two algorithms find it and its average strength is at least 0.1. <i>Why a consensus?</i> Each algorithm fails in different ways; agreement is cheap insurance against one method&#x27;s artefacts.</p><p>A graph only says &#x27;possibly causal&#x27;. To quantify effects, each surviving candidate is passed to <b>Double Machine Learning</b>. The model is Y = θT + g(X) + ε, where Y is future return, T the candidate driver and X the confounders (other market conditions). Random forests predict both T and Y from X; the leftover parts (residuals) are regressed on each other to get θ. Five-fold cross-fitting - fitting the forests on one part of the data and computing residuals on another - stops the forests&#x27; overfitting from biasing θ. Only features with p &lt; 0.05 and |θ| &gt; 0.05 are kept: 30 of the 63. This step yields the economic story: exchange net flows and SOPR push returns down (θ = −0.15), network activity and hash rate push them up (θ = +0.12) and sentiment has a smaller positive effect (θ = +0.06).</p><p><b>Stage 3 - prediction, testing and explanation.</b> The 30 features feed a 512-256 LSTM with self-attention that reads 90 days of history and forecasts the next 7 days. LSTMs are chosen because their gating lets them remember slowly evolving information; attention lets the model emphasise the most relevant days. Training uses Adam (learning rate 0.001), mean squared error, L2 regularisation and early stopping.</p><p>Evaluation uses an expanding window: train on the first 90 days, forecast the next week, add that week to the training data, retrain, and repeat. This prevents the model from ever seeing the future it is predicting. Four published models - a simple LSTM, a random forest, a CNN-LSTM ensemble originally built for gold, and the Fischer-Krauss LSTM from S&amp;P 500 work - are re-implemented and run under the identical protocol, but with all 63 features and no causal filter. This isolates (in principle) the value of the causal screen plus the specialised architecture.</p><p>Finally, each forecast is accompanied by a breakdown of which features pushed it up or down, and forecasts can enter a Black-Litterman portfolio model as &#x27;views&#x27; blended with market equilibrium returns.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p>The headline is Table II: at the 1-week horizon the Causal-LSTM calls the direction correctly 86.61% of the time, versus 65.75% for the best baseline (Simple LSTM) and only 46.58% for the Fischer-Krauss LSTM - which is worse than a coin toss. Errors tell the same story (Table IV): 2.64% average error and 3.48% RMSE, 2.1 to 3.3 times lower than the baselines.</p><p>Table III breaks results down by asset and horizon. ETH is consistently more predictable than BTC at one week (90.48% vs 75.00%), and accuracy is highest at four weeks (92.06% BTC, 93.65% ETH). Across all horizons and both assets the win rate is 84.03%. A careful reader should notice that the &#x27;combined&#x27; 1-week figure of 86.61% is higher than a simple average of the BTC and ETH figures (about 82.7%); the paper does not explain the weighting or the number of test predictions, so this cannot be checked.</p><p>The robustness section supports stability rather than proving an edge: 50+ hyperparameter settings give 84-88%, the win rate varies with a standard deviation of 3.2% across 90-day test periods, and 5-fold cross-validation averages 85.2%. The ablations are informative: dropping on-chain metrics lowers the win rate to 68%, dropping technical indicators to 71%, suggesting both blocks carry information.</p><p>How should this be read? Win rate is directional accuracy, not profit; the only profitability number (Sharpe 1.35) is pre-cost and appears only in the abstract, and Table I&#x27;s single example trade is labelled a LOSS. Win rates above 85% for weekly crypto direction would be extraordinary, so the results are best treated as a promising hypothesis that needs independent replication with a stated sample period, transaction costs and formal forecast-comparison tests.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: transaction costs are not included in the reported Sharpe ratio; they are applied only at deployment (Section I-A).</li><li>Authors (future work): causal models are linear; causal structure is assumed stable across market regimes; only BTC and ETH are studied; no live production deployment.</li><li>Reviewer: the sample period, number of weekly test predictions and data start/end dates are not reported, so the statistical weight of the 86.61% figure cannot be judged.</li><li>Reviewer: PC, GES, LiNGAM and the Bayesian network are i.i.d. methods; applied to autocorrelated time series without explicit lags they can produce spurious edges (time-series methods such as PCMCI exist for this).</li><li>Reviewer: DML is unbiased only if all confounders are in X (no hidden confounding); with 63 candidate features and repeated testing, some p &lt; 0.05 selections are expected by chance (multiple testing).</li><li>Reviewer: hyperparameters, thresholds and architecture were chosen with knowledge of backtest results (50+ combinations), creating selection/data-snooping risk; no untouched hold-out period is described.</li><li>Reviewer: baselines were transplanted from other assets/horizons (gold, S&amp;P 500) and fed 63 unfiltered features; they may be under-tuned, flattering the comparison.</li><li>Reviewer: the 1-week &#x27;combined&#x27; 86.61% is not reconcilable with per-asset 75.00% and 90.48% without unreported weights; Table I&#x27;s example shows actual price up yet &#x27;LOSS&#x27;. The p &lt; 0.001 tests are not named.</li><li>Reviewer: explanation &#x27;contributions&#x27; are on raw scales (e.g. +2.02e+04 for market cap) and are not standardised, so they are hard to compare across features.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Screening features for causal relevance before modelling is a sensible discipline, but use time-series causal methods (with lags) and correct for multiple testing.</li><li>On-chain flow and network-health indicators are worth testing as leading signals for crypto; in commodities, the analogous physical-market data deserve the same treatment.</li><li>Always report the sample period, number of out-of-sample predictions, transaction costs and a formal forecast-comparison test before trusting a high win rate.</li><li>Expanding-window (walk-forward) retraining is the minimum standard for financial backtests; keep a final untouched hold-out period for the chosen configuration.</li><li>Per-trade explanations help governance, but standardise contributions so that they are comparable across features.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why does the system run Double Machine Learning after the causal-discovery consensus instead of relying on the graph alone?</summary><div><p>The graph only signals a possible causal link; DML estimates the size and significance of each effect after removing confounder influence, which is what the feature filter (p &lt; 0.05, |θ| &gt; 0.05) needs.</p></div></details><details class="qa"><summary>What would go wrong if the baselines were evaluated with a random train/test split while the Causal-LSTM used an expanding window?</summary><div><p>Random splits leak future information into training for time series, inflating baseline accuracy (look-ahead bias) and making the comparison unfair; the paper uses the same expanding window for all models to avoid this.</p></div></details><details class="qa"><summary>A model has an 86% win rate. Why might it still lose money?</summary><div><p>Win rate ignores the size of gains and losses and ignores costs; a few large losses or high trading costs can outweigh many small wins. Sharpe after costs is the relevant measure.</p></div></details><details class="qa"><summary>Why might applying PC or LiNGAM directly to daily crypto features be problematic?</summary><div><p>These methods assume independent samples; daily features are autocorrelated and causes act with lags, so ignoring time structure can create spurious edges or wrong directions.</p></div></details><details class="qa"><summary>What does the ablation result (68% without on-chain metrics) suggest, and what does it not prove?</summary><div><p>It suggests on-chain data carry predictive information in this backtest; it does not prove causation or that the effect will persist out of sample.</p></div></details><details class="qa"><summary>Why combine forecasts with Black-Litterman rather than putting money directly on each forecast?</summary><div><p>Black-Litterman blends model views with market equilibrium in proportion to confidence, avoiding the extreme, unstable weights that come from plugging noisy forecasts into mean-variance optimisation.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>DML</b> - Double/Debiased Machine Learning (Chernozhukov et al. 2018): estimates a causal parameter using ML for nuisance functions with cross-fitting.</div><div><b>LSTM</b> - Long Short-Term Memory recurrent neural network.</div><div><b>PC / GES / LiNGAM</b> - Constraint-based, score-based and linear non-Gaussian functional causal discovery algorithms.</div><div><b>SOPR</b> - Spent Output Profit Ratio: whether coins moved on-chain are, on average, sold at a profit (&gt;1) or loss (&lt;1).</div><div><b>MVRV</b> - Market Value to Realized Value ratio of a cryptocurrency.</div><div><b>Exchange net flow</b> - Coins flowing into minus out of exchange wallets; large outflows are often read as holders withdrawing to store.</div><div><b>Win rate</b> - Share of forecasts whose predicted direction (up/down) matches the realised direction.</div><div><b>RMSE</b> - Root mean squared error.</div><div><b>Black-Litterman</b> - Portfolio model blending equilibrium returns with investor views.</div><div><b>Look-ahead bias</b> - Using information in a backtest that would not have been available at the time.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../butler-2026-tscasualdiscovery/butler-2026-tscasualdiscovery.html">Butler_2026_TSCasualDiscovery</a> - Tutorial on time-series causal discovery; explains why lag-aware methods (PCMCI, VARLiNGAM) are preferred over the i.i.d. PC/GES/LiNGAM used here.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - PCMCI is the time-series constraint-based alternative that handles autocorrelation, which this paper&#x27;s PC step does not.</li><li><a href="../huang-etal-2020-causaldiscovery/huang-etal-2020-causaldiscovery.html">HUang_etal_2020_CausalDiscovery</a> - CD-NOD addresses causal mechanisms that change over time - the &#x27;time-varying causality&#x27; this paper lists as future work.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Regime-dependent causal discovery; relevant to the paper&#x27;s assumption of a stable causal structure across crypto market regimes.</li><li><a href="../giacomini-2006-testsofconditionalpredictive/giacomini-2006-testsofconditionalpredictive.html">Giacomini_2006_TestsofConditionalPredictive</a> - Provides formal tests of predictive ability that could replace the unnamed p &lt; 0.001 comparisons here.</li><li><a href="../gozali-2026-econometricmodelgoldusingml/gozali-2026-econometricmodelgoldusingml.html">Gozali_2026_EconometricModelGoldUsingML</a> - Another machine-learning price-forecasting study (gold) in the collection; useful comparison of ML forecasting practice across assets.</li></ul></div></section>
+<footer><div class="wrap">Source: Nair_2026_ExplainableCausalDL.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Causal-LSTM crypto trading", "note": "Nair & Smith 2026, IEEE CE2CT", "children": [{"label": "Question", "children": [{"label": "Correlation vs causation", "note": "Black-box ML finds correlations that may not be real drivers"}, {"label": "Accuracy plus explainability", "note": "Can causal filtering improve accuracy AND give per-trade reasons?"}, {"label": "Weekly BTC/ETH forecasts", "note": "Main horizon 7 days; also 2-4 weeks"}]}, {"label": "Data", "children": [{"label": "63 features, six categories", "children": [{"label": "Price & technicals", "note": "Yahoo Finance OHLCV; TA-Lib 50+ indicators"}, {"label": "On-chain & network", "note": "CoinMetrics, Blockchain.com: flows, SOPR, hash rate"}, {"label": "Sentiment & macro", "note": "Fear & Greed index; FRED DXY, VIX, yields"}]}, {"label": "Free APIs only", "note": "Cost and reproducibility argument"}, {"label": "Preprocessing", "note": "Winsorise 1/99%, z-clip ±3σ, differencing, scaling"}]}, {"label": "Methods", "children": [{"label": "Causal discovery consensus", "note": "PC, GES, LiNGAM, pgmpy BN; edge kept if ≥2 agree, strength ≥0.1"}, {"label": "Double Machine Learning", "note": "Random-forest nuisance models, 5-fold cross-fitting, bootstrap CIs"}, {"label": "Feature filter 63 -> 30", "note": "Keep p<0.05 and |θ|>0.05"}, {"label": "LSTM forecasters", "children": [{"label": "Short-term 128-64", "note": "168 steps, dropout 0.2"}, {"label": "Medium-term 256-128", "note": "4-hour model, dropout 0.3"}, {"label": "Weekly 512-256 + attention", "note": "90 days history, dropout 0.3"}]}, {"label": "Expanding-window backtest", "note": "90-day start, +7 days per step"}, {"label": "Black-Litterman portfolio", "note": "Forecasts become views Q; τ = 0.025"}]}, {"label": "Findings", "children": [{"label": "86.61% 1-week win rate", "note": "vs 46.58-65.75% for baselines (Table II)"}, {"label": "2.64% average error", "note": "2.1-3.3x lower than baselines (Table IV)"}, {"label": "84.03% across 1-4 weeks", "note": "BTC 72.86-92.06%, ETH 84.42-93.65% (Table III)"}, {"label": "Causal pathways", "children": [{"label": "Exchange flows, SOPR: negative", "note": "θ = -0.15, p<0.001"}, {"label": "Network health: positive", "note": "θ = +0.12, p<0.001"}, {"label": "Sentiment: mild positive", "note": "θ = +0.06, p<0.05"}]}, {"label": "Ablations", "note": "Without on-chain 68%; without technicals 71%"}]}, {"label": "Contributions", "children": [{"label": "Causal filter before deep net", "note": "DML-validated features feed the LSTM"}, {"label": "Per-trade explanations", "note": "BULLISH/BEARISH factor contributions"}, {"label": "Free reproducible data", "note": "Six public sources"}]}, {"label": "Limitations", "children": [{"label": "Sample period not reported", "note": "Number of test weeks unknown"}, {"label": "Pre-cost Sharpe only", "note": "Transaction costs ignored in reported Sharpe 1.35"}, {"label": "i.i.d. causal tools on time series", "note": "PC/GES/LiNGAM ignore autocorrelation and lags"}, {"label": "Very high, unreplicated accuracy", "note": "Needs out-of-sample confirmation"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Causal features generalise better", "note": "Spurious correlations removed -> less overfitting"}, {"label": "Specialised weekly LSTM helps", "note": "Longer memory + attention for 7-day horizon"}]}, {"label": "Research design", "children": [{"label": "Backtest comparison", "note": "Our model vs four literature baselines"}, {"label": "Same data, same protocol", "note": "Identical BTC/ETH data, 63 features, windows, metrics"}, {"label": "Multi-horizon evaluation", "note": "1, 2, 3, 4 weeks per asset"}]}, {"label": "Data preparation", "children": [{"label": "Temporal alignment", "note": "All features synced to daily close"}, {"label": "Gap filling", "note": "Forward-fill on-chain; interpolate continuous series"}, {"label": "Outlier treatment", "note": "Winsorise 1st/99th pct; z-score clip ±3σ"}, {"label": "Scaling & stationarity", "note": "MinMax for LSTM, standard for causal; first differences"}]}, {"label": "Estimation / identification", "children": [{"label": "Discovery: four algorithms", "children": [{"label": "PC (constraint-based)", "note": "CI tests at α = 0.01"}, {"label": "GES (score-based)", "note": "Greedy search maximising BIC"}, {"label": "LiNGAM (functional)", "note": "Linear non-Gaussian acyclic model"}, {"label": "pgmpy Bayesian network", "note": "Hill climbing + BIC"}]}, {"label": "Consensus graph", "note": "Edges found by ≥2 algorithms, strength ≥0.1"}, {"label": "DML effect θ", "note": "Y = θT + g(X) + ε; T = f(X) + η"}, {"label": "Feature selection", "note": "p<0.05 and |θ|>0.05 -> 30 features"}, {"label": "Weekly LSTM training", "note": "Adam lr 0.001, MSE, L2 0.001, early stop 15"}]}, {"label": "Validation & robustness", "children": [{"label": "Expanding window", "note": "Retrain at each step on past data only"}, {"label": "Significance tests", "note": "Win rate > 50% and vs baselines, p<0.001"}, {"label": "Hyperparameter sensitivity", "note": "50+ combos -> 84-88% win rate"}, {"label": "Feature ablation", "note": "No on-chain 68%; no technicals 71%"}, {"label": "Period variation & CV", "note": "s.d. 3.2% across 90-day periods; 5-fold CV 85.2%"}]}, {"label": "Inference & interpretation", "children": [{"label": "Win rate = direction hit rate", "note": "Share of predictions with correct up/down"}, {"label": "Explainability output", "note": "Feature contributions labelled BULLISH/BEARISH"}, {"label": "Portfolio translation", "note": "Black-Litterman blends equilibrium and causal views"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'nair-2026-explainablecausaldl-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'nair-2026-explainablecausaldl-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

@@ -1,0 +1,727 @@
+{
+  "meta": {
+    "title": "The illusion of golden slumbers: geopolitical turbulence and the shifting link between gold and interest rates",
+    "short_title": "Gold, real rates and geopolitics",
+    "authors": [
+      "Michele Andreani",
+      "Marco Tedeschi"
+    ],
+    "year": 2025,
+    "venue": "Empirical Economics 69:3635-3662",
+    "doi": "10.1007/s00181-025-02842-w",
+    "source_file": "Andreani_2025_TVGC_gold.pdf",
+    "field": "Financial econometrics",
+    "method_tags": [
+      "TVP-VAR",
+      "Time-varying Granger causality",
+      "Granger causality",
+      "Bayesian MCMC"
+    ],
+    "domain_tags": [
+      "Gold",
+      "Interest rates",
+      "Geopolitical risk",
+      "Exchange rates",
+      "Euro area"
+    ],
+    "paper_type": "Empirical"
+  },
+  "tldr": "Textbook finance says gold falls when real interest rates rise, because gold pays no interest. Using a Bayesian VAR whose coefficients and volatilities are allowed to drift over time (TVP-VAR-SV) on monthly Euro-area data from 2001 to 2024, the authors show this inverse link held until about 2010 and then flipped: since then, higher real rates have gone hand in hand with higher gold prices, especially around COVID-19 and the Russia-Ukraine war. Geopolitical *threats* push gold up for longer than actual *acts* of war, and a time-varying Granger causality test finds geopolitical risk has predicted gold since 2019 but has not predicted Euro-area real rates since 2016.",
+  "research_question": "How has geopolitical risk changed the relationship between the gold price and the Euro-area long-term real interest rate over 2001-2024, and does gold still behave as a safe haven against real-rate risk?",
+  "why_it_matters": "Since 2022 real interest rates have risen sharply, yet gold did not fall as the opportunity-cost argument predicts (Fig. 1). If the old rule 'rates up, gold down' no longer holds, then portfolio hedges, central-bank reserve allocations and gold-price forecasts built on it are mis-specified. At the same time geopolitical risk has escalated (Russia-Ukraine), so knowing whether gold reacts to threats, to actual wars, or to liquidity needs matters for anyone who holds gold as insurance. The paper also asks a question static models cannot: *when* did the relationship change, and in which direction does predictive causality run at each point in time?",
+  "at_a_glance": [
+    {
+      "label": "Sample",
+      "value": "Jul 2001 - Apr 2024",
+      "note": "monthly, T = 274 observations (Sect. 3)"
+    },
+    {
+      "label": "Model",
+      "value": "TVP-VAR-SV, p = 3",
+      "note": "4 variables: GPR, EURUSD, real gold, real 10y rate (Sect. 4)"
+    },
+    {
+      "label": "MCMC draws",
+      "value": "30,000",
+      "note": "Gibbs sampler, first 3,000 discarded as burn-in"
+    },
+    {
+      "label": "Regime shift",
+      "value": "~2010",
+      "note": "Real-rate shock -> gold response turns from negative to positive (Fig. 5)"
+    },
+    {
+      "label": "GPR -> gold",
+      "value": "Significant from 2019",
+      "note": "TV-GC test at 5% (GPRT only at 10%) (Fig. 9)"
+    },
+    {
+      "label": "GPR -> real rate",
+      "value": "None since 2016",
+      "note": "Only in 2013 and late 2015 (Fig. 9)"
+    }
+  ],
+  "data": {
+    "description": "Four monthly series chosen to capture the gold-vs-interest-bearing-asset trade-off for a Euro-area investor, plus the geopolitical shock that may disturb it. The Euro-area 10-year rate and the USD gold price are both deflated by the HICP into real terms (gold is then logged). The EUR/USD rate is added to avoid omitted-variable bias, because a weaker dollar mechanically raises the USD gold price and moves European rates. Geopolitical risk is measured by the Caldara-Iacoviello GPR index (newspaper-text based), plus its two sub-indices: threats (GPRT) and acts (GPRA). GPR values are divided by 100. Series are kept in levels (no differencing) because the Bayesian TVP-VAR does not require stationarity; outliers in GPR (max 3.04 vs median 0.79, Table 2) are deliberately kept because they are the events of interest.",
+    "period": "July 2001 - April 2024 (T = 274)",
+    "frequency": "Monthly",
+    "variables": [
+      {
+        "name": "RER",
+        "detail": "Euro-area 10-year interest rate deflated by HICP (real rate); mean 0.82, range -6.97 to 4.87 (Table 2). Note: the paper occasionally mislabels RER as 'real exchange rate'."
+      },
+      {
+        "name": "Gold",
+        "detail": "Log of real gold price in USD (deflated by HICP); mean 6.92 (Table 2)"
+      },
+      {
+        "name": "EURUSD",
+        "detail": "Euro / US dollar exchange rate, control for currency effects; mean 1.21"
+      },
+      {
+        "name": "GPR",
+        "detail": "Global Geopolitical Risk index (Caldara & Iacoviello 2022), /100; mean 0.88, max 3.04"
+      },
+      {
+        "name": "GPRT / GPRA",
+        "detail": "Threats and Acts sub-indices of GPR, used in the extended model"
+      },
+      {
+        "name": "HICP",
+        "detail": "Harmonised Index of Consumer Prices, used only to deflate gold and the 10y rate"
+      }
+    ],
+    "sources": [
+      "ECB Data Portal (10y rate)",
+      "Yahoo Finance (gold, USD)",
+      "Eurostat (EURUSD, HICP)",
+      "matteoiacoviello.com/gpr.htm (GPR, downloaded 20 Aug 2024)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Real rates and gold: inverse until 2010, positive since",
+      "detail": "Time-varying impulse responses show a real-rate shock lowered gold at 3, 6 and 12-month horizons up to about 2010; afterwards the response turns positive. The authors read post-2010 rate hikes as signals of fragility or insufficient inflation-fighting, which raises rather than lowers gold demand.",
+      "evidence": "Fig. 5 (TV-IRFs), Sect. 5.1.2"
+    },
+    {
+      "headline": "Geopolitical shocks lift gold briefly, then liquidity selling follows",
+      "detail": "In March 2020 and March 2022 a GPR shock raises gold on impact but the effect reverses within months; across the full sample the time-varying response of gold to GPR is negative and fades to zero within a year, consistent with 'cash is king' liquidation under stress.",
+      "evidence": "Fig. 4 (TS-IRFs), Fig. 5 (TV-IRFs)"
+    },
+    {
+      "headline": "Threats matter more for gold than actual acts of war",
+      "detail": "Threat shocks (GPRT) give a more persistent rise in gold in 2020 and 2022 and push real rates down (flight to bonds); act shocks (GPRA) push real rates up (inflation, risk premia) and slightly lower gold. Before ~2015 threats dominated acts; afterwards acts dominate.",
+      "evidence": "Fig. 6, Fig. 7, Sect. 5.2"
+    },
+    {
+      "headline": "Gold shocks consistently lower real rates",
+      "detail": "A positive gold shock lowers RER at every rolling window, suggesting gold rallies act as an early warning of stress that sends money into sovereign bonds.",
+      "evidence": "Fig. 5"
+    },
+    {
+      "headline": "Geopolitical risk Granger-causes gold since 2019, not rates since 2016",
+      "detail": "The recursive TV-GC test (Shi et al. 2018) shows all GPR indices Granger-cause gold from 2019 through the post-COVID period (GPRT only at 10%). GPR and GPRT caused real rates at 5% only in 2013 and late 2015. Real rate -> gold causality appears after 2008, especially in COVID, but becomes insignificant during the Ukraine invasion.",
+      "evidence": "Fig. 8, Fig. 9, Sect. 5.3"
+    },
+    {
+      "headline": "Results survive pricing gold in euros",
+      "detail": "Re-estimating both models with gold deflated by EUR/USD (dropping the separate FX variable) leaves the main conclusions largely unchanged.",
+      "evidence": "Sect. 6, Appendix Figs. 10-13"
+    }
+  ],
+  "contributions": [
+    "First application (per the authors) of a time-varying Granger causality test (Shi, Phillips & Hurn 2018) to the gold - real interest rate link.",
+    "Shows *when* the gold - real-rate relationship changed (around 2010 and again with COVID / Ukraine) using a TVP-VAR-SV instead of a constant-parameter VAR.",
+    "Separates geopolitical threats from acts of war and shows they move gold and real rates in different directions.",
+    "Brings the Euro-area perspective (Euro 10y real rate, EURUSD control) to a literature dominated by US rates.",
+    "Extends the evidence to the Russia-Ukraine war period (data to April 2024)."
+  ],
+  "paper_mindmap": {
+    "label": "Gold, real rates, geopolitics",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Is gold still a real-rate hedge?",
+            "note": "Rates rose sharply 2022-24 but gold did not fall (Fig. 1)."
+          },
+          {
+            "label": "Role of geopolitical risk",
+            "note": "Does GPR change the gold-RER link, and do threats differ from acts?"
+          },
+          {
+            "label": "Direction of causality over time",
+            "note": "Does RER drive gold, gold drive RER, or both, and when?"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Monthly 2001-2024, T=274"
+          },
+          {
+            "label": "Euro 10y real rate (RER)",
+            "note": "Deflated by HICP; ECB Data Portal."
+          },
+          {
+            "label": "Real gold price, log",
+            "note": "USD price from Yahoo Finance, deflated by HICP."
+          },
+          {
+            "label": "EURUSD control",
+            "note": "Avoids omitted-variable bias from currency moves."
+          },
+          {
+            "label": "GPR, threats, acts",
+            "note": "Caldara & Iacoviello newspaper-based indices, divided by 100."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Unit-root checks",
+            "note": "ADF and PP: GPR stationary; RER, gold, EURUSD have unit roots (Table 2)."
+          },
+          {
+            "label": "Rolling correlations",
+            "note": "Positive gold-RER correlation after wars (Fig. 3)."
+          },
+          {
+            "label": "TVP-VAR-SV, 3 lags",
+            "note": "Del Negro & Primiceri (2015) specification, Bayesian Gibbs sampling."
+          },
+          {
+            "label": "Cholesky ordering",
+            "note": "GPR -> EURUSD -> Gold -> RER."
+          },
+          {
+            "label": "Impulse responses",
+            "children": [
+              {
+                "label": "Time-specific: 2016, 2020, 2022",
+                "note": "Calm market, COVID onset, Ukraine invasion."
+              },
+              {
+                "label": "Time-varying: 3, 6, 12 months",
+                "note": "Short, medium, long horizons."
+              }
+            ]
+          },
+          {
+            "label": "Time-varying Granger causality",
+            "note": "Shi, Phillips & Hurn (2018) recursive test, 5% and 10% critical values."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "RER->gold flips sign ~2010",
+            "note": "Negative before, positive after (Fig. 5)."
+          },
+          {
+            "label": "GPR lifts gold, then reverses",
+            "note": "Liquidity selling: 'cash is king'."
+          },
+          {
+            "label": "Threats > acts for gold",
+            "note": "GPRT persistent positive; GPRA slightly negative."
+          },
+          {
+            "label": "Threats lower, acts raise RER",
+            "note": "Flight to bonds vs inflation / risk premia."
+          },
+          {
+            "label": "GPR Granger-causes gold since 2019"
+          },
+          {
+            "label": "No GPR->RER causality after 2016"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "First TV-GC on gold-rates"
+          },
+          {
+            "label": "Euro-area real-rate perspective"
+          },
+          {
+            "label": "Threats vs acts decomposition"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Four-variable system only",
+            "note": "No inflation expectations, US rates, equities or central-bank gold buying."
+          },
+          {
+            "label": "Cholesky ordering assumptions",
+            "note": "Results can depend on variable order."
+          },
+          {
+            "label": "Contradictory TV-GC text",
+            "note": "Text says both gold->RER and RER->gold at different points."
+          },
+          {
+            "label": "Mostly visual inference",
+            "note": "Results read from figures; few numeric effect sizes reported."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Opportunity-cost link is unstable",
+            "note": "Gold-RER relation should vary over time, not be constant."
+          },
+          {
+            "label": "Geopolitics alters gold's role",
+            "note": "GPR shocks change how gold and RER co-move."
+          },
+          {
+            "label": "Threats and acts differ",
+            "note": "Perceived risk vs realised conflict may act through different channels."
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Observational macro-finance time series"
+          },
+          {
+            "label": "Two model versions",
+            "note": "Aggregate GPR; GPRT + GPRA replacing GPR."
+          },
+          {
+            "label": "Event dates as natural experiments",
+            "note": "Jan 2016 (calm), Mar 2020 (COVID), Mar 2022 (Ukraine)."
+          },
+          {
+            "label": "Euro-area investor viewpoint",
+            "note": "Euro real rate vs USD gold, with EURUSD control."
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Deflate by HICP",
+            "note": "Turns nominal gold and yields into real terms."
+          },
+          {
+            "label": "Log real gold; GPR / 100",
+            "note": "Scaling only, no differencing."
+          },
+          {
+            "label": "ADF and PP tests",
+            "note": "Document unit roots; Bayesian TVP-VAR is run in levels anyway."
+          },
+          {
+            "label": "Keep GPR outliers",
+            "note": "Spikes are the geopolitical events being studied."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "VAR with drifting coefficients",
+            "note": "A_t follows a random walk."
+          },
+          {
+            "label": "Stochastic volatility",
+            "note": "Log shock volatilities follow random walks."
+          },
+          {
+            "label": "Bayesian priors (Nakajima 2011)",
+            "note": "Avoid the ML 'pile-up' problem when variation is small."
+          },
+          {
+            "label": "Gibbs sampler, 30,000 draws",
+            "note": "3,000 burn-in discarded."
+          },
+          {
+            "label": "Lag length p = 3",
+            "note": "One quarter; chosen by economic reasoning, not information criteria."
+          },
+          {
+            "label": "Recursive Cholesky identification",
+            "note": "Most exogenous first: GPR, EURUSD, gold, RER."
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Geweke convergence diagnostics",
+            "note": "Tables 3 and 4; one baseline parameter has p = 0.000."
+          },
+          {
+            "label": "Inefficiency factors",
+            "note": "Up to ~307 for volatility parameters."
+          },
+          {
+            "label": "Gold priced in euros",
+            "note": "Appendix Figs. 10-13, results largely unchanged."
+          },
+          {
+            "label": "Several rolling windows for correlation",
+            "note": "Fig. 3."
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Time-specific IRFs",
+            "note": "Response paths at three chosen dates (Figs. 4, 6)."
+          },
+          {
+            "label": "Time-varying IRFs",
+            "note": "Response at fixed horizon across all dates (Figs. 5, 7)."
+          },
+          {
+            "label": "TV-GC threshold crossing",
+            "note": "Causality claimed when statistic exceeds 5% critical value (Figs. 8, 9)."
+          },
+          {
+            "label": "Economic narratives",
+            "note": "Opportunity cost, flight to safety, cash-is-king, inflation risk premia."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Build a real, Euro-area dataset",
+      "what": "Collect monthly Euro 10y yield, USD gold, EURUSD and the GPR indices for Jul 2001 - Apr 2024; deflate yield and gold with HICP; log gold; scale GPR by 1/100.",
+      "why": "The theory is about the *real* opportunity cost of holding gold, so nominal yields would mix in inflation. EURUSD is included because dollar swings move both USD gold and European rates; leaving it out would create omitted-variable bias.",
+      "tools": [
+        "ECB Data Portal",
+        "Eurostat",
+        "Yahoo Finance",
+        "GPR index"
+      ],
+      "output": "4-variable (or 5 with GPRT/GPRA) monthly system, T = 274"
+    },
+    {
+      "title": "Describe and test the series",
+      "what": "Descriptive statistics, ADF and Phillips-Perron unit-root tests, and rolling correlations between gold and RER.",
+      "why": "Shows which series trend (RER, gold, EURUSD have unit roots; GPR is stationary) and gives a model-free first look: the rolling correlation turns positive after major wars (Fig. 3), motivating a time-varying model.",
+      "tools": [
+        "ADF",
+        "PP",
+        "Rolling correlation"
+      ],
+      "output": "Table 2, Fig. 3"
+    },
+    {
+      "title": "Specify the TVP-VAR-SV",
+      "what": "VAR(3) where the lag coefficients, the contemporaneous relations and the log shock volatilities each follow random walks (Eqs. 1-7).",
+      "why": "A constant VAR would average the pre-2010 negative and post-2010 positive gold-rate link into something near zero. Stochastic volatility stops crisis-period volatility from being mistaken for a change in coefficients.",
+      "tools": [
+        "Del Negro & Primiceri (2015)",
+        "Nakajima (2011)"
+      ],
+      "output": "Model with time-indexed A_t, B_t, Sigma_t"
+    },
+    {
+      "title": "Estimate by Bayesian MCMC",
+      "what": "Gibbs sampler with Nakajima (2011) benchmark priors; 30,000 draws, first 3,000 discarded; check Geweke convergence and inefficiency factors.",
+      "why": "With many time-varying parameters and small true variation, maximum likelihood tends to collapse the variation to zero (pile-up problem). Priors regularise the problem and MCMC gives full posterior uncertainty.",
+      "tools": [
+        "Gibbs sampling",
+        "Geweke test"
+      ],
+      "output": "Posterior estimates (Tables 3 and 4)"
+    },
+    {
+      "title": "Identify shocks and compute impulse responses",
+      "what": "Cholesky ordering GPR -> EURUSD -> gold -> RER; compute time-specific IRFs at Jan 2016, Mar 2020, Mar 2022 and time-varying IRFs at 3, 6, 12-month horizons.",
+      "why": "Shocks in a VAR are correlated; ordering assumes geopolitics is the most exogenous and the real rate reacts to everything within the month. Comparing dates shows whether the same shock had different effects in calm vs crisis periods.",
+      "tools": [
+        "Cholesky decomposition",
+        "IRFs"
+      ],
+      "output": "Figs. 4-7"
+    },
+    {
+      "title": "Split geopolitical risk into threats and acts",
+      "what": "Replace GPR with GPRT (first) and GPRA (second) and re-estimate.",
+      "why": "Prior work (Baur & Smales 2020) found gold reacts to threats but not to acts; aggregating them could hide opposite effects.",
+      "tools": [
+        "GPRT",
+        "GPRA"
+      ],
+      "output": "Table 4, Figs. 6-7"
+    },
+    {
+      "title": "Test time-varying Granger causality",
+      "what": "Recursive TV-GC test of Shi, Phillips & Hurn (2018) between gold and RER, and from each GPR index to gold and RER, against 5% and 10% critical values.",
+      "why": "IRFs show responses; Granger causality asks whether past values of one series improve forecasts of another. Doing it recursively locates the dates at which predictive causality switches on and off.",
+      "tools": [
+        "TV-GC (recursive)",
+        "Wald test"
+      ],
+      "output": "Figs. 8-9"
+    },
+    {
+      "title": "Robustness: gold in euros",
+      "what": "Re-estimate both models using gold deflated by EURUSD, dropping the separate FX variable.",
+      "why": "Checks that conclusions are not an artefact of measuring gold in dollars or of the FX variable's position in the ordering.",
+      "tools": [
+        "TVP-VAR-SV"
+      ],
+      "output": "Appendix Figs. 10-13, results largely consistent"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "TVP-VAR with stochastic volatility",
+      "instead_of": "Constant-parameter VAR or VECM",
+      "why": "The rolling correlations (Fig. 3) already show the gold-rate link changes sign; a constant model would report one averaged effect that is true in no period. Stochastic volatility separates 'bigger shocks' from 'different transmission'."
+    },
+    {
+      "choice": "Bayesian estimation with Gibbs sampling",
+      "instead_of": "Maximum likelihood",
+      "why": "When parameter drift is small, ML tends to estimate zero variance (the pile-up problem) and struggles with the very large parameter space; priors constrain the search and MCMC delivers credible bands."
+    },
+    {
+      "choice": "Lag length fixed at 3 months",
+      "instead_of": "Choosing lags by AIC/BIC",
+      "why": "The authors expect the Ukraine shock and energy-policy responses to act over a quarter; in an MCMC framework they do not rely on information criteria. A reader should note this is a judgment call."
+    },
+    {
+      "choice": "Data in levels, not differenced",
+      "instead_of": "Differencing I(1) series",
+      "why": "Bayesian VARs remain valid with unit roots and differencing would throw away long-run information; only gold is logged."
+    },
+    {
+      "choice": "Threats vs acts sub-indices",
+      "instead_of": "Only the aggregate GPR index",
+      "why": "Threats raise uncertainty (flight to safety) while realised acts raise inflation and risk premia; aggregating would blur opposite channels, which is exactly what the extended model shows for real rates."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Real interest rate and opportunity cost",
+      "plain": "The real interest rate is the nominal yield minus inflation: what a bond really earns in purchasing power. Gold pays no coupon, so the real rate is the income you give up by holding gold instead of bonds.",
+      "intuition": "If a safe bond pays 3% above inflation, keeping money in a gold bar 'costs' you 3% a year. When that cost rises, gold should become less attractive.",
+      "formula": "real rate ≈ nominal rate - inflation (here deflated using HICP)",
+      "in_this_paper": "The whole paper tests whether this textbook inverse relation still holds in the Euro area, and finds it broke down after about 2010."
+    },
+    {
+      "concept": "Hedge vs safe haven",
+      "plain": "Following Baur & Lucey (2010), a hedge is an asset that is uncorrelated (or negatively correlated) with another asset on average; a safe haven is one that is negatively correlated specifically during market stress.",
+      "intuition": "A hedge is an umbrella you always carry; a safe haven is a shelter that must work during the storm.",
+      "in_this_paper": "The authors conclude gold is only a *weak hedge* against real-rate risk during geopolitical turmoil, while keeping a broader safe-haven status."
+    },
+    {
+      "concept": "Stationarity and unit roots",
+      "plain": "A stationary series fluctuates around a stable mean; a unit-root series wanders with no tendency to return. ADF and Phillips-Perron tests check for a unit root.",
+      "intuition": "A dog on a leash (stationary) versus a dog that has slipped its leash (unit root).",
+      "formula": "Δy_t = α + ρ y_{t-1} + ... + e_t ; H0: ρ = 0 (unit root)",
+      "in_this_paper": "Table 2 shows RER, gold and EURUSD have unit roots, GPR is stationary. The authors still use levels because the Bayesian TVP-VAR does not need stationarity."
+    },
+    {
+      "concept": "VAR, Cholesky identification and impulse responses",
+      "plain": "A vector autoregression (VAR) explains each variable by past values of all variables. Because shocks are correlated, a Cholesky ordering assumes earlier variables can affect later ones within the month but not the reverse. An impulse response function (IRF) traces how a one-off shock to one variable moves the others over the next months.",
+      "intuition": "Drop a stone (shock) in one corner of a pond and watch how the ripples reach the other corners over time.",
+      "formula": "y_t = c + A_1 y_{t-1} + ... + A_p y_{t-p} + ε_t",
+      "in_this_paper": "Ordering GPR -> EURUSD -> gold -> RER encodes the assumption that geopolitics is the most exogenous variable and real rates react last."
+    },
+    {
+      "concept": "TVP-VAR with stochastic volatility",
+      "plain": "A VAR whose coefficients (A_t), contemporaneous relations (B_t) and shock sizes (Σ_t) are allowed to change every period, each following a random walk.",
+      "intuition": "Instead of one photograph of the economy, you get a film: the relationships themselves move slowly over time.",
+      "formula": "y_t = c + A_t y_{t-1} + B_t^{-1} Σ_t ν_t ; A_t = A_{t-1} + a_t ; log σ_t = log σ_{t-1} + s_t",
+      "in_this_paper": "This is what allows the authors to see the gold-RER response switch sign around 2010 and to compare 2016, 2020 and 2022."
+    },
+    {
+      "concept": "Bayesian MCMC and convergence checks",
+      "plain": "Bayesian estimation combines a prior belief with the data to get a posterior distribution. Markov Chain Monte Carlo (here a Gibbs sampler) draws thousands of samples from that posterior; early 'burn-in' draws are discarded. Geweke's test checks whether the chain has settled; inefficiency factors show how autocorrelated the draws are.",
+      "intuition": "Like exploring a dark landscape by taking many random steps: after a warm-up, the places you visit most often map the most probable parameter values.",
+      "in_this_paper": "30,000 draws, 3,000 burn-in. Most Geweke p-values are well above 0.05, but one volatility parameter in the baseline model has p = 0.000 (Table 3), a convergence warning the text does not discuss."
+    },
+    {
+      "concept": "Granger causality and its time-varying version",
+      "plain": "X Granger-causes Y if past X improves the forecast of Y beyond Y's own past. It is predictive, not structural causality. The Shi, Phillips & Hurn (2018) recursive test recomputes the Wald statistic on expanding samples so you can see at which dates causality is significant.",
+      "intuition": "Not 'does X cause Y forever?' but 'at this moment in history, did X help predict Y?'",
+      "formula": "Wald test of H0: all lag coefficients of X in the Y-equation = 0, computed over a sequence of sub-samples",
+      "in_this_paper": "Used to show GPR predicts gold from 2019 onward and does not predict Euro real rates after 2016."
+    },
+    {
+      "concept": "Geopolitical Risk (GPR) index: threats vs acts",
+      "plain": "Caldara & Iacoviello (2022) count newspaper articles about wars, terrorism and tensions between states. GPRT counts threat-related words (risk of conflict), GPRA counts reports of actual adverse events.",
+      "intuition": "A thermometer for global tension, with one gauge for 'storm warnings' and one for 'the storm has hit'.",
+      "in_this_paper": "Threat shocks lower real rates and lift gold persistently; act shocks raise real rates and slightly lower gold."
+    }
+  ],
+  "background_business": {
+    "context": "Gold is held by central banks (reserves), institutional investors (diversifier and crisis insurance), and is the revenue base of gold miners. A standard rule of thumb on trading desks has been 'gold trades inversely to real yields'. The paper documents that, for the Euro-area real rate, this rule broke after about 2010 and especially in 2020-2024, when rates and gold rose together (Fig. 1).\n\nFor practitioners this means that models (hedge ratios, fair-value models of gold vs real yields, stress scenarios) calibrated on pre-2010 data may give the wrong sign today. It also shows that the *type* of geopolitical news matters: threat headlines tend to support gold and bonds, while actual escalation can raise real yields and trigger liquidity-driven gold selling. The authors work at the Central Bank of Malta and frame implications for reserve managers and financial stability (general background on market practice is marked as such).",
+    "stakeholders": [
+      {
+        "who": "Central bank reserve managers",
+        "use": "Reconsider how much protection gold provides against real-rate risk in geopolitical crises; diversify reserve risk management (Sect. 7)."
+      },
+      {
+        "who": "Portfolio and multi-asset managers",
+        "use": "Avoid static gold-vs-real-yield hedges; rebalance dynamically as the regime shifts; distinguish threat-driven from act-driven episodes."
+      },
+      {
+        "who": "Commodity traders",
+        "use": "Expect a short-lived gold spike on geopolitical shocks followed by possible liquidation; use GPR as a predictive input for gold since 2019."
+      },
+      {
+        "who": "Gold miners and their financiers",
+        "use": "Do not assume rising rates will depress the gold price in stressed periods when planning prices for budgets or hedging programmes (general background)."
+      },
+      {
+        "who": "Risk managers and regulators",
+        "use": "Gold's changing hedging capacity affects its value as a risk mitigant on financial-institution balance sheets (Sect. 7)."
+      }
+    ],
+    "decisions": [
+      "Whether to keep using real yields as the main driver in a gold fair-value or hedge model.",
+      "How much gold to hold in a reserve or multi-asset portfolio as protection against geopolitical vs rate risk.",
+      "How to react to a geopolitical shock: buy gold on threats, but be ready for a reversal when liquidity needs dominate.",
+      "Whether to add geopolitical risk indices to gold forecasting and stress-testing frameworks."
+    ]
+  },
+  "walkthrough": "**Step 1 - Frame the puzzle.** The story starts from an anomaly visible in Fig. 1: from 2022 the Euro-area real 10-year rate rose sharply, yet gold stayed strong. The opportunity-cost theory says gold, which pays nothing, should fall when the real return on bonds rises. The authors suspect geopolitical turbulence changed investor behaviour and want a model that can show *when* and *how* the link changed.\n\n**Step 2 - Assemble a real-terms dataset.** They use 274 monthly observations (July 2001 - April 2024): the Euro 10y yield and the USD gold price, both deflated by the HICP so that they measure real returns; the EUR/USD rate, because a falling dollar pushes up the dollar price of gold and is linked to European rates; and the GPR index (and its threat and act components). Unit-root tests (Table 2) show gold, RER and EURUSD wander like random walks while GPR is stationary. Instead of differencing, they keep levels: Bayesian VARs remain valid with unit roots, and differencing would discard long-run information. A quick rolling correlation (Fig. 3) shows gold and RER move *together* after each major war (Iraq 2003, Georgia 2008, Crimea 2014, Ukraine 2022), a first hint that a constant model is wrong.\n\n**Step 3 - Let the model change over time.** A standard VAR assumes one set of coefficients for 23 years. The TVP-VAR-SV lets three things drift: the lag coefficients A_t (how past values move current ones), the contemporaneous relations B_t, and the volatility of shocks Σ_t. Each follows a random walk, i.e. today's value equals last month's plus a small random change. Stochastic volatility is important: without it, a calm period and a crisis would be forced to share the same shock size, and the model would wrongly attribute crisis turbulence to changing coefficients.\n\n**Step 4 - Estimate with Bayesian MCMC.** So many moving parameters cannot be estimated reliably by maximum likelihood, which tends to push small time variation to zero (the pile-up problem). The authors use the Nakajima (2011) priors and a Gibbs sampler: 30,000 draws, discarding the first 3,000. Lag length is set to 3 months by economic reasoning (a quarter-long shock), not by information criteria. Convergence is checked with Geweke statistics (Tables 3 and 4).\n\n**Step 5 - Identify shocks and read impulse responses.** To talk about 'a geopolitical shock' they need uncorrelated shocks, obtained by a Cholesky ordering GPR -> EURUSD -> gold -> RER: geopolitics can move everything within the month, the real rate moves nothing else on impact. Two views are produced. *Time-specific IRFs* (Fig. 4) show the full response path to a shock hitting in January 2016 (calm), March 2020 (COVID) and March 2022 (Ukraine). *Time-varying IRFs* (Fig. 5) show, for every month in the sample, the response after 3, 6 and 12 months, so one can see a sign change through history.\n\n**Step 6 - Split threats from acts.** The aggregate GPR is replaced with GPRT (ordered first, because threats usually precede acts) and GPRA. This reveals opposite effects on real rates that the aggregate index hides.\n\n**Step 7 - Ask who predicts whom, and when.** IRFs describe responses inside the model; Granger causality asks whether past values of one series help forecast another. The recursive TV-GC test of Shi, Phillips & Hurn (2018) recomputes the test over a sequence of samples and plots the statistic against 5% and 10% critical values (Figs. 8-9). Periods above the line are periods of predictive causality.\n\n**Step 8 - Robustness.** Finally, gold is re-expressed in euros (deflated by EUR/USD), removing the separate FX variable; the IRFs in Appendix Figs. 10-13 tell the same story.",
+  "results_explained": "The central result is a **regime change around 2010**. Before then, a shock that raised the Euro real rate lowered gold at all horizons, exactly as opportunity-cost theory predicts. After 2010 the response turns positive (Fig. 5). The authors' reading is that in a world of near-zero rates, unconventional policy and later high inflation, rate rises were interpreted as signs of fragility or as too small to beat inflation, so they *increased* gold demand. In the time-specific IRFs, a real-rate shock raises gold on impact in March 2020 and March 2022 but lowers it at first in January 2016 (Fig. 4).\n\nGeopolitical shocks behave in two phases. On impact in 2020 and 2022 gold rises (classic flight to safety), but within a few months the effect reverses; averaged across time, the gold response to GPR is negative and dies out within a year. This is the 'cash is king' story: in acute stress, investors sell what is liquid, including gold, to meet margin calls. The dollar strengthens after GPR shocks (EURUSD falls, about 0.001 points on impact in Jan 2016), and real rates fall in 2020 and 2022 as money flows into government bonds.\n\nSplitting the index is revealing. **Threats** produce a more persistent rise in gold and always lower real rates; **acts** raise real rates (expected inflation from supply disruptions, extra risk premia) and slightly lower gold. Around 2015 the relative strength flips: before, threats moved gold more; after, acts matter more (Fig. 7).\n\nThe TV-GC results (Figs. 8-9) add timing: GPR indices Granger-cause gold from 2019 onward (GPRT only at 10%), but geopolitical risk has not predicted Euro real rates since 2016. Real rates predict gold after 2008 and particularly in COVID, but that link becomes insignificant during the Ukraine invasion. Note that the text is internally inconsistent here, also stating causality *from gold to RER* in 2009, 2013 and at the end of the sample, while the abstract claims unidirectional RER -> gold. Readers should look at Fig. 8 directly. Convergence diagnostics are mostly fine, but one volatility parameter in Table 3 has a Geweke p-value of 0.000 and high inefficiency (294.6), which weakens the claim that all chains converged.",
+  "limitations": [
+    "Authors: future work should cover other commodities, a broader range of shocks and more financial instruments (Sect. 7).",
+    "Reviewer: the system has only four variables; omitted drivers such as inflation expectations, US real rates, equity volatility, ETF flows and central-bank gold purchases (which the paper's own literature review highlights) could explain the post-2010 sign change.",
+    "Reviewer: Cholesky identification makes results depend on variable ordering; no alternative orderings or sign restrictions are reported.",
+    "Reviewer: the TV-GC section states causality in both directions at different points (gold -> RER in 2009/2013, RER -> gold after 2008 and in COVID) while the abstract claims unidirectional RER -> gold; the direction should be checked against Fig. 8.",
+    "Reviewer: Table 3 shows a Geweke p-value of 0.000 and an inefficiency factor near 295 for one volatility parameter, contradicting the statement that all parameters converged; 30,000 draws may be too few.",
+    "Reviewer: the lag length (3) is chosen by judgment, and most conclusions are read visually from IRF figures with few reported magnitudes or credible-interval summaries.",
+    "Reviewer: mixing a Euro-area real rate with a USD gold price deflated by Euro HICP is a hybrid measure; the euro-gold robustness check helps but US real yields are not examined.",
+    "Reviewer: Granger causality is predictive, not structural; 'causal influence of GPR on gold' should be read as 'GPR helps forecast gold'."
+  ],
+  "practical_takeaways": [
+    "Do not assume 'real yields up = gold down': in the Euro-area data this held before ~2010 and reversed afterwards, especially in crises.",
+    "Treat geopolitical shocks as two-phase for gold: an initial safe-haven bid, then possible liquidity-driven selling within months.",
+    "Distinguish threat news from actual escalation: threats support gold and bonds; acts tend to raise real yields.",
+    "Geopolitical risk indices have carried predictive information for gold since 2019 and are worth including in gold forecasting models.",
+    "Use time-varying models (or at least rolling estimates) when the economic regime may have shifted; constant-coefficient results can average away opposite effects.",
+    "Diversify protection: gold alone is a weak hedge against real-rate risk in geopolitical turmoil (Sect. 7)."
+  ],
+  "study_questions": [
+    {
+      "q": "Why would a constant-parameter VAR likely find only a weak link between real rates and gold over 2001-2024?",
+      "a": "Because the effect is negative before ~2010 and positive after; averaging two opposite regimes gives a small, misleading estimate. The TVP-VAR lets the coefficient change sign over time."
+    },
+    {
+      "q": "Why do the authors add stochastic volatility rather than just time-varying coefficients?",
+      "a": "Shock sizes are much larger in crises (2008, 2020, 2022). Without stochastic volatility, the model would misread bigger shocks as changes in transmission, biasing the time-varying coefficients."
+    },
+    {
+      "q": "What does the Cholesky ordering GPR -> EURUSD -> gold -> RER assume, and what could go wrong?",
+      "a": "That geopolitical risk is not affected within the month by markets, and the real rate affects no other variable on impact. If gold or rates actually react faster than assumed, shocks are mis-labelled and IRFs change; alternative orderings were not reported."
+    },
+    {
+      "q": "Why can a geopolitical shock first raise and then lower the gold price?",
+      "a": "Initially investors buy gold as a safe haven; as stress deepens, funding and margin needs force them to sell liquid assets, including gold ('cash is king')."
+    },
+    {
+      "q": "Why do threats and acts move real rates in opposite directions?",
+      "a": "Threats raise uncertainty and push money into government bonds, lowering yields; actual acts disrupt supply and energy, raising expected inflation and risk premia, which raises real yields."
+    },
+    {
+      "q": "What does 'GPR Granger-causes gold from 2019' mean and not mean?",
+      "a": "Past GPR values improved forecasts of gold in that period. It does not prove that geopolitical events structurally caused price changes, and says nothing about other periods."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "RER",
+      "definition": "Here: long-term (10-year) Euro-area real interest rate, deflated with HICP."
+    },
+    {
+      "term": "TVP-VAR-SV",
+      "definition": "Time-Varying Parameter Vector AutoRegression with Stochastic Volatility."
+    },
+    {
+      "term": "GPR / GPRT / GPRA",
+      "definition": "Geopolitical Risk index of Caldara & Iacoviello, and its Threats and Acts sub-indices."
+    },
+    {
+      "term": "HICP",
+      "definition": "Harmonised Index of Consumer Prices (Euro-area inflation measure)."
+    },
+    {
+      "term": "IRF / TS-IRF / TV-IRF",
+      "definition": "Impulse response function; time-specific (path after a shock at a given date) and time-varying (response at a fixed horizon over all dates)."
+    },
+    {
+      "term": "TV-GC",
+      "definition": "Time-varying Granger causality test, here the recursive version of Shi, Phillips & Hurn (2018)."
+    },
+    {
+      "term": "MCMC / Gibbs sampling",
+      "definition": "Simulation methods to draw from a Bayesian posterior distribution."
+    },
+    {
+      "term": "Geweke test",
+      "definition": "Convergence diagnostic comparing early and late parts of an MCMC chain; low p-values signal non-convergence."
+    },
+    {
+      "term": "ADF / PP",
+      "definition": "Augmented Dickey-Fuller and Phillips-Perron unit-root tests."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Qin_2020_ShouldGoldBeStored.pdf",
+      "relation": "Same question (does geopolitical risk move gold?) with the same GPR index, but using bootstrap rolling-window Granger causality on 1979-2018 data; both find the link is time-varying and not always positive."
+    },
+    {
+      "file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+      "relation": "Studies the gold - exchange rate link (AUD/USD) with a constant VAR/VECM; Andreani controls for EUR/USD for the same reason that currencies and USD gold co-move."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Causal discovery when causal links change across regimes; a causal-discovery alternative to the regime shift found here with a TVP-VAR."
+    },
+    {
+      "file": "Magzumov_2025_CointegrationandCausality.pdf",
+      "relation": "Uses cointegration and Granger-type causality on commodity data; contrasts constant-parameter causality with the time-varying approach here."
+    },
+    {
+      "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+      "relation": "Also models the gold price and its drivers; real rates and geopolitical risk identified here are candidate inputs."
+    },
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Alternative, conditional-independence based route to time-series causal links, beyond bivariate/VAR Granger causality."
+    }
+  ]
+}

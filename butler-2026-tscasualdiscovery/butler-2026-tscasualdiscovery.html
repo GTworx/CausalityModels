@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Essentials of time-series causal discovery - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Causal inference / signal processing</div>
+  <h1>One Thing Leads to Another: The Essentials of Time Series Causal Discovery</h1>
+  <div class="by">Kurt Butler, Damian Machlanski, Michael P.J. Camilleri, Zhihua Liu, Panagiotis Dimitrakopoulos, Feng Chen, Ricardo Silva, Sotirios A. Tsaftaris · IEEE Signal Processing Magazine (accepted; arXiv:2610.13430) · 2026</div>
+  <div class="tags"><span class="tag m">Granger causality</span><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Functional causal models</span><span class="tag m">Score-based causal discovery</span><span class="tag m">PCMCI</span><span class="tag m">Benchmarking</span><span class="tag">Time series</span><span class="tag">Earth science</span><span class="tag">Healthcare</span><span class="tag">Neuroscience</span><span class="tag">AI systems</span><span class="tag">Review</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">A tutorial that unifies the scattered field of time-series causal discovery (TSCD). It shows that methods differ first in what they <i>mean</i> by causation (predictive, dynamical coupling, or structural/interventional), then in how they infer it (Granger tests, transfer entropy, cross mapping, constraint-, function- or score-based search), and that every method buys identifiability with assumptions. It closes with practical advice on hyperparameters (lag window, sampling rate), evaluation metrics (precision/recall/F1, SHD, SID), benchmarking and applications.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How can a newcomer navigate the many time-series causal discovery methods - understand what each assumes, how it works, how to tune and evaluate it, and when to choose it?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Paper type</div><div class="v">Tutorial / review</div><div class=nt>IEEE Signal Processing Magazine, 2026</div></div><div class="stat"><div class="l">Definitions of causality</div><div class="v">3</div><div class=nt>predictive, coupled dynamics, structural (Section II-D)</div></div><div class="stat"><div class="l">Representative methods</div><div class="v">9</div><div class=nt>GC, Neural GC, transfer entropy, CCM, PCMCI, LPCMCI, VARLiNGAM, TiMINo, DYNOTEARS (Table I)</div></div><div class="stat"><div class="l">Evaluation metrics</div><div class="v">5</div><div class=nt>precision, recall, F1, SHD, SID (Table II)</div></div><div class="stat"><div class="l">Benchmark types</div><div class="v">3</div><div class=nt>simulated, semi-synthetic, real-world (Table III)</div></div><div class="stat"><div class="l">Application domains</div><div class="v">3</div><div class=nt>agriculture &amp; Earth science, health &amp; biology, AI (Fig. 3)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">No new dataset - this is a tutorial. The paper uses a deterministic two-species logistic map (Eq. 4) to show how Granger causality can detect the wrong direction in deterministic systems, a hypothetical ICU-patient graph (Fig. 1) to illustrate graph types, and published applications (rice-plot eDNA, Moroccan wheat yields, U.S. precipitation, flash droughts, ICU data, EEG, gene expression) to show where each method family is used.</p><div class="var"><b>Period</b><span>Not applicable (review)</span></div><div class="var"><b>Frequency</b><span>Not applicable; discrete time t = 1..T for d series</span></div><div class="var"><b>Illustrative coupled logistic map</b><span>X_t = 3.9 X_{t-1}(1 − X_{t-1});  Y_t = 3.7 Y_{t-1}(1 − Y_{t-1} − 0.2 X_{t-1}) (Eq. 4)</span></div><div class="var"><b>Hypothetical ICU system</b><span>patient state, two sensors and an intravenous drug flow (Fig. 1)</span></div><div class="var"><b>Cited applications</b><span>e.g. BETS gene network ~2,800 genes and 30,000+ edges; REACT kidney-injury alerts 16 h earlier; flash-drought predictability up to 4 weeks ahead</span></div><div class="var"><b>Sources</b><span>Literature reviewed by the authors, Companion repository: github.com/CHAI-UK/Awesome-Time-Series-Causal-Discovery</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Know which definition of causality a method uses</div><div class="dt">An edge can mean &#x27;helps prediction&#x27; (Granger), &#x27;dynamics are synchronised&#x27; (cross mapping) or &#x27;intervening on X changes Y&#x27; (structural, do-operator). These agree in common cases but not always; choosing a method starts with choosing the definition.</div><div class=ev>Evidence: Section II-D, Fig. 2</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Granger causality can point the wrong way in deterministic systems</div><div class="dt">In the coupled logistic map where X drives Y only, X_t can be written as a function of Y_t and Y_{t-1}, so Y appears to Granger-cause X - a false positive. Convergent cross mapping exploits exactly this reverse cross-map.</div><div class=ev>Evidence: Eqs. 4-6, Section III-B</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Every method trades assumptions for identifiability</div><div class="dt">Causal sufficiency (no hidden common drivers), faithfulness and causal stationarity underpin most methods; sufficiency is untestable. LPCMCI, SVAR-FCI and tsFCI relax it at higher computational cost and weaker conclusions.</div><div class=ev>Evidence: Sections II-E, III-D, IV-C; Table I</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Lag window and sampling rate can make or break results</div><div class="dt">Too short a window misses slow effects; too long adds noise and false discoveries. Over-aggressive downsampling turns lagged effects into instantaneous ones and can make the structure underdetermined.</div><div class=ev>Evidence: Section IV-A, Eq. 11</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Benchmark on semi-synthetic or real data, not just simulations</div><div class="dt">Simulators can be gamed (e.g. via marginal variances), and most methods underperform on the real-world CausalRivers benchmark; there is no universal winner.</div><div class=ev>Evidence: Sections IV-D, VI; Table III</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>A unified taxonomy (Fig. 2) linking three definitions of causality to six inference principles across statistics, dynamical systems and machine learning.</li><li>A side-by-side comparison of representative methods by graph type, dynamics and causal-sufficiency assumption (Table I).</li><li>Practical guidance on hyperparameters (window length, sampling rate), evaluation metrics (Table II) and benchmark design (Table III).</li><li>A survey of applications in agriculture/Earth science, health/biology and AI, explaining why each domain favours certain method families.</li><li>A maintained companion repository of code packages and resources.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Before running any causal tool, write down which definition of causality you need and which assumptions you are willing to make.</li><li>A Granger lead-lag result tells you about predictability, not about what would happen if you intervened.</li><li>If hidden market-wide drivers are plausible, prefer methods that allow latent confounders (LPCMCI-type) or treat discovered links as provisional.</li><li>Choose the maximum lag from domain knowledge of delays, and check sensitivity to data frequency; aggregating daily to monthly can create spurious instantaneous links.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Analysts in every field that records time series - climate, medicine, finance, commodities - want to know not just what predicts what, but what drives what. Methods to answer this have grown up separately in econometrics (Granger), physics/ecology (cross mapping), and machine learning (Pearl-style graphs), each with its own definition of causality. Picking a method without understanding its assumptions can give confident but wrong graphs. A unified map of principles, assumptions and evaluation practice lets practitioners choose deliberately and read the literature critically (source: Butler_2026_TSCasualDiscovery.pdf, Sections I and VII).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Granger (predictive) causality</h4><p><span class="k">In plain words</span>X Granger-causes Y if past values of X improve forecasts of Y beyond what Y&#x27;s own past (and other variables) provide.</p><p><span class="k">Intuition</span>If knowing yesterday&#x27;s rainfall improves your forecast of tomorrow&#x27;s river level, rainfall &#x27;Granger-causes&#x27; river level.</p><div class="formula">M1: Y_t = Σ α_q Y_{t-q} + ε_t;  M2: Y_t = Σ α_q Y_{t-q} + Σ β_q X_{t-q} + ε_t;  F-test H0: all β_q = 0</div><div class="here"><span class="k">In this paper</span>The historical starting point and still widely used (e.g. neuroscience, gene networks). Its limits: it is about prediction, not intervention, and it fails in deterministic systems.</div></div><div class="card concept"><h4>Interventions and the do-operator</h4><p><span class="k">In plain words</span>do(X = x) means forcing X to value x from outside, cutting whatever normally causes X. Structural causality means p(Y | do(X = x)) changes with x.</p><p><span class="k">Intuition</span>Observing that patients on a drug are sicker (they were prescribed it because they were sick) differs from giving the drug at random; do() describes the second.</p><div class="formula">p(Y | do(X = x), Z = z) = p(Y | X = x, Z = z) for a valid adjustment set Z</div><div class="here"><span class="k">In this paper</span>Defines the modern (Pearlian) notion of causation behind constraint-, function- and score-based methods, and explains why observational data can still answer interventional questions under assumptions.</div></div><div class="card concept"><h4>Causal sufficiency, faithfulness, causal stationarity</h4><p><span class="k">In plain words</span>Sufficiency: no unobserved variable drives two observed ones. Faithfulness: every independence in the data reflects the graph, not a coincidental cancellation. Causal stationarity: the causal mechanism is the same at every time point.</p><p><span class="k">Intuition</span>If an unmeasured factor (say, a policy change) moves two prices together, a method assuming sufficiency will draw a false link between them.</p><div class="here"><span class="k">In this paper</span>Shared assumptions of most TSCD methods. Note that causal stationarity is not statistical stationarity: a random walk is causally stationary but its variance grows.</div></div><div class="card concept"><h4>Convergent cross mapping (CCM) and Takens&#x27; theorem</h4><p><span class="k">In plain words</span>In a deterministic dynamical system, lagged copies of one variable can reconstruct the whole system&#x27;s state. If X drives Y, Y&#x27;s history contains information to reconstruct X - a &#x27;cross map&#x27; runs from effect back to cause.</p><p><span class="k">Intuition</span>Watching a shadow puppet&#x27;s movements over time lets you reconstruct the hand behind it; the shadow &#x27;contains&#x27; the hand, not vice versa.</p><div class="formula">m^Y_t = [Y_t, Y_{t−τ}, ..., Y_{t−(ρ−1)τ}]  (delay embedding)</div><div class="here"><span class="k">In this paper</span>Covers Granger&#x27;s blind spot for deterministic, low-noise systems but is sensitive to noise, stochastic dynamics, non-stationarity, ρ and τ, and can show bidirectional links under strong forcing.</div></div><div class="card concept"><h4>Constraint-based discovery and PCMCI</h4><p><span class="k">In plain words</span>Start from a fully connected graph and delete an edge whenever two variables become conditionally independent given some others. PCMCI adapts this to time series in two stages: PC1 picks candidate parents; MCI tests each lagged link conditioning on rival causes and the cause&#x27;s own parents.</p><p><span class="k">Intuition</span>To check whether last month&#x27;s oil price drives today&#x27;s metal price, first account for other suspected drivers and for the oil price&#x27;s own momentum; if the link survives, keep it.</p><div class="formula">X_{i,t−τ} ⊥ X_{j,t} | B(X_{j,t}) \ {X_{i,t−τ}}, B(X_{i,t−τ})  → remove link</div><div class="here"><span class="k">In this paper</span>Presented as the standard method in Earth science; key hyperparameters are α and τ_max; scales polynomially in the number of variables and lags.</div></div><div class="card concept"><h4>Function-based (LiNGAM-type) and score-based (NOTEARS-type) discovery</h4><p><span class="k">In plain words</span>Function-based methods restrict the model class (e.g. linear with non-Gaussian noise, or additive noise) so only the true direction fits with independent residuals. Score-based methods search for the graph with the best fit score subject to acyclicity.</p><p><span class="k">Intuition</span>With non-Gaussian noise, cause and effect leave asymmetric &#x27;fingerprints&#x27;; score-based methods are like fitting the best wiring diagram with a penalty for unnecessary wires and loops.</p><div class="formula">DYNOTEARS: min L(W, A_1..A_Q) + λ_W‖W‖₁ + Σ λ_A‖A_q‖₁ + ρ·h(W),  h(W) = Tr(e^{W∘W}) − d</div><div class="here"><span class="k">In this paper</span>VARLiNGAM captures instantaneous plus lagged effects; TiMINo returns &#x27;don&#x27;t know&#x27; rather than a false positive; DYNOTEARS scales well but is not scale-invariant.</div></div><div class="card concept"><h4>Evaluation metrics: precision, recall, F1, SHD, SID</h4><p><span class="k">In plain words</span>Precision = share of found edges that are real; recall = share of real edges found; F1 = their harmonic mean. SHD counts edge additions/deletions needed to fix the graph. SID counts cause-effect pairs whose interventional distribution the graph gets wrong.</p><p><span class="k">Intuition</span>Precision guards against false alarms, recall against missed links; SID asks &#x27;would this graph mislead me about what happens if I intervene?&#x27;.</p><div class="formula">P = TP/(TP+FP);  R = TP/(TP+FN);  F1 = 2PR/(P+R);  SHD = |E \ Ê| + |Ê \ E|</div><div class="here"><span class="k">In this paper</span>Table II summarises ranges: P, R, F1 in [0, 1]; SHD in [0, p²]; SID in [0, p(p−1)], with p = (Q+1)d nodes in a window graph.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Commodity and financial markets generate exactly the kind of data this tutorial is about: many interacting time series with lags, feedback and unobserved drivers (policy, sentiment, weather). Traders, miners and risk managers routinely ask &#x27;does X drive Y?&#x27; - does the dollar lead gold, does Chinese steel output lead iron ore, do inventories lead copper spreads (general background). The tutorial&#x27;s message for these users is that the answer depends on which definition of causation and which assumptions you accept, and that a lead-lag (Granger) result is not the same as a lever you could pull.</p><p>The paper&#x27;s examples come from Earth science, healthcare and AI rather than markets, but its decision axes transfer directly: are interventions possible (rarely, in markets), are hidden drivers likely (usually), and how many variables must be handled (often many). Those answers point toward constraint-based methods with latent-confounder variants and toward careful sampling-frequency choices (daily vs monthly data) (source: Butler_2026_TSCasualDiscovery.pdf, Sections IV-V).</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">Q</div><div><b>Quant researchers and commodity analysts</b><span>Choose between Granger, PCMCI, LiNGAM-type or latent-confounder methods based on the assumption checklist rather than habit.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Treat discovered &#x27;drivers&#x27; as conditional on untestable assumptions (no hidden confounders); stress-test conclusions under alternative lags and sampling frequencies.</span></div></div><div class="stake"><div class="ico">D</div><div><b>Data-science leads</b><span>Use the evaluation (SHD, SID) and benchmarking guidance to validate causal tools before deploying them in forecasting or feature-selection pipelines.</span></div></div><div class="stake"><div class="ico">P</div><div><b>Policy makers and central banks</b><span>Distinguish predictive lead-lag evidence from structural evidence before assuming a policy lever will move a target variable.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which causal discovery method to adopt for a market-driver study, given likely hidden factors and the number of series.</li><li>What data frequency to use (daily vs weekly vs monthly) so that lagged effects are not collapsed into instantaneous ones.</li><li>Whether a discovered causal graph is reliable enough to drive feature selection in a forecasting model.</li><li>How to benchmark vendor or in-house causal-analytics tools before trusting them.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Define what &#x27;cause&#x27; means for your question</h4><p class="what">Decide whether you need predictive causality (does X help forecast Y?), coupled dynamics (are X and Y on a shared attractor?) or structural causality (would intervening on X change Y?).</p><p class="why"><b>Why:</b> Different definitions give different graphs on the same data; e.g. Granger finds Y -&gt; X in the logistic-map example where truly only X drives Y.</p><div class="tools"><span class="chip">Taxonomy (Fig. 2)</span></div><div class="out"><b>Output →</b> A target notion of causality</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>State and check assumptions</h4><p class="what">List causal sufficiency, faithfulness, causal stationarity and model-class assumptions (linearity, non-Gaussian noise, determinism) and test those that can be tested.</p><p class="why"><b>Why:</b> No method works without assumptions; using one whose assumptions are violated (e.g. hidden drivers) produces confident false edges.</p><div class="tools"><span class="chip">Table I</span><span class="chip">Stationarity/linearity checks</span></div><div class="out"><b>Output →</b> Short-list of admissible method families</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Choose representation and method</h4><p class="what">Pick a summary or window graph and a method: GC/transfer entropy, CCM, PCMCI, VARLiNGAM/TiMINo, DYNOTEARS, or a latent-confounder method such as LPCMCI.</p><p class="why"><b>Why:</b> Window graphs encode lags and suffice under causal stationarity; summary graphs are compact but lose timing and may contain cycles.</p><div class="tools"><span class="chip">GC</span><span class="chip">CCM</span><span class="chip">PCMCI</span><span class="chip">VARLiNGAM</span><span class="chip">DYNOTEARS</span><span class="chip">LPCMCI</span></div><div class="out"><b>Output →</b> Analysis plan</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Set temporal hyperparameters</h4><p class="what">Choose maximum lag / window length (Q, τ_max, embedding dimension ρ), significance level α and any downsampling factor k.</p><p class="why"><b>Why:</b> Too-short windows miss slow effects; too-long windows add noise and false discoveries; heavy downsampling turns lagged effects into instantaneous ones and can make direction unrecoverable.</p><div class="tools"><span class="chip">Domain knowledge of delays</span><span class="chip">Sensitivity runs</span></div><div class="out"><b>Output →</b> Tuned settings</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Run discovery</h4><p class="what">Estimate the graph, e.g. PCMCI: PC1 preselects candidate parents, then the MCI test keeps a lagged link only if it survives conditioning on rival causes and on the cause&#x27;s own parents.</p><p class="why"><b>Why:</b> Conditioning on the cause&#x27;s own history removes autocorrelation-driven false positives; a small, targeted conditioning set preserves statistical power.</p><div class="tools"><span class="chip">Partial correlation</span><span class="chip">Kernel CI tests</span><span class="chip">ICA</span><span class="chip">Gradient-based optimisation</span></div><div class="out"><b>Output →</b> Estimated causal graph (DAG, summary graph or PAG)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Evaluate against ground truth</h4><p class="what">On data with known structure compute precision, recall, F1, SHD and SID.</p><p class="why"><b>Why:</b> Edge metrics say how many links are right; SID says whether the graph would give the right answers to intervention questions, which matters most for decisions.</p><div class="tools"><span class="chip">Precision/Recall/F1</span><span class="chip">SHD</span><span class="chip">SID</span></div><div class="out"><b>Output →</b> Accuracy profile of the method</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Benchmark across data types</h4><p class="what">Test on simulations (diagnosis), semi-synthetic data such as CausalTime (realism with known truth) and real-world benchmarks such as CausalRivers (impact).</p><p class="why"><b>Why:</b> Simulators can be gamed via statistical artefacts; only realistic benchmarks show practical robustness.</p><div class="tools"><span class="chip">CausalTime</span><span class="chip">CausalRivers</span></div><div class="out"><b>Output →</b> Map of where the method works and fails</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Window graph as default representation</td><td>Summary graph or full time-unrolled graph</td><td>The full graph is intractable for long series; the summary graph loses lag information and can contain cycles; the window graph is minimal yet, under causal stationarity, fully characterises the process.</td></tr><tr><td>Structural (interventional) definition of causality for decision problems</td><td>Purely predictive (Granger) causality</td><td>Different data-generating processes can produce the same distribution, so prediction alone cannot tell what would happen under intervention; where interventions matter (treatment, policy), structural notions are preferred.</td></tr><tr><td>PCMCI&#x27;s MCI conditioning on rival causes and the cause&#x27;s own history</td><td>Standard PC with large conditioning sets over all lags</td><td>Large conditioning sets in standard PC lose power as lags grow; autocorrelation creates false positives unless the cause&#x27;s own past is controlled.</td></tr><tr><td>Latent-confounder methods (LPCMCI, PAG output)</td><td>Assuming causal sufficiency</td><td>In observational settings like ICU data, unmeasured drivers are likely; PAGs flag possible hidden confounding (↔ edges) instead of inventing direct links, at the cost of more computation and weaker conclusions.</td></tr><tr><td>SID alongside SHD</td><td>SHD alone</td><td>SHD treats all mistakes equally; SID counts mistakes that change interventional conclusions, which is what practitioners care about.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p>The tutorial is built like a decision guide, and the best way to read it is in the order you would make decisions.</p><p><b>Step 1 - What do you mean by &#x27;cause&#x27;?</b> The authors show that the field uses three definitions. <i>Predictive causality</i> (Granger, 1969) says X causes Y if X&#x27;s past improves forecasts of Y, also after conditioning on other series. <i>Coupled dynamics</i> (cross mapping) says X causes Y if Y&#x27;s history encodes X&#x27;s state, as happens in deterministic dynamical systems. <i>Structural causality</i> (Pearl) says X causes Y if intervening on X - written do(X = x) - would change Y&#x27;s distribution. These often agree, but not always. The coupled logistic map in Eq. 4 is the cautionary tale: X drives Y only, yet X can be computed exactly from Y_t and Y_{t-1}, so a Granger test declares that Y causes X.</p><p><b>Step 2 - What do you represent?</b> A full time-unrolled graph is exact but huge; a summary graph (who causes whom, no lags) is compact but loses timing and may contain cycles; a window graph shows each variable at a few lags and, under causal stationarity, describes the whole process. The tutorial defaults to window graphs.</p><p><b>Step 3 - Which assumptions can you live with?</b> Most methods assume causal sufficiency (no hidden common drivers), faithfulness (independence in data reflects the graph) and causal stationarity (mechanisms don&#x27;t change over time). Without some assumptions causal discovery is impossible - any two dependent variables can be explained by either direction. The question is which assumptions fit your system.</p><p><b>Step 4 - Pick a family.</b> Granger tests fit two autoregressive models, with and without X&#x27;s lags, and test whether X&#x27;s coefficients are zero; transfer entropy generalises this to any dependence using entropy. CCM builds delay vectors from Y, predicts X from them with nearest neighbours and checks whether prediction skill converges as data grow. PCMCI first preselects plausible parents (PC1), then tests each lagged link while conditioning on the target&#x27;s other parents and on the cause&#x27;s own parents - the second part is what removes autocorrelation artefacts. VARLiNGAM exploits non-Gaussian noise to orient even same-time links, TiMINo uses additive-noise models and abstains when unsure, DYNOTEARS turns graph search into smooth optimisation with an acyclicity penalty h(W) = Tr(e^{W∘W}) − d. If hidden confounders are plausible, LPCMCI, SVAR-FCI or tsFCI output partial ancestral graphs whose ↔ edges flag a hidden common cause.</p><p><b>Step 5 - Tune the time axis.</b> Choose the window length to cover the longest real delay but no more, because extra lags add noise and false discoveries. Be careful with downsampling: mild smoothing can help, but if the delay becomes shorter than one time step, a clear lagged effect turns into an instantaneous link whose direction may be unrecoverable.</p><p><b>Step 6 - Evaluate honestly.</b> Use precision, recall and F1 for edges, SHD for overall structure, and SID for whether the graph gives the right answer to intervention questions. Test on simulations to diagnose failure modes, then on semi-synthetic (CausalTime) or real benchmarks (CausalRivers) to show practical value - simulators can be gamed by artefacts such as differing variances.</p><p>The application section shows the logic at work: Earth scientists use PCMCI because interventions on climate are impossible; ICU researchers need confounder-robust methods; genomics uses Granger-type methods because they scale to thousands of genes.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p>As a tutorial, the paper has no single empirical result; its &#x27;results&#x27; are the comparative judgements in Tables I-III and the evidence from applications.</p><p>Table I is the most useful artefact. It shows that most methods assume causal sufficiency; only CCM (by its different theoretical basis) and LPCMCI relax it - and the text warns that CCM can still be fooled by a strong unobserved common driver. It also shows which methods return a summary graph (GC, Neural GC, transfer entropy, CCM, TiMINo) and which return a lag-resolved window graph (PCMCI, LPCMCI, VARLiNGAM, DYNOTEARS). For anyone who needs to know <i>at which lag</i> one market affects another, that distinction matters.</p><p>The application survey gives concrete numbers on what TSCD has achieved: causal effect networks from nearly four decades of data that predict regional flash droughts up to four weeks ahead; a Granger-style system (REACT) flagging acute kidney injury 16 hours earlier than existing pathways; PCMCI recovering 21 leader-to-follower and 13 reverse inter-brain paths in EEG hyperscanning; and a sparse-VAR Granger method recovering a network of nearly 2,800 genes and over 30,000 edges.</p><p>The sobering result is in the outlook: most methods underperform on the real-world CausalRivers benchmark, and it is unknown whether better methods or fundamental limits are to blame. Together with the &#x27;no free lunch&#x27; argument - causal sufficiency is untestable - the practical conclusion is that there is no general-purpose TSCD method, and that results should always be reported together with the assumptions and hyperparameters that produced them.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: the tutorial is selective - only a few representative methods per family; specialised methods for missing data, irregular sampling and non-stationarity are not covered.</li><li>Authors: multiple-realisation settings are out of scope; the tutorial assumes a single set of time series.</li><li>Authors: open problems include scalability, non-stationarity, unobserved confounding, anticipatory systems and poor performance on real benchmarks.</li><li>Reviewer: no new head-to-head experiment is run, so the comparison of methods is qualitative; readers must go to benchmark papers for quantitative trade-offs.</li><li>Reviewer: no finance or commodity applications are discussed; issues typical of markets (heavy tails, volatility clustering, regime shifts, structural breaks) are only implicitly covered.</li><li>Reviewer: the MCI condition in Eq. 7 is printed with the same index i for cause and target (X_{i,t−τ} and X_{i,t}); from context it should read X_{j,t} for the target, as in the original PCMCI paper.</li><li>Reviewer: the text announces &#x27;two&#x27; common assumptions but then defines three (sufficiency, faithfulness, causal stationarity).</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Before running any causal tool, write down which definition of causality you need and which assumptions you are willing to make.</li><li>A Granger lead-lag result tells you about predictability, not about what would happen if you intervened.</li><li>If hidden market-wide drivers are plausible, prefer methods that allow latent confounders (LPCMCI-type) or treat discovered links as provisional.</li><li>Choose the maximum lag from domain knowledge of delays, and check sensitivity to data frequency; aggregating daily to monthly can create spurious instantaneous links.</li><li>Validate causal tools on semi-synthetic or real benchmarks and report SHD/SID as well as F1.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>In the coupled logistic map (Eq. 4), X drives Y only. Why does a Granger test conclude that Y causes X?</summary><div><p>Because the system is deterministic, X_t can be reconstructed exactly from Y_t and Y_{t-1}; Y&#x27;s past therefore improves prediction of X, which is all Granger causality checks.</p></div></details><details class="qa"><summary>Why does PCMCI condition on the parents of the cause, not only on other causes of the target?</summary><div><p>To remove the effect of the cause&#x27;s own autocorrelated history, which otherwise produces spurious lagged links and inflated false-positive rates.</p></div></details><details class="qa"><summary>What can go wrong if you downsample daily data to monthly before causal discovery?</summary><div><p>Delays shorter than a month become instantaneous links; direction may become unidentifiable and the structure causally underdetermined.</p></div></details><details class="qa"><summary>Why is causal stationarity different from statistical stationarity?</summary><div><p>Causal stationarity means the mechanism is the same over time; a random walk has a constant mechanism but a growing variance, so it is causally but not statistically stationary.</p></div></details><details class="qa"><summary>When would SID be a more informative metric than SHD?</summary><div><p>When the goal is to predict effects of interventions; SID counts errors that change interventional conclusions, while SHD weights all edge errors equally.</p></div></details><details class="qa"><summary>Why do LPCMCI and FCI-type methods output PAGs, and what is the cost?</summary><div><p>PAGs can express possible hidden confounding with ↔ edges, avoiding false direct links; but they do not identify the confounder, compute more slowly and support weaker downstream effect estimation.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>TSCD</b> - Time-series causal discovery.</div><div><b>DGP</b> - Data-generating process.</div><div><b>DAG</b> - Directed acyclic graph.</div><div><b>PAG</b> - Partial ancestral graph; can express latent confounding with ↔ edges.</div><div><b>GC</b> - Granger causality.</div><div><b>CCM</b> - Convergent cross mapping.</div><div><b>PCMCI</b> - PC algorithm + Momentary Conditional Independence test, for time series.</div><div><b>LPCMCI</b> - Latent PCMCI; allows unobserved confounders.</div><div><b>VARLiNGAM</b> - Vector-autoregressive linear non-Gaussian acyclic model.</div><div><b>TiMINo</b> - Time-series models with independent noise (additive-noise based).</div><div><b>DYNOTEARS</b> - Score-based, continuous-optimisation structure learning for time series.</div><div><b>SHD / SID</b> - Structural Hamming Distance / Structural Intervention Distance.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Original PCMCI paper (reference [11]); the constraint-based method the tutorial explains in most detail.</li><li><a href="../gerhardus-runge-2020-lpcmci/gerhardus-runge-2020-lpcmci.html">Gerhardus_Runge_2020_LPCMCI</a> - Original LPCMCI paper (reference [12]); the tutorial&#x27;s example of a method relaxing causal sufficiency.</li><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - Extends PCMCI to contemporaneous links - the instantaneous-causation issue the tutorial discusses under sampling rate.</li><li><a href="../runge-etal-2019-syntheticbenchmarking/runge-etal-2019-syntheticbenchmarking.html">Runge_etal_2019_SyntheticBenchmarking</a> - Benchmarking of causal discovery on synthetic data; complements the tutorial&#x27;s benchmarking section.</li><li><a href="../huang-etal-2020-causaldiscovery/huang-etal-2020-causaldiscovery.html">HUang_etal_2020_CausalDiscovery</a> - CD-NOD handles non-stationary/heterogeneous data, a topic this tutorial explicitly leaves out of scope.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Regime-dependent PCMCI; a specialised method for the non-stationarity the tutorial lists as an open challenge.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Applies (time-varying) Granger causality to gold - a predictive-causality application whose interpretation the tutorial&#x27;s taxonomy clarifies.</li><li><a href="../nair-2026-explainablecausaldl/nair-2026-explainablecausaldl.html">Nair_2026_ExplainableCausalDL</a> - Uses PC, GES and LiNGAM on crypto time series; the tutorial explains why lag-aware variants would be more appropriate.</li></ul></div></section>
+<footer><div class="wrap">Source: Butler_2026_TSCasualDiscovery.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Time-series causal discovery", "note": "Butler et al. 2026 tutorial", "children": [{"label": "Question", "children": [{"label": "How to navigate TSCD?", "note": "Fragmented field across communities"}, {"label": "Which method when?", "note": "Match assumptions to the problem"}]}, {"label": "Foundations", "children": [{"label": "Graph types", "children": [{"label": "Full graph", "note": "All variables at all times; intractable"}, {"label": "Summary graph", "note": "Who causes whom, no lags; may have cycles"}, {"label": "Window graph", "note": "Minimal time span; default representation"}]}, {"label": "Interventions & do-operator", "note": "do(X_t = x) clamps X and cuts incoming edges"}, {"label": "Three definitions", "note": "Predictive, coupled dynamics, structural"}, {"label": "Core assumptions", "children": [{"label": "Causal sufficiency", "note": "No hidden common causes"}, {"label": "Faithfulness", "note": "Independence implies graph separation"}, {"label": "Causal stationarity", "note": "Same mechanism at all t"}]}]}, {"label": "Methods", "children": [{"label": "Predictive causality", "children": [{"label": "Granger causality", "note": "Does X's past reduce Y's prediction error?"}, {"label": "Transfer entropy", "note": "Uncertainty reduction; nonparametric GC"}]}, {"label": "Dynamical systems", "children": [{"label": "Convergent cross mapping", "note": "Takens' embedding; reverse cross-map"}]}, {"label": "Structural causality", "children": [{"label": "Constraint-based: PCMCI", "note": "PC1 parent preselection + MCI test"}, {"label": "Function-based: VARLiNGAM, TiMINo", "note": "Non-Gaussian or additive-noise asymmetry"}, {"label": "Score-based: DYNOTEARS", "note": "Continuous optimisation with acyclicity penalty"}]}, {"label": "Latent confounding", "note": "LPCMCI, SVAR-FCI, tsFCI output PAGs"}]}, {"label": "Best practices", "children": [{"label": "Hyperparameters", "note": "Window length Q, sampling rate"}, {"label": "Metrics", "note": "Precision, recall, F1, SHD, SID"}, {"label": "No free lunch", "note": "Assumptions always needed; some untestable"}, {"label": "Benchmarking", "note": "Simulated, semi-synthetic, real-world"}]}, {"label": "Applications", "children": [{"label": "Agriculture & Earth science", "note": "Wheat yields, precipitation, flash droughts"}, {"label": "Health & biology", "note": "ICU, EEG, gene networks"}, {"label": "AI systems", "note": "Causal inputs for neural models"}]}, {"label": "Limitations & outlook", "children": [{"label": "Selective coverage", "note": "Missing data, irregular sampling, non-stationarity excluded"}, {"label": "Methods underperform real benchmarks", "note": "e.g. CausalRivers"}, {"label": "New paradigms", "note": "Ordering methods, amortised, foundation models"}]}]}, "method": {"label": "Methodology", "note": "How to do TSCD, as taught in the tutorial", "children": [{"label": "Hypotheses", "children": [{"label": "Define causation first", "note": "Predictive vs coupling vs interventional"}, {"label": "State assumptions", "note": "Sufficiency, faithfulness, stationarity, linearity, noise type"}]}, {"label": "Research design", "children": [{"label": "Pick graph representation", "note": "Summary vs window graph"}, {"label": "Match method to setting", "children": [{"label": "Stochastic, no hidden drivers", "note": "GC, PCMCI, VARLiNGAM"}, {"label": "Deterministic, low noise", "note": "Cross mapping (CCM)"}, {"label": "Hidden confounders likely", "note": "LPCMCI, SVAR-FCI, tsFCI"}, {"label": "Many variables", "note": "GC / DYNOTEARS scale better"}]}]}, {"label": "Data preparation", "children": [{"label": "Choose sampling rate", "note": "Avoid collapsing lags to zero-lag links"}, {"label": "Choose window length Q", "note": "Match longest physical delay"}, {"label": "Check scale sensitivity", "note": "DYNOTEARS not scale-invariant"}]}, {"label": "Estimation / identification", "children": [{"label": "Pairwise tests", "note": "F-test on lagged coefficients (GC)"}, {"label": "Conditional independence pruning", "note": "PCMCI: rival causes + cause's own history"}, {"label": "Asymmetry of noise", "note": "ICA un-mixing (VARLiNGAM); residual independence (TiMINo)"}, {"label": "Score optimisation", "note": "Least squares + L1 + h(W) acyclicity"}]}, {"label": "Validation & robustness", "children": [{"label": "Edge metrics", "note": "Precision, recall, F1"}, {"label": "Graph metrics", "children": [{"label": "SHD", "note": "Count of edge insertions/deletions"}, {"label": "SID", "note": "Count of wrong interventional predictions"}]}, {"label": "Benchmark ladder", "note": "Simulations diagnose; semi-synthetic/real prove impact"}, {"label": "Hyperparameter sensitivity", "note": "Vary α, τ_max, Q, ρ"}]}, {"label": "Inference & interpretation", "children": [{"label": "Graph is assumption-conditional", "note": "Unjustified if assumptions ignored"}, {"label": "PAG edges ≠ identified confounder", "note": "Only existence of hidden driver"}, {"label": "Use graph downstream", "note": "Effect estimation, feature selection, intervention planning"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'butler-2026-tscasualdiscovery-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'butler-2026-tscasualdiscovery-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

@@ -1,0 +1,716 @@
+{
+  "meta": {
+    "title": "Detecting and quantifying causal associations in large nonlinear time series datasets",
+    "short_title": "PCMCI: causal discovery in time series",
+    "authors": [
+      "Jakob Runge",
+      "Peer Nowack",
+      "Marlene Kretschmer",
+      "Seth Flaxman",
+      "Dino Sejdinovic"
+    ],
+    "year": 2019,
+    "venue": "Science Advances 5(11), eaau4996",
+    "doi": "10.1126/sciadv.aau4996",
+    "source_file": "Runge_etal_2019_PCMCI_org.pdf",
+    "field": "Causal inference / time series statistics",
+    "method_tags": [
+      "PCMCI",
+      "Constraint-based causal discovery",
+      "Conditional independence testing",
+      "Granger causality",
+      "Monte Carlo simulation",
+      "Causal effect estimation"
+    ],
+    "domain_tags": [
+      "Climate (ENSO, Walker circulation)",
+      "Cardiovascular physiology",
+      "Synthetic benchmarks"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "PCMCI is a two-stage algorithm for finding which time series cause which others, and at what time lag, in datasets with dozens to hundreds of autocorrelated, possibly nonlinear variables. Stage 1 (PC1) keeps only a small set of relevant past drivers for each variable. Stage 2 (MCI) tests each candidate link while controlling for the drivers of both the cause and the effect. In large simulation studies it finds more true links than Granger-style full regressions, Lasso and the standard PC algorithm, while keeping false positives near the chosen 5% level.",
+  "research_question": "How can we reliably detect time-lagged causal links, and estimate their strength, in large, strongly autocorrelated, possibly nonlinear multivariate time series when the sample is only a few hundred observations long?",
+  "why_it_matters": "In many systems (climate, the human body, markets) you cannot run experiments, so causal claims must come from observed data. The standard tool, Granger causality fitted as one big vector autoregression, runs into a dilemma. To rule out spurious links you must include many possible common drivers, but every extra variable adds parameters and can \"explain away\" part of the true signal, so real links go undetected. With monthly data over 30 years (a few hundred points) this curse of dimensionality forces analysts back to simple two-variable tests, and those cannot tell a direct effect from a common driver. PCMCI is designed to get out of this dilemma. It became the core of the open-source Tigramite package and the starting point for PCMCI+, LPCMCI and Regime-PCMCI.",
+  "at_a_glance": [
+    {
+      "label": "Detection power",
+      "value": ">80% vs 40%",
+      "note": "Nino->BCT link with 8 variables: PCMCI vs FullCI/Granger (Fig. 2C)"
+    },
+    {
+      "label": "Network size",
+      "value": "N = 2 to 100",
+      "note": "linear tests with only T = 150 samples, tau_max = 5 (Fig. 5C)"
+    },
+    {
+      "label": "Worst-case power",
+      "value": "99% of links > 70%",
+      "note": "PCMCI at N = 10; Lasso misses some links almost always (Fig. 5C)"
+    },
+    {
+      "label": "False positives",
+      "value": "~5% level",
+      "note": "held at the nominal 5% even for strongly autocorrelated pairs (Fig. 5C)"
+    },
+    {
+      "label": "Real data",
+      "value": "T = 468 / 780 / 600",
+      "note": "ENSO-BC temperature, Walker circulation, 13 heart-rate datasets"
+    },
+    {
+      "label": "Simulations",
+      "value": "20 networks x 100 runs",
+      "note": "per network size, linear and nonlinear models (Fig. 5A)"
+    }
+  ],
+  "data": {
+    "description": "Methodological paper, tested in three ways. (1) A motivating climate example: the monthly Nino 3.4 index and British Columbia land air temperature (BCT), plus artificially generated distractor variables Z and W1-W6, where the true answer (Nino -> BCT, not the reverse) is known from physics. (2) Two small real systems with well-understood mechanisms: the tropical Pacific Walker circulation with an Atlantic link, and heart rate / blood pressure in pregnant women. (3) Large synthetic benchmarks with random networks of N = 2-100 variables that copy real-data problems: autocorrelation, time lags, nonlinearity, observational noise and nonstationarity.",
+    "period": "Climate: 1979-2017 (Nino/BCT, T = 468 months) and 1948-2012 (Walker, T = 780 months); synthetic T = 150-500+",
+    "frequency": "Monthly (climate); per heart beat (cardiovascular); discrete steps (synthetic)",
+    "variables": [
+      {
+        "name": "Nino 3.4 index",
+        "detail": "tropical Pacific sea surface temperature, the ENSO driver"
+      },
+      {
+        "name": "BCT",
+        "detail": "British Columbia land air temperature anomalies"
+      },
+      {
+        "name": "WPAC, CPAC, EPAC, ATL",
+        "detail": "West Pacific surface pressure; Central/East Pacific and tropical Atlantic air temperature anomalies (NCEP/NCAR reanalysis)"
+      },
+      {
+        "name": "B, D, S",
+        "detail": "inter-beat interval (heart rate), diastolic and systolic blood pressure; 13 healthy pregnant women, 600 beats each"
+      },
+      {
+        "name": "Synthetic X1..XN",
+        "detail": "random networks with L = N cross-links, mixed autocorrelation, linear and nonlinear couplings"
+      }
+    ],
+    "sources": [
+      "HadISST Nino 3.4 (ref. 27)",
+      "CRU land temperature (ref. 28)",
+      "NCEP/NCAR reanalysis (NOAA ESRL)",
+      "Riedl et al. 2010 cardiovascular data",
+      "Simulated models (section S6)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Adding variables kills Granger-style power; PCMCI keeps it",
+      "detail": "For Nino(t-2) -> BCT the full-conditioning test (FullCI, like Granger) detects the link in 53% of runs with one distractor Z and 40% with eight extra variables. PCMCI keeps the effect size at about 0.10 and detects it in more than 80% of runs.",
+      "evidence": "Fig. 2A-C, text p. 3-6"
+    },
+    {
+      "headline": "High power even when variables x lags exceed sample size",
+      "detail": "With T = 150 and linear links, FullCI power falls from about 80% (N = 5) to 40% (N = 20) and becomes impossible beyond that. PCMCI keeps high power up to N = 100, and 99% of links have power above 70% at N = 10.",
+      "evidence": "Fig. 5C; ANCOVA tables S9-S12"
+    },
+    {
+      "headline": "False positives stay at the nominal level despite autocorrelation",
+      "detail": "Correlation has very high false-positive rates. The standard PC algorithm lets some strongly autocorrelated links reach 25% false positives. PCMCI's MCI test stays near 5% for both weakly and strongly autocorrelated pairs.",
+      "evidence": "Fig. 5C, section S5.3"
+    },
+    {
+      "headline": "Nonlinear versions work; FullCI breaks down",
+      "detail": "With the GPDC test (T = 250), FullCI cannot control false positives for N >= 10. With CMI (T = 500), FullCI has almost no power. PCMCI has the highest power in both cases, with a slight false-positive inflation for large GPDC networks.",
+      "evidence": "Fig. 5D-E"
+    },
+    {
+      "headline": "Better graph means better causal-effect estimates",
+      "detail": "With N = 20 and T = 150, regressing on the PCMCI-selected parents (CE-PCMCI) gives effect estimates centred on the truth, with detection rates close to knowing the true parents. Univariate regression is nearly unrelated to the true effect, and full-past regression is unbiased but has high variance.",
+      "evidence": "Fig. 6"
+    },
+    {
+      "headline": "Recovers known physical mechanisms in real data",
+      "detail": "Correlation gives fully connected graphs. PCMCI recovers the Walker circulation (EPAC -> CPAC -> WPAC, with EPAC->WPAC correctly mediated) plus the Atlantic bridge, and the physiological chain heart rate -> diastolic -> systolic pressure.",
+      "evidence": "Fig. 4A-B"
+    }
+  ],
+  "contributions": [
+    "A two-stage algorithm, PC1 condition selection followed by the momentary conditional independence (MCI) test, built for highly interdependent, autocorrelated time series.",
+    "A theoretical analysis showing why conditioning on irrelevant variables lowers effect size and power, with a proof that MCI effect size is at least that of full conditioning (section S5.4). Also proofs of consistency and polynomial complexity.",
+    "The design is modular: any conditional independence test can be plugged in (linear ParCorr, nonlinear GPDC, nonparametric CMI), for continuous or discrete data.",
+    "An extensive simulation benchmark against correlation, FullCI/Granger, Lasso, the PC algorithm and CCM, with ANCOVA analyses of how performance depends on N and T.",
+    "A link from causal discovery to causal effect estimation, plus open-source code (Tigramite) and the causeme.net benchmark platform."
+  ],
+  "paper_mindmap": {
+    "label": "PCMCI (2019)",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Causal links in large time series",
+            "note": "Which variables drive which, at what lag, with N in the dozens to hundreds"
+          },
+          {
+            "label": "Why Granger fails here",
+            "note": "High dimension plus autocorrelation means low power; bivariate tests cannot separate common drivers"
+          },
+          {
+            "label": "Goal: high power, controlled FPR",
+            "note": "Detect many true links while keeping false positives at alpha"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Nino -> BC temperature",
+            "note": "1979-2017, T = 468; ground truth known from atmospheric physics"
+          },
+          {
+            "label": "Walker circulation",
+            "note": "1948-2012, T = 780 monthly anomalies, 4 regions"
+          },
+          {
+            "label": "Cardiovascular",
+            "note": "13 women, 600 beats each; heart rate, diastolic, systolic"
+          },
+          {
+            "label": "Synthetic networks",
+            "note": "N = 2-100, 20 random topologies x 100 realisations each"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Time series graph",
+            "note": "Nodes are variables at each lag; links point forward in time"
+          },
+          {
+            "label": "Stage 1: PC1 condition selection",
+            "note": "Iterative tests that drop irrelevant past variables, liberal alpha_PC"
+          },
+          {
+            "label": "Stage 2: MCI test",
+            "note": "Test X(t-tau) -> Y(t) given the parents of Y and the parents of X(t-tau)"
+          },
+          {
+            "label": "Pluggable CI tests",
+            "children": [
+              {
+                "label": "ParCorr",
+                "note": "linear partial correlation"
+              },
+              {
+                "label": "GPDC",
+                "note": "Gaussian-process regression + distance correlation of residuals"
+              },
+              {
+                "label": "CMI",
+                "note": "k-nearest-neighbour conditional mutual information, model-free"
+              }
+            ]
+          },
+          {
+            "label": "Baselines",
+            "note": "Correlation, FullCI (Granger-like VAR), Lasso, PC algorithm, CCM"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Power >80% vs 40% (FullCI)",
+            "note": "Nino example with 8 variables, Fig. 2C"
+          },
+          {
+            "label": "High power up to N = 100",
+            "note": "T = 150, Fig. 5C"
+          },
+          {
+            "label": "FPR near 5% under autocorrelation",
+            "note": "PC algorithm up to 25% for some links"
+          },
+          {
+            "label": "Best in nonlinear settings",
+            "note": "GPDC and CMI implementations, Fig. 5D-E"
+          },
+          {
+            "label": "Sharper causal effect estimates",
+            "note": "CE-PCMCI close to CE-True, Fig. 6"
+          },
+          {
+            "label": "Weak on deterministic chaos",
+            "note": "CCM has more power there but poor FPR control, fig. S18"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "MCI conditioning idea",
+            "note": "Condition on parents of both cause and effect"
+          },
+          {
+            "label": "Theory: effect size, consistency",
+            "note": "MCI >= FullCI effect size; polynomial complexity"
+          },
+          {
+            "label": "Tigramite + causeme.net",
+            "note": "Open code and a benchmark platform"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Causal sufficiency assumed",
+            "note": "No hidden common drivers; addressed later by LPCMCI"
+          },
+          {
+            "label": "No contemporaneous links",
+            "note": "Lag-0 effects not oriented; addressed by PCMCI+"
+          },
+          {
+            "label": "Stationarity required",
+            "note": "Regimes and trends can create spurious links"
+          },
+          {
+            "label": "alpha_PC has no finite-sample theory",
+            "note": "Chosen by AIC or fixed at 0.2"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Irrelevant conditions reduce power",
+            "note": "Higher dimension and explained-away signal"
+          },
+          {
+            "label": "Conditioning on driver's parents fixes autocorrelation",
+            "note": "Makes the test well calibrated"
+          },
+          {
+            "label": "Better graph gives better effects",
+            "note": "Parents form a small sufficient adjustment set"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Illustrative toy with real data",
+            "note": "Nino/BCT plus artificial Z and W variables, 500 realisations"
+          },
+          {
+            "label": "Known-mechanism real cases",
+            "note": "Walker circulation, cardiovascular chain"
+          },
+          {
+            "label": "Factorial simulation study",
+            "children": [
+              {
+                "label": "Vary N and T",
+                "note": "N = 2-100; T = 150, 250, 500 and more"
+              },
+              {
+                "label": "Weak vs strong autocorrelation",
+                "note": "Split at average autocorrelation 0.7"
+              },
+              {
+                "label": "Linear and nonlinear links",
+                "note": "Two nonlinear link types in GPDC/CMI runs"
+              }
+            ]
+          },
+          {
+            "label": "Assumption-violation tests",
+            "note": "Observational noise, sinusoidal trend, deterministic chaos"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Climate anomalies",
+            "note": "Remove mean seasonal cycle; regional averages"
+          },
+          {
+            "label": "Heart data transient cut",
+            "note": "Drop first 300 beats, keep 600"
+          },
+          {
+            "label": "Choose tau_max",
+            "note": "Largest physically plausible lag or last significant correlation lag"
+          }
+        ]
+      },
+      {
+        "label": "Estimation",
+        "children": [
+          {
+            "label": "PC1: iterate p = 0,1,2...",
+            "note": "Test X(t-tau) independent of Y(t) given strongest p parents; remove if p > alpha_PC"
+          },
+          {
+            "label": "alpha_PC by AIC",
+            "note": "Grid {0.1,0.2,0.3,0.4} per variable; 0.2 fixed for GPDC/CMI"
+          },
+          {
+            "label": "MCI test per link",
+            "note": "Conditions: parents of Y(t) minus X, plus p_X strongest parents of X(t-tau)"
+          },
+          {
+            "label": "Optional FDR correction",
+            "note": "Benjamini-Hochberg q-values over all N^2 tau_max tests"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "TPR and FPR per link",
+            "note": "Box plots across links and networks"
+          },
+          {
+            "label": "ANCOVA on N and T",
+            "note": "Tables S9-S12"
+          },
+          {
+            "label": "Runtime comparison",
+            "note": "Seconds to hours, Fig. 5 and S16"
+          },
+          {
+            "label": "Denser networks, longer series",
+            "note": "figs. S4-S7, S9-S13"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Link = rejected MCI independence",
+            "note": "P-values give significance; statistic gives strength"
+          },
+          {
+            "label": "MCI value ranks causal strength",
+            "note": "Normalised, comparable across links"
+          },
+          {
+            "label": "Absent link is more robust claim",
+            "note": "Non-causality needs weaker assumptions"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Frame the problem as a time series graph",
+      "what": "Each variable at each lag (X at t-1, t-2, ... t-tau_max) becomes a node. A causal link X(t-tau) -> Y(t) exists if X(t-tau) is among the direct causes (parents) of Y(t).",
+      "why": "Collapsing time into a single arrow X -> Y hides which lag matters and lets past common drivers confound the analysis. The lagged graph makes time order explicit, so causes always come before effects.",
+      "tools": [
+        "Structural model X_t^j = f_j(parents, noise)"
+      ],
+      "output": "Candidate set of all lagged links up to tau_max"
+    },
+    {
+      "title": "Choose the CI test and tau_max",
+      "what": "Pick a conditional independence test that matches the data: ParCorr for linear, GPDC for nonlinear with additive noise, CMI for almost anything. Set tau_max generously, e.g. the last lag with significant correlation.",
+      "why": "PCMCI is only as good as its test. A linear test misses nonlinear links, while a fully general test loses power on small samples. A tau_max that is too small breaks causal sufficiency (a relevant lag is left out). One that is too large mostly costs runtime.",
+      "tools": [
+        "ParCorr",
+        "GPDC",
+        "CMI (kNN)"
+      ],
+      "output": "Test function plus maximum lag"
+    },
+    {
+      "title": "Stage 1: PC1 condition selection",
+      "what": "For every variable Y, start with all lagged variables as candidate parents. Remove those unconditionally independent of Y (p = 0). Then re-test each one given the strongest 1, 2, 3... remaining candidates, dropping any that become independent. Use a liberal alpha_PC (e.g. 0.2, or picked by AIC).",
+      "why": "This shrinks the conditioning set from N x tau_max variables to a handful that very likely contains the true parents. Testing only the strongest p conditions (instead of all subsets, as in PC) keeps the number of tests small and the tests low-dimensional, so power stays high.",
+      "tools": [
+        "PC-stable variant",
+        "AIC over alpha_PC grid"
+      ],
+      "output": "Small superset of parents for each variable (may include a few false positives)"
+    },
+    {
+      "title": "Stage 2: MCI test of every link",
+      "what": "For each pair and lag, test X(t-tau) independent of Y(t) given (parents of Y) and (parents of X at t-tau). A significant result means a link.",
+      "why": "The parents of Y block indirect paths and common drivers (Markov property). The extra parents of X remove X's own autocorrelation, which would otherwise inflate false positives. This is why MCI stays well calibrated where PC and correlation fail. The value of the statistic also measures causal strength.",
+      "tools": [
+        "MCI statistic",
+        "p_X option (e.g. 3)"
+      ],
+      "output": "p-value and strength for every lagged link"
+    },
+    {
+      "title": "Multiple-testing control (optional)",
+      "what": "Adjust all MCI p-values with the Benjamini-Hochberg false discovery rate procedure, q = min(P m / r, 1) with m = N^2 tau_max.",
+      "why": "With thousands of tests, a 5% level per link still produces many false links overall. FDR control limits the expected share of false discoveries in the final graph.",
+      "tools": [
+        "Benjamini-Hochberg"
+      ],
+      "output": "Final causal graph"
+    },
+    {
+      "title": "Quantify causal effects",
+      "what": "Regress each effect on its PCMCI-estimated parents to estimate linear causal effects (CE-PCMCI), or rank links by MCI value.",
+      "why": "Once you know the right adjustment set, effect estimates are unbiased and have low variance. Univariate regression is biased, and regression on the whole past is unbiased but very noisy.",
+      "tools": [
+        "OLS on parents",
+        "Tigramite causal effects module"
+      ],
+      "output": "Effect sizes and mediation pathways"
+    },
+    {
+      "title": "Benchmark and stress-test",
+      "what": "Compare with correlation, FullCI, Lasso, PC and CCM on simulated networks with known truth. Vary N, T, autocorrelation, nonlinearity, noise, trends and determinism.",
+      "why": "Real data rarely come with a known causal graph. Simulations with known ground truth are the only way to measure true and false positive rates honestly.",
+      "tools": [
+        "Monte Carlo",
+        "ANCOVA"
+      ],
+      "output": "Power/FPR/runtime profiles (Fig. 5, 6)"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Condition only on selected parents (PC1)",
+      "instead_of": "Conditioning on the whole past (FullCI / Granger VAR)",
+      "why": "The whole past contains many irrelevant variables. They add estimation dimension and, if they are driven by the cause, they absorb part of its signal. In the Nino example a single Nino-driven Z cut power from 85% to 53%."
+    },
+    {
+      "choice": "Test only the strongest p conditions per step",
+      "instead_of": "PC algorithm's search over all subsets",
+      "why": "Searching all subsets means the link survives only if it is significant under every subset, so the minimum effect size decides. That removes true links under strong autocorrelation and makes runtime explode. Using the strongest conditions is faster and gives more power."
+    },
+    {
+      "choice": "Add the cause's own parents in the MCI test",
+      "instead_of": "Testing with the effect's parents only",
+      "why": "Autocorrelation in the cause makes standard tests ill-calibrated (too many false positives). Conditioning on its parents removes this memory, so the test behaves as if it compared the independent noise terms."
+    },
+    {
+      "choice": "Liberal alpha_PC (0.1-0.4) as a regularisation knob",
+      "instead_of": "A strict 5% threshold in stage 1",
+      "why": "Stage 1 must not lose any true parent. Missing parents cause false positives later, while a few extra conditions only cost a little power. alpha_PC is therefore treated like a model-selection hyperparameter and tuned by AIC."
+    },
+    {
+      "choice": "Modular CI tests (ParCorr / GPDC / CMI)",
+      "instead_of": "A single parametric model (e.g. linear VAR)",
+      "why": "Real couplings can be nonlinear (as in the heart data). Separating the search logic from the test lets the same algorithm handle linear, nonlinear, continuous or discrete data."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Granger causality and its curse of dimensionality",
+      "plain": "X 'Granger-causes' Y if the past of X improves the prediction of Y beyond Y's own past (and the past of other included variables).",
+      "intuition": "Imagine adding more and more suspects to a line-up to be sure you have the culprit. Each extra suspect makes it harder to single anyone out with the same amount of evidence.",
+      "formula": "Y_t = Σ_τ a_τ Y_{t-τ} + Σ_τ b_τ X_{t-τ} + Σ_τ c_τ Z_{t-τ} + ε_t ;  H0: all b_τ = 0",
+      "in_this_paper": "FullCI is the lag-specific, multivariate version of Granger causality. The paper shows its power collapsing as N grows (80% to 40% from N = 5 to 20 at T = 150). It cannot be estimated once N x tau_max exceeds T."
+    },
+    {
+      "concept": "Conditional independence (CI)",
+      "plain": "X and Y are conditionally independent given Z if, once you know Z, learning X tells you nothing more about Y.",
+      "intuition": "Ice-cream sales and drownings are correlated, but given the temperature they are unrelated: heat drives both.",
+      "formula": "X ⫫ Y | Z  ⇔  p(x, y | z) = p(x | z) p(y | z)",
+      "in_this_paper": "All of PCMCI is a sequence of CI tests. A lagged link is declared when X(t-tau) is not independent of Y(t) given the right conditioning set."
+    },
+    {
+      "concept": "Causal graphs, parents, and the Markov / faithfulness assumptions",
+      "plain": "A causal graph draws arrows from direct causes (parents) to effects. Markov: each variable is independent of its non-descendants given its parents. Faithfulness: the only independencies in the data are those the graph implies (no exact cancellations). Causal sufficiency: no unobserved common drivers.",
+      "intuition": "If you know a person's parents' genes, their grandparents add no further information about their genes. That is the Markov property.",
+      "in_this_paper": "Because the parents are a sufficient conditioning set, PCMCI only needs to find a small set that contains the parents, not the whole past. The causal reading of the output depends on all three assumptions plus stationarity and no contemporaneous effects."
+    },
+    {
+      "concept": "Autocorrelation",
+      "plain": "A series is autocorrelated when today's value is strongly related to yesterday's (long memory, slow movement).",
+      "intuition": "Two slow-moving series, such as two commodity price levels, will often look related just because both drift slowly. Their 'effective' sample size is much smaller than the number of points.",
+      "formula": "X_t = a X_{t-1} + ε_t, with a close to 1 meaning strong autocorrelation",
+      "in_this_paper": "Strong autocorrelation causes both lower power (it explains away the signal) and inflated false positives in naive tests. MCI's conditioning on the cause's parents is designed to fix exactly this."
+    },
+    {
+      "concept": "Effect size, detection power and false positive rate",
+      "plain": "Power is the chance of detecting a link that really exists. The false positive rate (FPR) is the chance of declaring a link that does not exist. Power grows with sample size and effect size and falls with the number of conditioning variables.",
+      "intuition": "A metal detector: power is how often it beeps over real coins, FPR is how often it beeps over bottle caps. A weak signal (small effect size) buried in noise is easy to miss.",
+      "in_this_paper": "The central argument: with T and alpha fixed, power can only be raised by lowering dimension or raising effect size. PCMCI does both."
+    },
+    {
+      "concept": "Partial correlation, GPDC and conditional mutual information",
+      "plain": "Three ways to test CI. Partial correlation (ParCorr) regresses X and Y on Z and correlates the residuals (linear). GPDC uses flexible Gaussian-process regression and then distance correlation (nonlinear, additive noise). CMI measures shared information given Z using nearest neighbours (almost any dependency).",
+      "intuition": "Moving from ParCorr to CMI is like moving from a ruler to a 3D scanner: you can measure more shapes, but you need more data for the same precision.",
+      "formula": "ParCorr = corr(X - E[X|Z], Y - E[Y|Z]);  CMI = I(X;Y|Z) = ∫ p(x,y,z) log[p(x,y|z) / (p(x|z)p(y|z))]",
+      "in_this_paper": "Linear experiments use ParCorr (T = 150), nonlinear ones GPDC (T = 250) and CMI (T = 500). The cardiovascular example uses CMI because the couplings are nonlinear."
+    },
+    {
+      "concept": "False discovery rate (FDR)",
+      "plain": "When you run thousands of tests, FDR control limits the expected proportion of false links among all links you report.",
+      "intuition": "If you flip enough coins, some will land heads ten times in a row. FDR adjusts the bar for 'surprising' upward as the number of flips grows.",
+      "formula": "q = min(P · m / r, 1)",
+      "in_this_paper": "Offered as an optional step over all N^2 tau_max MCI p-values. It was not used in the simulations, which evaluate each link separately."
+    }
+  ],
+  "background_business": {
+    "context": "The paper's applications are climate and physiology, but the problem it solves is common in finance and commodities. Analysts face many interlinked, slow-moving series (prices, inventories, freight, FX, rates, sentiment, weather indices) and only a few hundred monthly or weekly observations. They want to know which series genuinely lead which. The usual tool is bivariate or VAR-based Granger causality (general background). This paper shows that both versions can mislead: bivariate tests flag common-driver artefacts, and large VARs lose the power to see real effects. PCMCI offers a middle way, and it is the method behind several later commodity and macro causal-network studies (general background). Applying it to markets is an extrapolation from this paper. The paper does not test financial data, and market data often violate its stationarity and no-hidden-driver assumptions.",
+    "stakeholders": [
+      {
+        "who": "Commodity traders and strategists",
+        "use": "Screen many candidate leading indicators (e.g. a currency, a freight index, an inventory series) and keep only those with a direct lagged link to the price, not ones that merely share a common driver."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Build sparse causal networks of risk factors to see which shocks propagate to which exposures and with what delay. Use the absence of a link (the more robust result) to argue that a factor is not a transmission channel."
+      },
+      {
+        "who": "Quant researchers / forecasters",
+        "use": "Use the PCMCI-selected parents as a small, interpretable feature set for forecasting models, reducing overfitting compared with throwing all lags into a model."
+      },
+      {
+        "who": "Miners and procurement teams",
+        "use": "Identify which upstream indicators (energy costs, macro demand proxies, exchange rates) causally lead input or output prices, to time hedges and contracts."
+      },
+      {
+        "who": "Climate-risk analysts (agriculture, energy)",
+        "use": "Directly reuse the ENSO-style teleconnection analysis to link climate modes to regional temperatures and, from there, to crop or power-demand exposures."
+      }
+    ],
+    "decisions": [
+      "Which indicators to keep in a monitoring dashboard or forecasting model, and at what lead time.",
+      "Whether an observed co-movement between two markets is a direct transmission or a shared response to a third factor.",
+      "How large a hedge or exposure adjustment to make, using causal effect estimates instead of raw correlations.",
+      "When to distrust a published bivariate Granger result because key common drivers were left out."
+    ]
+  },
+  "walkthrough": "**The dilemma.** Suppose you suspect the El Nino index drives British Columbia temperatures with a two-month lag. Lagged correlation is useless for direction: the two series are correlated at both positive and negative lags. The standard causal step is Granger-style: regress BCT on the past of both series and test the Nino coefficient. The paper calls this FullCI. It finds the link (partial correlation 0.10, P = 0.037), but a sceptic will ask whether some third variable explains it. So you add more variables, and this is where things break. Adding one variable Z that is itself driven by Nino lets Z 'explain away' part of Nino's signal. Detection power drops from 85% to 53%. Adding six more unrelated variables raises the dimension and power falls to 40%. More credibility costs power.\n\n**The key insight.** Causal graph theory says you do not need to condition on everything. The direct causes (parents) of a variable are already a sufficient conditioning set. If you could find that small set first, you would get the protection of a big model with the power of a small one. PCMCI is built on this idea.\n\n**Stage 1, PC1 condition selection.** For each variable Y, start with every lagged variable up to tau_max as a candidate parent. Round p = 0: drop candidates that are not even correlated with Y. Round p = 1: re-test each remaining candidate controlling for the single strongest candidate, and drop any that become independent. Round p = 2: control for the two strongest, and so on until nothing more can be tested. Two design choices matter. First, only the strongest p conditions are used, not every subset as in the classic PC algorithm. This keeps tests low-dimensional and fast. Second, the threshold alpha_PC is deliberately loose (0.1-0.4, tuned by AIC). The aim is to keep all true parents even if a few impostors slip in, because a missing parent causes false links later while an extra one costs only a little power.\n\n**Stage 2, the MCI test.** Now each candidate link X(t-tau) -> Y(t) is tested once, conditioning on two sets: the selected parents of Y, and the selected parents of X at time t-tau. The first set blocks indirect paths and common drivers. The second removes X's own autocorrelation. Without it, a slowly varying X looks 'significant' too often, which is the false-positive inflation seen in the PC algorithm. In effect MCI compares the 'surprise' parts (innovations) of X and Y, which is why its false-positive rate stays near the nominal level. The test statistic (partial correlation or CMI) is also a normalised measure of causal strength, so links can be ranked.\n\n**Why the effect size goes up.** The paper proves that MCI's effect size is never smaller than FullCI's. Removing irrelevant conditions cannot reduce the signal, and it removes the explaining-away caused by variables downstream of the cause. Larger effect size plus fewer dimensions gives more power, which the authors call a better 'causal signal-to-noise ratio'.\n\n**From graph to effects.** With the parents known, a linear causal effect is just a regression of Y on its parents. Simulations show this is far more precise than regressing on everything, and close to the ideal of knowing the true parents.\n\n**What you must assume.** No unobserved common drivers (causal sufficiency), the Markov and faithfulness conditions, stationarity, and no same-time (contemporaneous) causal effects. The later papers in this collection relax the last two: PCMCI+ handles contemporaneous links and LPCMCI handles hidden confounders.",
+  "results_explained": "In the motivating example PCMCI keeps the Nino(t-2) -> BCT effect size at about 0.10 (P = 0.036) whether 2, 3 or 9 variables are included, and detection power stays above 80%. FullCI drops to 53% and then 40% (Fig. 2). PCMCI also correctly estimates a strength of about 0.14 for the three W pairs, whatever their autocorrelation. FullCI gives 0.15, 0.13 and 0.11 for identical couplings, so its estimate shrinks as memory grows.\n\nIn the large linear benchmark (T = 150, Fig. 5C) correlation is unusable: false positives are high, and some true links are detected under 20% of the time even though all couplings are equally strong. This counter-intuitive result is explained in Fig. 6, where univariate effects range from zero to large for identical true effects. FullCI power drops from about 80% at N = 5 to 40% at N = 20, and FullCI cannot be run at all for larger N. Lasso and PC run at any N but are hard to calibrate (they over-control false positives). PC also lets some strongly autocorrelated links reach 25% false positives. PCMCI keeps high power up to N = 100, with almost no gap between weakly and strongly autocorrelated links up to N = 20. Its key advantage over Lasso is in the worst case: at N = 10, 99% of links have power above 70%, while Lasso persistently misses some links.\n\nFor nonlinear data the dimension problem is worse. GPDC-based FullCI loses false-positive control from N = 10, and CMI-based FullCI has almost no power. PCMCI leads in both, though strong nonlinearities remain hard to detect at T = 500 and GPDC shows slight FPR inflation for large networks. Robustness checks: all methods react similarly to observational noise. Noise up to 25% of the dynamical noise SD is harmless, while equal-size noise hurts everyone. PCMCI is robust to sinusoidal trends, where Lasso fails. For purely deterministic chaotic systems CCM has more power, but it has uncontrolled false positives. Runtimes are of the same order as Lasso and PC (seconds to minutes for linear tests; up to hours for CMI with large N).",
+  "limitations": [
+    "Causal sufficiency is the strongest assumption (authors). Any unobserved common driver can create a spurious link. Inferred links should be treated as hypotheses, while absent links are more robust.",
+    "No contemporaneous (same-time-step) causal links are oriented (authors). With coarse sampling (monthly data), many real effects happen within one step. PCMCI+ (Runge 2020) addresses this.",
+    "Stationarity is assumed (authors). Seasonal cycles, regimes or trends must be removed or the sample restricted. An unknown common nonstationarity can produce spurious links.",
+    "Not suited to highly deterministic systems, where conditioning on the driver's past removes almost all information (authors, fig. S18).",
+    "No finite-sample theory for choosing alpha_PC, and the false-positive control of MCI is shown empirically, not proven, for the nonlinear case (authors).",
+    "Reviewer: the ground-truth real-world checks are small (2-4 variables). The large-N evidence is entirely simulated, with fixed equal coupling strengths and sparse random graphs that may be kinder than real economic networks.",
+    "Reviewer: the simulations evaluate each link at 5% without multiple-testing correction. In practical use with N^2 tau_max tests, an FDR step is needed or many false links will appear in absolute numbers.",
+    "Reviewer: for market data (fat tails, volatility clustering, structural breaks), the stationarity and Gaussian-test assumptions of ParCorr are likely violated. Robust or nonparametric tests and regime-splitting (see Regime-PCMCI) would be needed."
+  ],
+  "practical_takeaways": [
+    "Do not trust lagged correlation or bivariate Granger tests to show causal direction among autocorrelated series. Common drivers and memory create spurious links in both directions.",
+    "Adding every possible control to a VAR is not 'safer': it can hide real effects. Select a small set of relevant conditions first, then test.",
+    "Use a loose threshold (alpha_PC around 0.2) in the selection stage and a strict one (e.g. 1-5%, with FDR) in the final MCI stage.",
+    "Match the CI test to the data: ParCorr for roughly linear relations with a few hundred points, GPDC/CMI only when you have enough data (several hundred or more) and expect nonlinearity.",
+    "Remove known nonstationarities (seasonality, trends, regime shifts) before running, and choose tau_max generously since it mainly costs runtime.",
+    "Read the output as a sparse set of hypotheses. A missing link is the stronger statement; a present link still needs domain reasoning about hidden drivers."
+  ],
+  "study_questions": [
+    {
+      "q": "Why did adding the artificial variable Z (driven by Nino) reduce FullCI's power from 85% to 53%, even though Z has no effect on BCT?",
+      "a": "Z carries information about past Nino. Conditioning on Z's past 'explains away' part of Nino's signal, so the partial correlation effect size shrinks and the test loses power. Higher dimension plays only a minor role here."
+    },
+    {
+      "q": "What are the two conditioning sets in the MCI test, and what does each one do?",
+      "a": "The parents of the effect Y(t) block indirect paths and common causes (Markov property). The parents of the cause X(t-tau) remove X's autocorrelation, which keeps false positives at the nominal level and makes the statistic a measure of causal strength."
+    },
+    {
+      "q": "Why is a liberal alpha_PC (e.g. 0.2) used in the PC1 stage rather than 0.05?",
+      "a": "PC1 must keep all true parents. A missing parent leaves a confounding path open and causes false positives in MCI, while a few extra conditions only cost a little power. alpha_PC works as a regularisation hyperparameter, not a significance level."
+    },
+    {
+      "q": "What happens to PCMCI if alpha_PC = 1?",
+      "a": "Nothing is removed in PC1, so every lagged variable is a condition. MCI then becomes FullCI, the Granger-like full-conditioning test, with its low power."
+    },
+    {
+      "q": "In Fig. 6, why is univariate regression (CE-Corr) a poor causal effect estimate while full regression (CE-Full) is unbiased but still weak?",
+      "a": "CE-Corr ignores confounders and mediators, so its values range from zero to large for identical true effects. CE-Full includes a valid adjustment set (the whole past), so it is centred on the truth. But it estimates so many coefficients that the variance is large and the effects are often not significant."
+    },
+    {
+      "q": "Why is the absence of a link a more robust conclusion than the presence of one?",
+      "a": "A link could come from an unobserved common driver, which violates causal sufficiency. A missing link only requires faithfulness and enough test power: if a real mechanism existed it would usually show up as dependence."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "PCMCI",
+      "definition": "PC1 condition selection + Momentary Conditional Independence test (the method of this paper)."
+    },
+    {
+      "term": "MCI",
+      "definition": "Momentary Conditional Independence: CI test of a lagged link given the parents of both the effect and the cause."
+    },
+    {
+      "term": "FullCI",
+      "definition": "Full conditional independence test on the entire past of all variables; a lag-specific multivariate Granger test."
+    },
+    {
+      "term": "CI test",
+      "definition": "Conditional independence test."
+    },
+    {
+      "term": "ParCorr / GPDC / CMI",
+      "definition": "Partial correlation / Gaussian process + distance correlation / conditional mutual information tests."
+    },
+    {
+      "term": "tau_max",
+      "definition": "Maximum time lag considered."
+    },
+    {
+      "term": "alpha_PC",
+      "definition": "Significance threshold used in the PC1 selection stage, effectively a regularisation parameter."
+    },
+    {
+      "term": "CCM",
+      "definition": "Convergent cross mapping, a state-space causality method for deterministic dynamical systems."
+    },
+    {
+      "term": "ENSO / Nino 3.4",
+      "definition": "El Nino Southern Oscillation; Nino 3.4 is a tropical Pacific sea-surface temperature index."
+    },
+    {
+      "term": "FDR",
+      "definition": "False discovery rate (Benjamini-Hochberg)."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Direct extension: PCMCI+ adds discovery and orientation of contemporaneous (lag-0) links, using the same MCI idea."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Extends the MCI conditioning idea to settings with hidden (latent) confounders, dropping the causal sufficiency assumption made here."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Extends PCMCI to regime-dependent causal graphs, addressing the stationarity limitation noted here."
+    },
+    {
+      "file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+      "relation": "Companion perspective (Nature Communications 2019, cited as ref. 2) that reviews causal inference frameworks, uses PCMCI on the Walker circulation and launches causeme.net."
+    },
+    {
+      "file": "DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf",
+      "relation": "Applies PCMCI as the first step (PCMCI followed by causal effect estimation) when estimating long-term causal effects in spatiotemporal systems."
+    },
+    {
+      "file": "Butler_2026_TSCasualDiscovery.pdf",
+      "relation": "Tutorial/review of time series causal discovery that presents PCMCI and LPCMCI among the main constraint-based methods."
+    },
+    {
+      "file": "HUang_etal_2020_CausalDiscovery.pdf",
+      "relation": "Constraint-based causal discovery for nonstationary/heterogeneous data, an alternative approach to the stationarity assumption PCMCI relies on."
+    }
+  ]
+}

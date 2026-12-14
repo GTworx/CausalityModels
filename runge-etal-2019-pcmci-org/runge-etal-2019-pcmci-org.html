@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCMCI: causal discovery in time series - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Causal inference / time series statistics</div>
+  <h1>Detecting and quantifying causal associations in large nonlinear time series datasets</h1>
+  <div class="by">Jakob Runge, Peer Nowack, Marlene Kretschmer, Seth Flaxman, Dino Sejdinovic · Science Advances 5(11), eaau4996 · 2019 · <a href="https://doi.org/10.1126/sciadv.aau4996" style="color:#fff">doi:10.1126/sciadv.aau4996</a></div>
+  <div class="tags"><span class="tag m">PCMCI</span><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Conditional independence testing</span><span class="tag m">Granger causality</span><span class="tag m">Monte Carlo simulation</span><span class="tag m">Causal effect estimation</span><span class="tag">Climate (ENSO, Walker circulation)</span><span class="tag">Cardiovascular physiology</span><span class="tag">Synthetic benchmarks</span><span class="tag">Methodological</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">PCMCI is a two-stage algorithm for finding which time series cause which others, and at what time lag, in datasets with dozens to hundreds of autocorrelated, possibly nonlinear variables. Stage 1 (PC1) keeps only a small set of relevant past drivers for each variable. Stage 2 (MCI) tests each candidate link while controlling for the drivers of both the cause and the effect. In large simulation studies it finds more true links than Granger-style full regressions, Lasso and the standard PC algorithm, while keeping false positives near the chosen 5% level.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How can we reliably detect time-lagged causal links, and estimate their strength, in large, strongly autocorrelated, possibly nonlinear multivariate time series when the sample is only a few hundred observations long?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Detection power</div><div class="v">&gt;80% vs 40%</div><div class=nt>Nino-&gt;BCT link with 8 variables: PCMCI vs FullCI/Granger (Fig. 2C)</div></div><div class="stat"><div class="l">Network size</div><div class="v">N = 2 to 100</div><div class=nt>linear tests with only T = 150 samples, tau_max = 5 (Fig. 5C)</div></div><div class="stat"><div class="l">Worst-case power</div><div class="v">99% of links &gt; 70%</div><div class=nt>PCMCI at N = 10; Lasso misses some links almost always (Fig. 5C)</div></div><div class="stat"><div class="l">False positives</div><div class="v">~5% level</div><div class=nt>held at the nominal 5% even for strongly autocorrelated pairs (Fig. 5C)</div></div><div class="stat"><div class="l">Real data</div><div class="v">T = 468 / 780 / 600</div><div class=nt>ENSO-BC temperature, Walker circulation, 13 heart-rate datasets</div></div><div class="stat"><div class="l">Simulations</div><div class="v">20 networks x 100 runs</div><div class=nt>per network size, linear and nonlinear models (Fig. 5A)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Methodological paper, tested in three ways. (1) A motivating climate example: the monthly Nino 3.4 index and British Columbia land air temperature (BCT), plus artificially generated distractor variables Z and W1-W6, where the true answer (Nino -&gt; BCT, not the reverse) is known from physics. (2) Two small real systems with well-understood mechanisms: the tropical Pacific Walker circulation with an Atlantic link, and heart rate / blood pressure in pregnant women. (3) Large synthetic benchmarks with random networks of N = 2-100 variables that copy real-data problems: autocorrelation, time lags, nonlinearity, observational noise and nonstationarity.</p><div class="var"><b>Period</b><span>Climate: 1979-2017 (Nino/BCT, T = 468 months) and 1948-2012 (Walker, T = 780 months); synthetic T = 150-500+</span></div><div class="var"><b>Frequency</b><span>Monthly (climate); per heart beat (cardiovascular); discrete steps (synthetic)</span></div><div class="var"><b>Nino 3.4 index</b><span>tropical Pacific sea surface temperature, the ENSO driver</span></div><div class="var"><b>BCT</b><span>British Columbia land air temperature anomalies</span></div><div class="var"><b>WPAC, CPAC, EPAC, ATL</b><span>West Pacific surface pressure; Central/East Pacific and tropical Atlantic air temperature anomalies (NCEP/NCAR reanalysis)</span></div><div class="var"><b>B, D, S</b><span>inter-beat interval (heart rate), diastolic and systolic blood pressure; 13 healthy pregnant women, 600 beats each</span></div><div class="var"><b>Synthetic X1..XN</b><span>random networks with L = N cross-links, mixed autocorrelation, linear and nonlinear couplings</span></div><div class="var"><b>Sources</b><span>HadISST Nino 3.4 (ref. 27), CRU land temperature (ref. 28), NCEP/NCAR reanalysis (NOAA ESRL), Riedl et al. 2010 cardiovascular data, Simulated models (section S6)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Adding variables kills Granger-style power; PCMCI keeps it</div><div class="dt">For Nino(t-2) -&gt; BCT the full-conditioning test (FullCI, like Granger) detects the link in 53% of runs with one distractor Z and 40% with eight extra variables. PCMCI keeps the effect size at about 0.10 and detects it in more than 80% of runs.</div><div class=ev>Evidence: Fig. 2A-C, text p. 3-6</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">High power even when variables x lags exceed sample size</div><div class="dt">With T = 150 and linear links, FullCI power falls from about 80% (N = 5) to 40% (N = 20) and becomes impossible beyond that. PCMCI keeps high power up to N = 100, and 99% of links have power above 70% at N = 10.</div><div class=ev>Evidence: Fig. 5C; ANCOVA tables S9-S12</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">False positives stay at the nominal level despite autocorrelation</div><div class="dt">Correlation has very high false-positive rates. The standard PC algorithm lets some strongly autocorrelated links reach 25% false positives. PCMCI&#x27;s MCI test stays near 5% for both weakly and strongly autocorrelated pairs.</div><div class=ev>Evidence: Fig. 5C, section S5.3</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Nonlinear versions work; FullCI breaks down</div><div class="dt">With the GPDC test (T = 250), FullCI cannot control false positives for N &gt;= 10. With CMI (T = 500), FullCI has almost no power. PCMCI has the highest power in both cases, with a slight false-positive inflation for large GPDC networks.</div><div class=ev>Evidence: Fig. 5D-E</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Better graph means better causal-effect estimates</div><div class="dt">With N = 20 and T = 150, regressing on the PCMCI-selected parents (CE-PCMCI) gives effect estimates centred on the truth, with detection rates close to knowing the true parents. Univariate regression is nearly unrelated to the true effect, and full-past regression is unbiased but has high variance.</div><div class=ev>Evidence: Fig. 6</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Recovers known physical mechanisms in real data</div><div class="dt">Correlation gives fully connected graphs. PCMCI recovers the Walker circulation (EPAC -&gt; CPAC -&gt; WPAC, with EPAC-&gt;WPAC correctly mediated) plus the Atlantic bridge, and the physiological chain heart rate -&gt; diastolic -&gt; systolic pressure.</div><div class=ev>Evidence: Fig. 4A-B</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>A two-stage algorithm, PC1 condition selection followed by the momentary conditional independence (MCI) test, built for highly interdependent, autocorrelated time series.</li><li>A theoretical analysis showing why conditioning on irrelevant variables lowers effect size and power, with a proof that MCI effect size is at least that of full conditioning (section S5.4). Also proofs of consistency and polynomial complexity.</li><li>The design is modular: any conditional independence test can be plugged in (linear ParCorr, nonlinear GPDC, nonparametric CMI), for continuous or discrete data.</li><li>An extensive simulation benchmark against correlation, FullCI/Granger, Lasso, the PC algorithm and CCM, with ANCOVA analyses of how performance depends on N and T.</li><li>A link from causal discovery to causal effect estimation, plus open-source code (Tigramite) and the causeme.net benchmark platform.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Do not trust lagged correlation or bivariate Granger tests to show causal direction among autocorrelated series. Common drivers and memory create spurious links in both directions.</li><li>Adding every possible control to a VAR is not &#x27;safer&#x27;: it can hide real effects. Select a small set of relevant conditions first, then test.</li><li>Use a loose threshold (alpha_PC around 0.2) in the selection stage and a strict one (e.g. 1-5%, with FDR) in the final MCI stage.</li><li>Match the CI test to the data: ParCorr for roughly linear relations with a few hundred points, GPDC/CMI only when you have enough data (several hundred or more) and expect nonlinearity.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>In many systems (climate, the human body, markets) you cannot run experiments, so causal claims must come from observed data. The standard tool, Granger causality fitted as one big vector autoregression, runs into a dilemma. To rule out spurious links you must include many possible common drivers, but every extra variable adds parameters and can &quot;explain away&quot; part of the true signal, so real links go undetected. With monthly data over 30 years (a few hundred points) this curse of dimensionality forces analysts back to simple two-variable tests, and those cannot tell a direct effect from a common driver. PCMCI is designed to get out of this dilemma. It became the core of the open-source Tigramite package and the starting point for PCMCI+, LPCMCI and Regime-PCMCI.</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Granger causality and its curse of dimensionality</h4><p><span class="k">In plain words</span>X &#x27;Granger-causes&#x27; Y if the past of X improves the prediction of Y beyond Y&#x27;s own past (and the past of other included variables).</p><p><span class="k">Intuition</span>Imagine adding more and more suspects to a line-up to be sure you have the culprit. Each extra suspect makes it harder to single anyone out with the same amount of evidence.</p><div class="formula">Y_t = Σ_τ a_τ Y_{t-τ} + Σ_τ b_τ X_{t-τ} + Σ_τ c_τ Z_{t-τ} + ε_t ;  H0: all b_τ = 0</div><div class="here"><span class="k">In this paper</span>FullCI is the lag-specific, multivariate version of Granger causality. The paper shows its power collapsing as N grows (80% to 40% from N = 5 to 20 at T = 150). It cannot be estimated once N x tau_max exceeds T.</div></div><div class="card concept"><h4>Conditional independence (CI)</h4><p><span class="k">In plain words</span>X and Y are conditionally independent given Z if, once you know Z, learning X tells you nothing more about Y.</p><p><span class="k">Intuition</span>Ice-cream sales and drownings are correlated, but given the temperature they are unrelated: heat drives both.</p><div class="formula">X ⫫ Y | Z  ⇔  p(x, y | z) = p(x | z) p(y | z)</div><div class="here"><span class="k">In this paper</span>All of PCMCI is a sequence of CI tests. A lagged link is declared when X(t-tau) is not independent of Y(t) given the right conditioning set.</div></div><div class="card concept"><h4>Causal graphs, parents, and the Markov / faithfulness assumptions</h4><p><span class="k">In plain words</span>A causal graph draws arrows from direct causes (parents) to effects. Markov: each variable is independent of its non-descendants given its parents. Faithfulness: the only independencies in the data are those the graph implies (no exact cancellations). Causal sufficiency: no unobserved common drivers.</p><p><span class="k">Intuition</span>If you know a person&#x27;s parents&#x27; genes, their grandparents add no further information about their genes. That is the Markov property.</p><div class="here"><span class="k">In this paper</span>Because the parents are a sufficient conditioning set, PCMCI only needs to find a small set that contains the parents, not the whole past. The causal reading of the output depends on all three assumptions plus stationarity and no contemporaneous effects.</div></div><div class="card concept"><h4>Autocorrelation</h4><p><span class="k">In plain words</span>A series is autocorrelated when today&#x27;s value is strongly related to yesterday&#x27;s (long memory, slow movement).</p><p><span class="k">Intuition</span>Two slow-moving series, such as two commodity price levels, will often look related just because both drift slowly. Their &#x27;effective&#x27; sample size is much smaller than the number of points.</p><div class="formula">X_t = a X_{t-1} + ε_t, with a close to 1 meaning strong autocorrelation</div><div class="here"><span class="k">In this paper</span>Strong autocorrelation causes both lower power (it explains away the signal) and inflated false positives in naive tests. MCI&#x27;s conditioning on the cause&#x27;s parents is designed to fix exactly this.</div></div><div class="card concept"><h4>Effect size, detection power and false positive rate</h4><p><span class="k">In plain words</span>Power is the chance of detecting a link that really exists. The false positive rate (FPR) is the chance of declaring a link that does not exist. Power grows with sample size and effect size and falls with the number of conditioning variables.</p><p><span class="k">Intuition</span>A metal detector: power is how often it beeps over real coins, FPR is how often it beeps over bottle caps. A weak signal (small effect size) buried in noise is easy to miss.</p><div class="here"><span class="k">In this paper</span>The central argument: with T and alpha fixed, power can only be raised by lowering dimension or raising effect size. PCMCI does both.</div></div><div class="card concept"><h4>Partial correlation, GPDC and conditional mutual information</h4><p><span class="k">In plain words</span>Three ways to test CI. Partial correlation (ParCorr) regresses X and Y on Z and correlates the residuals (linear). GPDC uses flexible Gaussian-process regression and then distance correlation (nonlinear, additive noise). CMI measures shared information given Z using nearest neighbours (almost any dependency).</p><p><span class="k">Intuition</span>Moving from ParCorr to CMI is like moving from a ruler to a 3D scanner: you can measure more shapes, but you need more data for the same precision.</p><div class="formula">ParCorr = corr(X - E[X|Z], Y - E[Y|Z]);  CMI = I(X;Y|Z) = ∫ p(x,y,z) log[p(x,y|z) / (p(x|z)p(y|z))]</div><div class="here"><span class="k">In this paper</span>Linear experiments use ParCorr (T = 150), nonlinear ones GPDC (T = 250) and CMI (T = 500). The cardiovascular example uses CMI because the couplings are nonlinear.</div></div><div class="card concept"><h4>False discovery rate (FDR)</h4><p><span class="k">In plain words</span>When you run thousands of tests, FDR control limits the expected proportion of false links among all links you report.</p><p><span class="k">Intuition</span>If you flip enough coins, some will land heads ten times in a row. FDR adjusts the bar for &#x27;surprising&#x27; upward as the number of flips grows.</p><div class="formula">q = min(P · m / r, 1)</div><div class="here"><span class="k">In this paper</span>Offered as an optional step over all N^2 tau_max MCI p-values. It was not used in the simulations, which evaluate each link separately.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>The paper&#x27;s applications are climate and physiology, but the problem it solves is common in finance and commodities. Analysts face many interlinked, slow-moving series (prices, inventories, freight, FX, rates, sentiment, weather indices) and only a few hundred monthly or weekly observations. They want to know which series genuinely lead which. The usual tool is bivariate or VAR-based Granger causality (general background). This paper shows that both versions can mislead: bivariate tests flag common-driver artefacts, and large VARs lose the power to see real effects. PCMCI offers a middle way, and it is the method behind several later commodity and macro causal-network studies (general background). Applying it to markets is an extrapolation from this paper. The paper does not test financial data, and market data often violate its stationarity and no-hidden-driver assumptions.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">C</div><div><b>Commodity traders and strategists</b><span>Screen many candidate leading indicators (e.g. a currency, a freight index, an inventory series) and keep only those with a direct lagged link to the price, not ones that merely share a common driver.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Build sparse causal networks of risk factors to see which shocks propagate to which exposures and with what delay. Use the absence of a link (the more robust result) to argue that a factor is not a transmission channel.</span></div></div><div class="stake"><div class="ico">Q</div><div><b>Quant researchers / forecasters</b><span>Use the PCMCI-selected parents as a small, interpretable feature set for forecasting models, reducing overfitting compared with throwing all lags into a model.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Miners and procurement teams</b><span>Identify which upstream indicators (energy costs, macro demand proxies, exchange rates) causally lead input or output prices, to time hedges and contracts.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Climate-risk analysts (agriculture, energy)</b><span>Directly reuse the ENSO-style teleconnection analysis to link climate modes to regional temperatures and, from there, to crop or power-demand exposures.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which indicators to keep in a monitoring dashboard or forecasting model, and at what lead time.</li><li>Whether an observed co-movement between two markets is a direct transmission or a shared response to a third factor.</li><li>How large a hedge or exposure adjustment to make, using causal effect estimates instead of raw correlations.</li><li>When to distrust a published bivariate Granger result because key common drivers were left out.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Frame the problem as a time series graph</h4><p class="what">Each variable at each lag (X at t-1, t-2, ... t-tau_max) becomes a node. A causal link X(t-tau) -&gt; Y(t) exists if X(t-tau) is among the direct causes (parents) of Y(t).</p><p class="why"><b>Why:</b> Collapsing time into a single arrow X -&gt; Y hides which lag matters and lets past common drivers confound the analysis. The lagged graph makes time order explicit, so causes always come before effects.</p><div class="tools"><span class="chip">Structural model X_t^j = f_j(parents, noise)</span></div><div class="out"><b>Output →</b> Candidate set of all lagged links up to tau_max</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Choose the CI test and tau_max</h4><p class="what">Pick a conditional independence test that matches the data: ParCorr for linear, GPDC for nonlinear with additive noise, CMI for almost anything. Set tau_max generously, e.g. the last lag with significant correlation.</p><p class="why"><b>Why:</b> PCMCI is only as good as its test. A linear test misses nonlinear links, while a fully general test loses power on small samples. A tau_max that is too small breaks causal sufficiency (a relevant lag is left out). One that is too large mostly costs runtime.</p><div class="tools"><span class="chip">ParCorr</span><span class="chip">GPDC</span><span class="chip">CMI (kNN)</span></div><div class="out"><b>Output →</b> Test function plus maximum lag</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Stage 1: PC1 condition selection</h4><p class="what">For every variable Y, start with all lagged variables as candidate parents. Remove those unconditionally independent of Y (p = 0). Then re-test each one given the strongest 1, 2, 3... remaining candidates, dropping any that become independent. Use a liberal alpha_PC (e.g. 0.2, or picked by AIC).</p><p class="why"><b>Why:</b> This shrinks the conditioning set from N x tau_max variables to a handful that very likely contains the true parents. Testing only the strongest p conditions (instead of all subsets, as in PC) keeps the number of tests small and the tests low-dimensional, so power stays high.</p><div class="tools"><span class="chip">PC-stable variant</span><span class="chip">AIC over alpha_PC grid</span></div><div class="out"><b>Output →</b> Small superset of parents for each variable (may include a few false positives)</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Stage 2: MCI test of every link</h4><p class="what">For each pair and lag, test X(t-tau) independent of Y(t) given (parents of Y) and (parents of X at t-tau). A significant result means a link.</p><p class="why"><b>Why:</b> The parents of Y block indirect paths and common drivers (Markov property). The extra parents of X remove X&#x27;s own autocorrelation, which would otherwise inflate false positives. This is why MCI stays well calibrated where PC and correlation fail. The value of the statistic also measures causal strength.</p><div class="tools"><span class="chip">MCI statistic</span><span class="chip">p_X option (e.g. 3)</span></div><div class="out"><b>Output →</b> p-value and strength for every lagged link</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Multiple-testing control (optional)</h4><p class="what">Adjust all MCI p-values with the Benjamini-Hochberg false discovery rate procedure, q = min(P m / r, 1) with m = N^2 tau_max.</p><p class="why"><b>Why:</b> With thousands of tests, a 5% level per link still produces many false links overall. FDR control limits the expected share of false discoveries in the final graph.</p><div class="tools"><span class="chip">Benjamini-Hochberg</span></div><div class="out"><b>Output →</b> Final causal graph</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Quantify causal effects</h4><p class="what">Regress each effect on its PCMCI-estimated parents to estimate linear causal effects (CE-PCMCI), or rank links by MCI value.</p><p class="why"><b>Why:</b> Once you know the right adjustment set, effect estimates are unbiased and have low variance. Univariate regression is biased, and regression on the whole past is unbiased but very noisy.</p><div class="tools"><span class="chip">OLS on parents</span><span class="chip">Tigramite causal effects module</span></div><div class="out"><b>Output →</b> Effect sizes and mediation pathways</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Benchmark and stress-test</h4><p class="what">Compare with correlation, FullCI, Lasso, PC and CCM on simulated networks with known truth. Vary N, T, autocorrelation, nonlinearity, noise, trends and determinism.</p><p class="why"><b>Why:</b> Real data rarely come with a known causal graph. Simulations with known ground truth are the only way to measure true and false positive rates honestly.</p><div class="tools"><span class="chip">Monte Carlo</span><span class="chip">ANCOVA</span></div><div class="out"><b>Output →</b> Power/FPR/runtime profiles (Fig. 5, 6)</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Condition only on selected parents (PC1)</td><td>Conditioning on the whole past (FullCI / Granger VAR)</td><td>The whole past contains many irrelevant variables. They add estimation dimension and, if they are driven by the cause, they absorb part of its signal. In the Nino example a single Nino-driven Z cut power from 85% to 53%.</td></tr><tr><td>Test only the strongest p conditions per step</td><td>PC algorithm&#x27;s search over all subsets</td><td>Searching all subsets means the link survives only if it is significant under every subset, so the minimum effect size decides. That removes true links under strong autocorrelation and makes runtime explode. Using the strongest conditions is faster and gives more power.</td></tr><tr><td>Add the cause&#x27;s own parents in the MCI test</td><td>Testing with the effect&#x27;s parents only</td><td>Autocorrelation in the cause makes standard tests ill-calibrated (too many false positives). Conditioning on its parents removes this memory, so the test behaves as if it compared the independent noise terms.</td></tr><tr><td>Liberal alpha_PC (0.1-0.4) as a regularisation knob</td><td>A strict 5% threshold in stage 1</td><td>Stage 1 must not lose any true parent. Missing parents cause false positives later, while a few extra conditions only cost a little power. alpha_PC is therefore treated like a model-selection hyperparameter and tuned by AIC.</td></tr><tr><td>Modular CI tests (ParCorr / GPDC / CMI)</td><td>A single parametric model (e.g. linear VAR)</td><td>Real couplings can be nonlinear (as in the heart data). Separating the search logic from the test lets the same algorithm handle linear, nonlinear, continuous or discrete data.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>The dilemma.</b> Suppose you suspect the El Nino index drives British Columbia temperatures with a two-month lag. Lagged correlation is useless for direction: the two series are correlated at both positive and negative lags. The standard causal step is Granger-style: regress BCT on the past of both series and test the Nino coefficient. The paper calls this FullCI. It finds the link (partial correlation 0.10, P = 0.037), but a sceptic will ask whether some third variable explains it. So you add more variables, and this is where things break. Adding one variable Z that is itself driven by Nino lets Z &#x27;explain away&#x27; part of Nino&#x27;s signal. Detection power drops from 85% to 53%. Adding six more unrelated variables raises the dimension and power falls to 40%. More credibility costs power.</p><p><b>The key insight.</b> Causal graph theory says you do not need to condition on everything. The direct causes (parents) of a variable are already a sufficient conditioning set. If you could find that small set first, you would get the protection of a big model with the power of a small one. PCMCI is built on this idea.</p><p><b>Stage 1, PC1 condition selection.</b> For each variable Y, start with every lagged variable up to tau_max as a candidate parent. Round p = 0: drop candidates that are not even correlated with Y. Round p = 1: re-test each remaining candidate controlling for the single strongest candidate, and drop any that become independent. Round p = 2: control for the two strongest, and so on until nothing more can be tested. Two design choices matter. First, only the strongest p conditions are used, not every subset as in the classic PC algorithm. This keeps tests low-dimensional and fast. Second, the threshold alpha_PC is deliberately loose (0.1-0.4, tuned by AIC). The aim is to keep all true parents even if a few impostors slip in, because a missing parent causes false links later while an extra one costs only a little power.</p><p><b>Stage 2, the MCI test.</b> Now each candidate link X(t-tau) -&gt; Y(t) is tested once, conditioning on two sets: the selected parents of Y, and the selected parents of X at time t-tau. The first set blocks indirect paths and common drivers. The second removes X&#x27;s own autocorrelation. Without it, a slowly varying X looks &#x27;significant&#x27; too often, which is the false-positive inflation seen in the PC algorithm. In effect MCI compares the &#x27;surprise&#x27; parts (innovations) of X and Y, which is why its false-positive rate stays near the nominal level. The test statistic (partial correlation or CMI) is also a normalised measure of causal strength, so links can be ranked.</p><p><b>Why the effect size goes up.</b> The paper proves that MCI&#x27;s effect size is never smaller than FullCI&#x27;s. Removing irrelevant conditions cannot reduce the signal, and it removes the explaining-away caused by variables downstream of the cause. Larger effect size plus fewer dimensions gives more power, which the authors call a better &#x27;causal signal-to-noise ratio&#x27;.</p><p><b>From graph to effects.</b> With the parents known, a linear causal effect is just a regression of Y on its parents. Simulations show this is far more precise than regressing on everything, and close to the ideal of knowing the true parents.</p><p><b>What you must assume.</b> No unobserved common drivers (causal sufficiency), the Markov and faithfulness conditions, stationarity, and no same-time (contemporaneous) causal effects. The later papers in this collection relax the last two: PCMCI+ handles contemporaneous links and LPCMCI handles hidden confounders.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p>In the motivating example PCMCI keeps the Nino(t-2) -&gt; BCT effect size at about 0.10 (P = 0.036) whether 2, 3 or 9 variables are included, and detection power stays above 80%. FullCI drops to 53% and then 40% (Fig. 2). PCMCI also correctly estimates a strength of about 0.14 for the three W pairs, whatever their autocorrelation. FullCI gives 0.15, 0.13 and 0.11 for identical couplings, so its estimate shrinks as memory grows.</p><p>In the large linear benchmark (T = 150, Fig. 5C) correlation is unusable: false positives are high, and some true links are detected under 20% of the time even though all couplings are equally strong. This counter-intuitive result is explained in Fig. 6, where univariate effects range from zero to large for identical true effects. FullCI power drops from about 80% at N = 5 to 40% at N = 20, and FullCI cannot be run at all for larger N. Lasso and PC run at any N but are hard to calibrate (they over-control false positives). PC also lets some strongly autocorrelated links reach 25% false positives. PCMCI keeps high power up to N = 100, with almost no gap between weakly and strongly autocorrelated links up to N = 20. Its key advantage over Lasso is in the worst case: at N = 10, 99% of links have power above 70%, while Lasso persistently misses some links.</p><p>For nonlinear data the dimension problem is worse. GPDC-based FullCI loses false-positive control from N = 10, and CMI-based FullCI has almost no power. PCMCI leads in both, though strong nonlinearities remain hard to detect at T = 500 and GPDC shows slight FPR inflation for large networks. Robustness checks: all methods react similarly to observational noise. Noise up to 25% of the dynamical noise SD is harmless, while equal-size noise hurts everyone. PCMCI is robust to sinusoidal trends, where Lasso fails. For purely deterministic chaotic systems CCM has more power, but it has uncontrolled false positives. Runtimes are of the same order as Lasso and PC (seconds to minutes for linear tests; up to hours for CMI with large N).</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Causal sufficiency is the strongest assumption (authors). Any unobserved common driver can create a spurious link. Inferred links should be treated as hypotheses, while absent links are more robust.</li><li>No contemporaneous (same-time-step) causal links are oriented (authors). With coarse sampling (monthly data), many real effects happen within one step. PCMCI+ (Runge 2020) addresses this.</li><li>Stationarity is assumed (authors). Seasonal cycles, regimes or trends must be removed or the sample restricted. An unknown common nonstationarity can produce spurious links.</li><li>Not suited to highly deterministic systems, where conditioning on the driver&#x27;s past removes almost all information (authors, fig. S18).</li><li>No finite-sample theory for choosing alpha_PC, and the false-positive control of MCI is shown empirically, not proven, for the nonlinear case (authors).</li><li>Reviewer: the ground-truth real-world checks are small (2-4 variables). The large-N evidence is entirely simulated, with fixed equal coupling strengths and sparse random graphs that may be kinder than real economic networks.</li><li>Reviewer: the simulations evaluate each link at 5% without multiple-testing correction. In practical use with N^2 tau_max tests, an FDR step is needed or many false links will appear in absolute numbers.</li><li>Reviewer: for market data (fat tails, volatility clustering, structural breaks), the stationarity and Gaussian-test assumptions of ParCorr are likely violated. Robust or nonparametric tests and regime-splitting (see Regime-PCMCI) would be needed.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Do not trust lagged correlation or bivariate Granger tests to show causal direction among autocorrelated series. Common drivers and memory create spurious links in both directions.</li><li>Adding every possible control to a VAR is not &#x27;safer&#x27;: it can hide real effects. Select a small set of relevant conditions first, then test.</li><li>Use a loose threshold (alpha_PC around 0.2) in the selection stage and a strict one (e.g. 1-5%, with FDR) in the final MCI stage.</li><li>Match the CI test to the data: ParCorr for roughly linear relations with a few hundred points, GPDC/CMI only when you have enough data (several hundred or more) and expect nonlinearity.</li><li>Remove known nonstationarities (seasonality, trends, regime shifts) before running, and choose tau_max generously since it mainly costs runtime.</li><li>Read the output as a sparse set of hypotheses. A missing link is the stronger statement; a present link still needs domain reasoning about hidden drivers.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why did adding the artificial variable Z (driven by Nino) reduce FullCI&#x27;s power from 85% to 53%, even though Z has no effect on BCT?</summary><div><p>Z carries information about past Nino. Conditioning on Z&#x27;s past &#x27;explains away&#x27; part of Nino&#x27;s signal, so the partial correlation effect size shrinks and the test loses power. Higher dimension plays only a minor role here.</p></div></details><details class="qa"><summary>What are the two conditioning sets in the MCI test, and what does each one do?</summary><div><p>The parents of the effect Y(t) block indirect paths and common causes (Markov property). The parents of the cause X(t-tau) remove X&#x27;s autocorrelation, which keeps false positives at the nominal level and makes the statistic a measure of causal strength.</p></div></details><details class="qa"><summary>Why is a liberal alpha_PC (e.g. 0.2) used in the PC1 stage rather than 0.05?</summary><div><p>PC1 must keep all true parents. A missing parent leaves a confounding path open and causes false positives in MCI, while a few extra conditions only cost a little power. alpha_PC works as a regularisation hyperparameter, not a significance level.</p></div></details><details class="qa"><summary>What happens to PCMCI if alpha_PC = 1?</summary><div><p>Nothing is removed in PC1, so every lagged variable is a condition. MCI then becomes FullCI, the Granger-like full-conditioning test, with its low power.</p></div></details><details class="qa"><summary>In Fig. 6, why is univariate regression (CE-Corr) a poor causal effect estimate while full regression (CE-Full) is unbiased but still weak?</summary><div><p>CE-Corr ignores confounders and mediators, so its values range from zero to large for identical true effects. CE-Full includes a valid adjustment set (the whole past), so it is centred on the truth. But it estimates so many coefficients that the variance is large and the effects are often not significant.</p></div></details><details class="qa"><summary>Why is the absence of a link a more robust conclusion than the presence of one?</summary><div><p>A link could come from an unobserved common driver, which violates causal sufficiency. A missing link only requires faithfulness and enough test power: if a real mechanism existed it would usually show up as dependence.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>PCMCI</b> - PC1 condition selection + Momentary Conditional Independence test (the method of this paper).</div><div><b>MCI</b> - Momentary Conditional Independence: CI test of a lagged link given the parents of both the effect and the cause.</div><div><b>FullCI</b> - Full conditional independence test on the entire past of all variables; a lag-specific multivariate Granger test.</div><div><b>CI test</b> - Conditional independence test.</div><div><b>ParCorr / GPDC / CMI</b> - Partial correlation / Gaussian process + distance correlation / conditional mutual information tests.</div><div><b>tau_max</b> - Maximum time lag considered.</div><div><b>alpha_PC</b> - Significance threshold used in the PC1 selection stage, effectively a regularisation parameter.</div><div><b>CCM</b> - Convergent cross mapping, a state-space causality method for deterministic dynamical systems.</div><div><b>ENSO / Nino 3.4</b> - El Nino Southern Oscillation; Nino 3.4 is a tropical Pacific sea-surface temperature index.</div><div><b>FDR</b> - False discovery rate (Benjamini-Hochberg).</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - Direct extension: PCMCI+ adds discovery and orientation of contemporaneous (lag-0) links, using the same MCI idea.</li><li><a href="../gerhardus-runge-2020-lpcmci/gerhardus-runge-2020-lpcmci.html">Gerhardus_Runge_2020_LPCMCI</a> - Extends the MCI conditioning idea to settings with hidden (latent) confounders, dropping the causal sufficiency assumption made here.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Extends PCMCI to regime-dependent causal graphs, addressing the stationarity limitation noted here.</li><li><a href="../runge-etal-2019-syntheticbenchmarking/runge-etal-2019-syntheticbenchmarking.html">Runge_etal_2019_SyntheticBenchmarking</a> - Companion perspective (Nature Communications 2019, cited as ref. 2) that reviews causal inference frameworks, uses PCMCI on the Walker circulation and launches causeme.net.</li><li><a href="../debeirerunge-2025-uncertaintyforlongtermcausaleffects/debeirerunge-2025-uncertaintyforlongtermcausaleffects.html">DebeireRunge_2025_uncertaintyForlongtermcausaleffects</a> - Applies PCMCI as the first step (PCMCI followed by causal effect estimation) when estimating long-term causal effects in spatiotemporal systems.</li><li><a href="../butler-2026-tscasualdiscovery/butler-2026-tscasualdiscovery.html">Butler_2026_TSCasualDiscovery</a> - Tutorial/review of time series causal discovery that presents PCMCI and LPCMCI among the main constraint-based methods.</li><li><a href="../huang-etal-2020-causaldiscovery/huang-etal-2020-causaldiscovery.html">HUang_etal_2020_CausalDiscovery</a> - Constraint-based causal discovery for nonstationary/heterogeneous data, an alternative approach to the stationarity assumption PCMCI relies on.</li></ul></div></section>
+<footer><div class="wrap">Source: Runge_etal_2019_PCMCI_org.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "PCMCI (2019)", "children": [{"label": "Question", "children": [{"label": "Causal links in large time series", "note": "Which variables drive which, at what lag, with N in the dozens to hundreds"}, {"label": "Why Granger fails here", "note": "High dimension plus autocorrelation means low power; bivariate tests cannot separate common drivers"}, {"label": "Goal: high power, controlled FPR", "note": "Detect many true links while keeping false positives at alpha"}]}, {"label": "Data", "children": [{"label": "Nino -> BC temperature", "note": "1979-2017, T = 468; ground truth known from atmospheric physics"}, {"label": "Walker circulation", "note": "1948-2012, T = 780 monthly anomalies, 4 regions"}, {"label": "Cardiovascular", "note": "13 women, 600 beats each; heart rate, diastolic, systolic"}, {"label": "Synthetic networks", "note": "N = 2-100, 20 random topologies x 100 realisations each"}]}, {"label": "Methods", "children": [{"label": "Time series graph", "note": "Nodes are variables at each lag; links point forward in time"}, {"label": "Stage 1: PC1 condition selection", "note": "Iterative tests that drop irrelevant past variables, liberal alpha_PC"}, {"label": "Stage 2: MCI test", "note": "Test X(t-tau) -> Y(t) given the parents of Y and the parents of X(t-tau)"}, {"label": "Pluggable CI tests", "children": [{"label": "ParCorr", "note": "linear partial correlation"}, {"label": "GPDC", "note": "Gaussian-process regression + distance correlation of residuals"}, {"label": "CMI", "note": "k-nearest-neighbour conditional mutual information, model-free"}]}, {"label": "Baselines", "note": "Correlation, FullCI (Granger-like VAR), Lasso, PC algorithm, CCM"}]}, {"label": "Findings", "children": [{"label": "Power >80% vs 40% (FullCI)", "note": "Nino example with 8 variables, Fig. 2C"}, {"label": "High power up to N = 100", "note": "T = 150, Fig. 5C"}, {"label": "FPR near 5% under autocorrelation", "note": "PC algorithm up to 25% for some links"}, {"label": "Best in nonlinear settings", "note": "GPDC and CMI implementations, Fig. 5D-E"}, {"label": "Sharper causal effect estimates", "note": "CE-PCMCI close to CE-True, Fig. 6"}, {"label": "Weak on deterministic chaos", "note": "CCM has more power there but poor FPR control, fig. S18"}]}, {"label": "Contributions", "children": [{"label": "MCI conditioning idea", "note": "Condition on parents of both cause and effect"}, {"label": "Theory: effect size, consistency", "note": "MCI >= FullCI effect size; polynomial complexity"}, {"label": "Tigramite + causeme.net", "note": "Open code and a benchmark platform"}]}, {"label": "Limitations", "children": [{"label": "Causal sufficiency assumed", "note": "No hidden common drivers; addressed later by LPCMCI"}, {"label": "No contemporaneous links", "note": "Lag-0 effects not oriented; addressed by PCMCI+"}, {"label": "Stationarity required", "note": "Regimes and trends can create spurious links"}, {"label": "alpha_PC has no finite-sample theory", "note": "Chosen by AIC or fixed at 0.2"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Irrelevant conditions reduce power", "note": "Higher dimension and explained-away signal"}, {"label": "Conditioning on driver's parents fixes autocorrelation", "note": "Makes the test well calibrated"}, {"label": "Better graph gives better effects", "note": "Parents form a small sufficient adjustment set"}]}, {"label": "Research design", "children": [{"label": "Illustrative toy with real data", "note": "Nino/BCT plus artificial Z and W variables, 500 realisations"}, {"label": "Known-mechanism real cases", "note": "Walker circulation, cardiovascular chain"}, {"label": "Factorial simulation study", "children": [{"label": "Vary N and T", "note": "N = 2-100; T = 150, 250, 500 and more"}, {"label": "Weak vs strong autocorrelation", "note": "Split at average autocorrelation 0.7"}, {"label": "Linear and nonlinear links", "note": "Two nonlinear link types in GPDC/CMI runs"}]}, {"label": "Assumption-violation tests", "note": "Observational noise, sinusoidal trend, deterministic chaos"}]}, {"label": "Data preparation", "children": [{"label": "Climate anomalies", "note": "Remove mean seasonal cycle; regional averages"}, {"label": "Heart data transient cut", "note": "Drop first 300 beats, keep 600"}, {"label": "Choose tau_max", "note": "Largest physically plausible lag or last significant correlation lag"}]}, {"label": "Estimation", "children": [{"label": "PC1: iterate p = 0,1,2...", "note": "Test X(t-tau) independent of Y(t) given strongest p parents; remove if p > alpha_PC"}, {"label": "alpha_PC by AIC", "note": "Grid {0.1,0.2,0.3,0.4} per variable; 0.2 fixed for GPDC/CMI"}, {"label": "MCI test per link", "note": "Conditions: parents of Y(t) minus X, plus p_X strongest parents of X(t-tau)"}, {"label": "Optional FDR correction", "note": "Benjamini-Hochberg q-values over all N^2 tau_max tests"}]}, {"label": "Validation & robustness", "children": [{"label": "TPR and FPR per link", "note": "Box plots across links and networks"}, {"label": "ANCOVA on N and T", "note": "Tables S9-S12"}, {"label": "Runtime comparison", "note": "Seconds to hours, Fig. 5 and S16"}, {"label": "Denser networks, longer series", "note": "figs. S4-S7, S9-S13"}]}, {"label": "Inference & interpretation", "children": [{"label": "Link = rejected MCI independence", "note": "P-values give significance; statistic gives strength"}, {"label": "MCI value ranks causal strength", "note": "Normalised, comparable across links"}, {"label": "Absent link is more robust claim", "note": "Non-causality needs weaker assumptions"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'runge-etal-2019-pcmci-org-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'runge-etal-2019-pcmci-org-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

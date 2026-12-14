@@ -1,0 +1,762 @@
+{
+  "meta": {
+    "title": "Explainable Causal Deep Learning for Cryptocurrency Trading: A Holistic Framework Integrating Causal Inference, Deep Time-Series Prediction, and Institutional Risk Management",
+    "short_title": "Causal-LSTM crypto trading",
+    "authors": [
+      "Pradhyumn Nair",
+      "Oluwasola Smith"
+    ],
+    "year": 2026,
+    "venue": "2026 Second International Conference on Advances in Computer Science, Electrical, Electronics, and Communication Technologies (CE2CT), IEEE, pp. 248-255",
+    "doi": "10.1109/CE2CT68422.2026.11756048",
+    "source_file": "Nair_2026_ExplainableCausalDL.pdf",
+    "field": "Applied machine learning in finance",
+    "method_tags": [
+      "Causal effect estimation",
+      "Constraint-based causal discovery",
+      "Score-based causal discovery",
+      "Deep learning",
+      "Explainable AI",
+      "Machine learning forecasting"
+    ],
+    "domain_tags": [
+      "Cryptocurrency",
+      "Bitcoin",
+      "Ethereum",
+      "Trading systems"
+    ],
+    "paper_type": "Applied ML"
+  },
+  "tldr": "The authors build an eight-module crypto trading system that first uses causal tools (a consensus of four causal-discovery algorithms plus Double Machine Learning) to keep only 30 of 63 candidate features that appear to genuinely drive weekly Bitcoin and Ethereum returns, and then feeds those features to an attention-equipped LSTM that forecasts the next 7 days. In an expanding-window backtest they report an 86.61% directional win rate at the 1-week horizon versus 46-66% for four re-implemented literature baselines, and every forecast comes with a feature-by-feature BULLISH/BEARISH explanation.",
+  "research_question": "Can filtering features through causal inference (causal discovery + Double Machine Learning) before training a deep LSTM produce weekly crypto price forecasts that are both more accurate and explainable than correlation-based machine-learning models?",
+  "why_it_matters": "Most ML trading models are black boxes that learn correlations, which can break the moment market conditions change and which regulators, risk committees and traders find hard to trust. If one could show which inputs actually *cause* price moves (exchange flows, network health, sentiment) and use only those, the model should be more robust and each trade could be justified in plain language. Crypto is a good test bed because rich free data exist (on-chain metrics, sentiment, macro), the market is volatile, and explainability is increasingly demanded by institutions entering the asset class (source: Nair_2026_ExplainableCausalDL.pdf, Sections I-II).",
+  "at_a_glance": [
+    {
+      "label": "1-week win rate",
+      "value": "86.61%",
+      "note": "Causal-LSTM, BTC+ETH combined (Table II)"
+    },
+    {
+      "label": "Best baseline",
+      "value": "65.75%",
+      "note": "Simple LSTM of McNally et al.; gap +20.86 pp (Table II)"
+    },
+    {
+      "label": "Avg. error (1 week)",
+      "value": "2.64%",
+      "note": "vs 5.62-8.71% for baselines; RMSE 3.48% (Table IV)"
+    },
+    {
+      "label": "Features",
+      "value": "63 -> 30",
+      "note": "six free data categories; 30 pass DML filter p<0.05, |θ|>0.05"
+    },
+    {
+      "label": "Overall win rate",
+      "value": "84.03%",
+      "note": "all horizons 1-4 weeks, both assets (Table III)"
+    },
+    {
+      "label": "Sharpe ratio",
+      "value": "1.35",
+      "note": "abstract only, before transaction costs"
+    }
+  ],
+  "data": {
+    "description": "Daily-aligned data for Bitcoin (BTC) and Ethereum (ETH) from six free sources covering six feature categories: price (OHLCV), on-chain metrics, network metrics, market sentiment, technical indicators and macro indicators - 63 features in total. Free sources were chosen deliberately to make the system reproducible and cheap. The exact start and end dates and the number of weekly test predictions are not reported; the worked example trade is dated 7 Aug 2025 with BTC near $117,500 (Table I), so the sample extends at least into mid-2025.",
+    "period": "Not stated in the paper (example trade dated 2025-08-07, Table I)",
+    "frequency": "Price data available at 1h, 4h and 1d; features aligned to daily close; forecasts for 1-4 week horizons",
+    "variables": [
+      {
+        "name": "Price data",
+        "detail": "OHLCV from Yahoo Finance"
+      },
+      {
+        "name": "On-chain metrics",
+        "detail": "CoinMetrics Community API: exchange net flows, realized cap, MVRV ratio, SOPR, active addresses"
+      },
+      {
+        "name": "Network metrics",
+        "detail": "Blockchain.com: hash rate, mining difficulty, block production, miner revenue"
+      },
+      {
+        "name": "Sentiment",
+        "detail": "Alternative.me: Fear & Greed Index, social volume"
+      },
+      {
+        "name": "Technical indicators",
+        "detail": "TA-Lib, 50+ indicators e.g. RSI, MACD, Bollinger Bands, moving averages"
+      },
+      {
+        "name": "Macro indicators",
+        "detail": "FRED: DXY (dollar index), VIX, Treasury yields, other economic indicators"
+      },
+      {
+        "name": "Target",
+        "detail": "Multi-horizon price change; main focus 7-day (1-week) ahead"
+      }
+    ],
+    "sources": [
+      "Yahoo Finance",
+      "CoinMetrics Community API",
+      "Blockchain.com",
+      "Alternative.me",
+      "TA-Lib (computed)",
+      "FRED"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Causal-LSTM wins 86.61% of 1-week direction calls",
+      "detail": "On BTC and ETH combined, the Causal-LSTM correctly predicts the 7-day direction 86.61% of the time with 2.64% average error, versus 65.75% (Simple LSTM), 60.27% (Random Forest), 51.37% (CNN-LSTM ensemble) and 46.58% (Fischer & Krauss LSTM) - an improvement of 20.86 to 40.03 percentage points.",
+      "evidence": "Table II"
+    },
+    {
+      "headline": "Forecast errors are 2.1-3.3 times smaller than baselines",
+      "detail": "Average error 2.64% and RMSE 3.48% for the Causal-LSTM, against average errors of 5.62-8.71% and RMSE of 7.03-10.42% for the baselines.",
+      "evidence": "Table IV"
+    },
+    {
+      "headline": "High win rates hold across 1-4 week horizons",
+      "detail": "Per-asset win rates range from 72.86% (BTC, 3 weeks) to 93.65% (ETH, 4 weeks); ETH is consistently easier than BTC at 1 week (90.48% vs 75.00%). Overall across horizons and assets: 84.03% win rate, 2.73% average error, 3.46% RMSE.",
+      "evidence": "Table III"
+    },
+    {
+      "headline": "Three causal pathways drive returns",
+      "detail": "DML estimates: exchange net flow and SOPR have a negative effect on 1-, 5- and 21-day returns (θ = -0.15, p < 0.001); active addresses and hash rate a positive effect on 5- and 21-day returns (θ = +0.12, p < 0.001); sentiment (Fear & Greed) a moderate positive effect on 1- and 5-day returns (θ = +0.06, p < 0.05).",
+      "evidence": "Section III-C.4, Fig. 3"
+    },
+    {
+      "headline": "On-chain and technical data both matter",
+      "detail": "Ablation: removing on-chain metrics drops the win rate to 68%, removing technical indicators to 71%. Hyperparameter variations (50+ combinations) keep win rates at 84-88%; 5-fold CV gives 85.2% mean (s.d. 2.1%).",
+      "evidence": "Section IV-C"
+    }
+  ],
+  "contributions": [
+    "A two-stage hybrid that uses causal inference (multi-algorithm discovery + Double Machine Learning) as a feature filter in front of a deep LSTM forecaster, rather than feeding all correlated features to the network.",
+    "A consensus causal-discovery step that runs PC, GES, LiNGAM and a pgmpy Bayesian network in parallel and keeps edges found by at least 2 of 4 algorithms.",
+    "A fully free-data pipeline (63 features from six public APIs) intended to make institutional-style crypto research reproducible.",
+    "An explainability engine that reports, for each forecast, which on-chain and technical factors pushed it BULLISH or BEARISH, plus a Black-Litterman layer that turns forecasts into portfolio 'views'.",
+    "A comparison against four re-implemented literature baselines under one expanding-window protocol on the same data."
+  ],
+  "paper_mindmap": {
+    "label": "Causal-LSTM crypto trading",
+    "note": "Nair & Smith 2026, IEEE CE2CT",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Correlation vs causation",
+            "note": "Black-box ML finds correlations that may not be real drivers"
+          },
+          {
+            "label": "Accuracy plus explainability",
+            "note": "Can causal filtering improve accuracy AND give per-trade reasons?"
+          },
+          {
+            "label": "Weekly BTC/ETH forecasts",
+            "note": "Main horizon 7 days; also 2-4 weeks"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "63 features, six categories",
+            "children": [
+              {
+                "label": "Price & technicals",
+                "note": "Yahoo Finance OHLCV; TA-Lib 50+ indicators"
+              },
+              {
+                "label": "On-chain & network",
+                "note": "CoinMetrics, Blockchain.com: flows, SOPR, hash rate"
+              },
+              {
+                "label": "Sentiment & macro",
+                "note": "Fear & Greed index; FRED DXY, VIX, yields"
+              }
+            ]
+          },
+          {
+            "label": "Free APIs only",
+            "note": "Cost and reproducibility argument"
+          },
+          {
+            "label": "Preprocessing",
+            "note": "Winsorise 1/99%, z-clip ±3σ, differencing, scaling"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Causal discovery consensus",
+            "note": "PC, GES, LiNGAM, pgmpy BN; edge kept if ≥2 agree, strength ≥0.1"
+          },
+          {
+            "label": "Double Machine Learning",
+            "note": "Random-forest nuisance models, 5-fold cross-fitting, bootstrap CIs"
+          },
+          {
+            "label": "Feature filter 63 -> 30",
+            "note": "Keep p<0.05 and |θ|>0.05"
+          },
+          {
+            "label": "LSTM forecasters",
+            "children": [
+              {
+                "label": "Short-term 128-64",
+                "note": "168 steps, dropout 0.2"
+              },
+              {
+                "label": "Medium-term 256-128",
+                "note": "4-hour model, dropout 0.3"
+              },
+              {
+                "label": "Weekly 512-256 + attention",
+                "note": "90 days history, dropout 0.3"
+              }
+            ]
+          },
+          {
+            "label": "Expanding-window backtest",
+            "note": "90-day start, +7 days per step"
+          },
+          {
+            "label": "Black-Litterman portfolio",
+            "note": "Forecasts become views Q; τ = 0.025"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "86.61% 1-week win rate",
+            "note": "vs 46.58-65.75% for baselines (Table II)"
+          },
+          {
+            "label": "2.64% average error",
+            "note": "2.1-3.3x lower than baselines (Table IV)"
+          },
+          {
+            "label": "84.03% across 1-4 weeks",
+            "note": "BTC 72.86-92.06%, ETH 84.42-93.65% (Table III)"
+          },
+          {
+            "label": "Causal pathways",
+            "children": [
+              {
+                "label": "Exchange flows, SOPR: negative",
+                "note": "θ = -0.15, p<0.001"
+              },
+              {
+                "label": "Network health: positive",
+                "note": "θ = +0.12, p<0.001"
+              },
+              {
+                "label": "Sentiment: mild positive",
+                "note": "θ = +0.06, p<0.05"
+              }
+            ]
+          },
+          {
+            "label": "Ablations",
+            "note": "Without on-chain 68%; without technicals 71%"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Causal filter before deep net",
+            "note": "DML-validated features feed the LSTM"
+          },
+          {
+            "label": "Per-trade explanations",
+            "note": "BULLISH/BEARISH factor contributions"
+          },
+          {
+            "label": "Free reproducible data",
+            "note": "Six public sources"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Sample period not reported",
+            "note": "Number of test weeks unknown"
+          },
+          {
+            "label": "Pre-cost Sharpe only",
+            "note": "Transaction costs ignored in reported Sharpe 1.35"
+          },
+          {
+            "label": "i.i.d. causal tools on time series",
+            "note": "PC/GES/LiNGAM ignore autocorrelation and lags"
+          },
+          {
+            "label": "Very high, unreplicated accuracy",
+            "note": "Needs out-of-sample confirmation"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Causal features generalise better",
+            "note": "Spurious correlations removed -> less overfitting"
+          },
+          {
+            "label": "Specialised weekly LSTM helps",
+            "note": "Longer memory + attention for 7-day horizon"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Backtest comparison",
+            "note": "Our model vs four literature baselines"
+          },
+          {
+            "label": "Same data, same protocol",
+            "note": "Identical BTC/ETH data, 63 features, windows, metrics"
+          },
+          {
+            "label": "Multi-horizon evaluation",
+            "note": "1, 2, 3, 4 weeks per asset"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Temporal alignment",
+            "note": "All features synced to daily close"
+          },
+          {
+            "label": "Gap filling",
+            "note": "Forward-fill on-chain; interpolate continuous series"
+          },
+          {
+            "label": "Outlier treatment",
+            "note": "Winsorise 1st/99th pct; z-score clip ±3σ"
+          },
+          {
+            "label": "Scaling & stationarity",
+            "note": "MinMax for LSTM, standard for causal; first differences"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Discovery: four algorithms",
+            "children": [
+              {
+                "label": "PC (constraint-based)",
+                "note": "CI tests at α = 0.01"
+              },
+              {
+                "label": "GES (score-based)",
+                "note": "Greedy search maximising BIC"
+              },
+              {
+                "label": "LiNGAM (functional)",
+                "note": "Linear non-Gaussian acyclic model"
+              },
+              {
+                "label": "pgmpy Bayesian network",
+                "note": "Hill climbing + BIC"
+              }
+            ]
+          },
+          {
+            "label": "Consensus graph",
+            "note": "Edges found by ≥2 algorithms, strength ≥0.1"
+          },
+          {
+            "label": "DML effect θ",
+            "note": "Y = θT + g(X) + ε; T = f(X) + η"
+          },
+          {
+            "label": "Feature selection",
+            "note": "p<0.05 and |θ|>0.05 -> 30 features"
+          },
+          {
+            "label": "Weekly LSTM training",
+            "note": "Adam lr 0.001, MSE, L2 0.001, early stop 15"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Expanding window",
+            "note": "Retrain at each step on past data only"
+          },
+          {
+            "label": "Significance tests",
+            "note": "Win rate > 50% and vs baselines, p<0.001"
+          },
+          {
+            "label": "Hyperparameter sensitivity",
+            "note": "50+ combos -> 84-88% win rate"
+          },
+          {
+            "label": "Feature ablation",
+            "note": "No on-chain 68%; no technicals 71%"
+          },
+          {
+            "label": "Period variation & CV",
+            "note": "s.d. 3.2% across 90-day periods; 5-fold CV 85.2%"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Win rate = direction hit rate",
+            "note": "Share of predictions with correct up/down"
+          },
+          {
+            "label": "Explainability output",
+            "note": "Feature contributions labelled BULLISH/BEARISH"
+          },
+          {
+            "label": "Portfolio translation",
+            "note": "Black-Litterman blends equilibrium and causal views"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Collect 63 features from free APIs",
+      "what": "Download OHLCV, on-chain, network, sentiment, technical and macro data for BTC and ETH from six free sources and align everything to the daily close.",
+      "why": "Price alone carries little information about future weekly moves; fundamentals of the blockchain (flows, hash rate) and sentiment may lead price. Free sources keep the system reproducible and cheap.",
+      "tools": [
+        "Yahoo Finance",
+        "CoinMetrics",
+        "Blockchain.com",
+        "Alternative.me",
+        "TA-Lib",
+        "FRED"
+      ],
+      "output": "Aligned daily panel of 63 candidate features"
+    },
+    {
+      "title": "Clean, scale and difference",
+      "what": "Forward-fill on-chain gaps, interpolate continuous series, winsorise at 1st/99th percentile, clip z-scores at ±3σ, MinMax-scale for the LSTM and standard-scale for causal analysis, and first-difference non-stationary series.",
+      "why": "Crypto data have extreme spikes and trending levels; without this, a few outliers would dominate fits and trending series would produce spurious dependence in the causal tests.",
+      "tools": [
+        "Winsorisation",
+        "Z-score clipping",
+        "Differencing"
+      ],
+      "output": "Model-ready, roughly stationary features"
+    },
+    {
+      "title": "Multi-algorithm causal discovery",
+      "what": "Run PC, GES, LiNGAM and a pgmpy Bayesian network on 90 days of history; keep an edge if at least two algorithms find it and its averaged strength is at least 0.1.",
+      "why": "Each algorithm makes different assumptions and errs differently; requiring agreement reduces algorithm-specific false edges.",
+      "tools": [
+        "PC (α = 0.01)",
+        "GES (BIC)",
+        "LiNGAM",
+        "pgmpy hill climbing",
+        "CausalNex"
+      ],
+      "output": "Consensus causal graph of candidate drivers of 7-day returns"
+    },
+    {
+      "title": "Validate effects with Double Machine Learning",
+      "what": "For each candidate driver T, estimate its effect θ on future returns Y while controlling for confounders X: random forests predict T and Y from X, residuals are regressed on each other, with 5-fold cross-fitting and bootstrap confidence intervals.",
+      "why": "A graph edge says 'maybe causal'; DML quantifies how big the effect is after removing what market conditions already explain, which guards against confounding by common drivers.",
+      "tools": [
+        "EconML",
+        "Random Forest",
+        "Cross-fitting",
+        "Bootstrap"
+      ],
+      "output": "Effect sizes θ with p-values for each candidate feature"
+    },
+    {
+      "title": "Causal feature selection",
+      "what": "Keep features with p < 0.05 and |θ| > 0.05.",
+      "why": "Dropping features with no measurable causal effect is meant to remove spurious correlations that cause overfitting in deep networks.",
+      "tools": [
+        "Thresholding"
+      ],
+      "output": "30 causally-validated features (from 63)"
+    },
+    {
+      "title": "Train horizon-specific LSTMs",
+      "what": "Train a 512-256 LSTM with self-attention and dropout 0.3 on 90 days of history to forecast the 7-day move (plus shorter-horizon 128-64 and 256-128 models).",
+      "why": "Weekly dynamics need longer memory than intraday ones; attention lets the network weight the most relevant past days.",
+      "tools": [
+        "TensorFlow/Keras",
+        "Adam",
+        "L2",
+        "Early stopping",
+        "ReduceLROnPlateau"
+      ],
+      "output": "7-day-ahead price forecasts"
+    },
+    {
+      "title": "Expanding-window backtest",
+      "what": "Start with 90 days of training data, predict the next 7 days, add those 7 days to the training set, retrain, and repeat; baselines use the same protocol.",
+      "why": "Training only on data available at each forecast date avoids look-ahead bias, the classic way backtests overstate performance.",
+      "tools": [
+        "Walk-forward validation"
+      ],
+      "output": "Win rate, average error and RMSE per horizon and asset"
+    },
+    {
+      "title": "Explain and allocate",
+      "what": "Report each feature's contribution to a forecast as BULLISH or BEARISH; feed forecasts as views into a Black-Litterman portfolio model.",
+      "why": "Traders and risk committees need to know why a signal fired; Black-Litterman blends model views with market equilibrium so a single forecast does not drive an extreme position.",
+      "tools": [
+        "Explainability engine",
+        "Black-Litterman (τ = 0.025)"
+      ],
+      "output": "Human-readable trade rationale and portfolio weights"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Causal feature filter (DML) before the LSTM",
+      "instead_of": "Feeding all 63 features to the network",
+      "why": "Deep nets readily fit spurious correlations in noisy, small financial samples; restricting inputs to features with a measurable causal effect is meant to reduce overfitting and make explanations meaningful. Baselines used all 63 features without causal filtering."
+    },
+    {
+      "choice": "Consensus of four discovery algorithms",
+      "instead_of": "A single algorithm such as PC",
+      "why": "Constraint-, score- and function-based methods rely on different assumptions; edges that survive several of them are less likely to be artefacts of one method."
+    },
+    {
+      "choice": "Double Machine Learning",
+      "instead_of": "Plain regression coefficients or feature importance",
+      "why": "DML removes the part of both treatment and outcome explained by confounders using flexible ML, and cross-fitting prevents overfitting bias, giving an effect estimate with valid confidence intervals under its assumptions."
+    },
+    {
+      "choice": "Expanding-window backtest",
+      "instead_of": "Random train/test split",
+      "why": "A random split leaks future information into training for time series; walk-forward retraining mimics live use."
+    },
+    {
+      "choice": "Black-Litterman allocation",
+      "instead_of": "Mean-variance optimisation on raw forecasts",
+      "why": "Mean-variance is notoriously sensitive to return estimates; Black-Litterman shrinks the model's views toward equilibrium in proportion to their uncertainty Ω."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Correlation vs causation",
+      "plain": "Two variables can move together because one drives the other, because both are driven by a third factor, or by chance. Only the first is causation.",
+      "intuition": "Ice-cream sales and drownings rise together in summer; banning ice cream would not save swimmers. A trading model that learns the ice-cream pattern fails when the weather changes.",
+      "in_this_paper": "The paper's premise is that most crypto ML models learn correlations, and that keeping only causally validated features gives more robust forecasts."
+    },
+    {
+      "concept": "Causal discovery (PC, GES, LiNGAM)",
+      "plain": "Algorithms that try to recover a directed graph of who-causes-whom from observational data. PC removes edges when variables become independent given others; GES searches graphs to maximise a fit score (BIC); LiNGAM uses non-Gaussian noise to decide direction.",
+      "intuition": "Like a detective eliminating suspects (PC), scoring whole stories (GES), or using fingerprints that only fit one direction (LiNGAM).",
+      "formula": "BIC = log-likelihood − (k/2)·log(n)",
+      "in_this_paper": "All four run in parallel on 90 days of data; an edge is kept if at least 2 of 4 agree. Note: these are i.i.d. methods - time-series versions such as PCMCI handle lags and autocorrelation explicitly."
+    },
+    {
+      "concept": "Double Machine Learning (DML)",
+      "plain": "A method to estimate the effect θ of a 'treatment' T on an outcome Y when many confounders X affect both, using machine learning to strip out the confounders' influence.",
+      "intuition": "To learn whether exchange outflows raise prices, first remove from both outflows and prices everything that general market conditions explain; then see whether what is left of outflows still predicts what is left of returns.",
+      "formula": "Y = θ·T + g(X) + ε;  T = f(X) + η;  θ̂ = regression of (Y − Ê[Y|X]) on (T − Ê[T|X])",
+      "in_this_paper": "Random forests estimate E[T|X] and E[Y|X] with 5-fold cross-fitting; features with p < 0.05 and |θ| > 0.05 are kept (30 of 63). It assumes all confounders are in X."
+    },
+    {
+      "concept": "LSTM networks",
+      "plain": "Long Short-Term Memory networks are recurrent neural networks with gates that decide what to remember and forget, so they can learn patterns over long sequences.",
+      "intuition": "A note-taker who keeps a running summary of the market and decides each day which notes to keep and which to erase.",
+      "in_this_paper": "The weekly model is a 512-256 LSTM with self-attention and dropout 0.3, reading 90 days of the 30 causal features."
+    },
+    {
+      "concept": "Look-ahead bias and expanding-window backtests",
+      "plain": "Look-ahead bias occurs when a backtest uses information that would not have been available at decision time. An expanding window trains only on the past at each step, then grows.",
+      "intuition": "Grading a weather forecaster using tomorrow's newspaper is cheating; you must hide tomorrow until they've made the call.",
+      "in_this_paper": "Initial 90-day training window, growing by 7 days per iteration, with retraining at each step for all models."
+    },
+    {
+      "concept": "Win rate, average error, RMSE, Sharpe ratio",
+      "plain": "Win rate = share of forecasts with the correct up/down direction. Average error and RMSE measure the size of forecast misses (RMSE penalises big misses more). Sharpe ratio = average excess return divided by its volatility.",
+      "intuition": "A 50% win rate is a coin toss; a high win rate with large losses on the misses can still lose money, which is why Sharpe and costs matter.",
+      "formula": "RMSE = √(mean((ŷ − y)²));  Sharpe = (mean return − risk-free) / sd(return)",
+      "in_this_paper": "Headline 86.61% win rate is directional accuracy, not profit; the Sharpe of 1.35 is reported only in the abstract and before transaction costs."
+    },
+    {
+      "concept": "Black-Litterman model",
+      "plain": "A portfolio method that starts from market-equilibrium expected returns and tilts them toward an investor's views, weighting each view by its confidence.",
+      "intuition": "Start from the crowd's consensus and lean toward your own opinion only as far as you trust it.",
+      "formula": "E[R] = [(τΣ)⁻¹ + PᵀΩ⁻¹P]⁻¹ [(τΣ)⁻¹Π + PᵀΩ⁻¹Q]",
+      "in_this_paper": "Causal-LSTM forecasts become the views Q with uncertainty Ω; τ = 0.025. No portfolio results are reported."
+    }
+  ],
+  "background_business": {
+    "context": "Crypto assets trade 24/7, are highly volatile, and are increasingly held by funds, treasuries and brokers that must justify positions to risk committees and regulators (general background). Data unique to crypto - on-chain flows between exchanges and wallets, network hash rate, holder profit ratios (SOPR) - are publicly available and give a window into supply and demand that most asset classes lack. The paper argues that combining such fundamentals with causal filtering and explanations addresses both the accuracy and the 'black box' objections to AI trading (source: Nair_2026_ExplainableCausalDL.pdf).\n\nFor commodity and resource readers the structure transfers directly: replace on-chain metrics with inventory, freight, mine output or positioning data, and the same pipeline (causal screen -> forecaster -> explanation -> Black-Litterman allocation) applies. The cautions also transfer: the reported accuracy is unusually high and pre-cost, so it should be treated as a hypothesis to test, not a proven edge.",
+    "stakeholders": [
+      {
+        "who": "Crypto traders and quant funds",
+        "use": "Consider exchange net flows, SOPR, active addresses and hash rate as candidate leading signals; use the expanding-window protocol to test them honestly."
+      },
+      {
+        "who": "Risk managers and compliance",
+        "use": "Per-trade BULLISH/BEARISH attributions provide an audit trail for why a model took a position, which supports model-risk governance."
+      },
+      {
+        "who": "Portfolio managers / allocators",
+        "use": "Black-Litterman offers a disciplined way to blend model forecasts with a neutral allocation instead of trading raw signals."
+      },
+      {
+        "who": "Commodity and mining analysts",
+        "use": "Template for screening many fundamental indicators causally before forecasting metal prices; reminds them to report pre- and post-cost performance."
+      }
+    ],
+    "decisions": [
+      "Whether to include on-chain fundamentals (or, in commodities, physical-market fundamentals) alongside technical indicators in a forecasting model.",
+      "Whether to require a causal screen before letting a deep model use a feature.",
+      "How much capital to allocate to a model whose backtest win rate is high but not yet confirmed after costs and on new data.",
+      "How to present model rationale to investment committees and regulators."
+    ]
+  },
+  "walkthrough": "The system is easiest to understand as three stages: collect data, decide which inputs are genuinely causal, then predict and explain.\n\n**Stage 1 - data.** For Bitcoin and Ethereum the authors gather 63 daily features from six free sources: prices and volumes (Yahoo Finance), on-chain metrics such as exchange net flows, realized cap, MVRV and SOPR (CoinMetrics), network health such as hash rate, difficulty and miner revenue (Blockchain.com), sentiment such as the Fear & Greed Index (Alternative.me), 50+ technical indicators (TA-Lib) and macro series such as the dollar index, VIX and Treasury yields (FRED). Everything is aligned to the daily close. Gaps in on-chain data are forward-filled, outliers are winsorised at the 1st/99th percentile and clipped at ±3 standard deviations, and trending series are first-differenced. *Why?* Causal tests and neural networks both behave badly when a handful of spikes or a shared trend dominate the data - trends in particular make unrelated series look dependent.\n\n**Stage 2 - causal screening.** Next comes the core idea. Instead of letting the neural network sift through all 63 features, the authors first ask which features plausibly *cause* 7-day price changes. Four causal-discovery algorithms run on the latest 90 days: PC (removes edges when two variables become independent after conditioning on others, α = 0.01), GES (searches over graphs to maximise the BIC score), LiNGAM (uses non-Gaussian noise to orient edges) and a pgmpy Bayesian network (hill-climbing with BIC). An edge survives only if at least two algorithms find it and its average strength is at least 0.1. *Why a consensus?* Each algorithm fails in different ways; agreement is cheap insurance against one method's artefacts.\n\nA graph only says 'possibly causal'. To quantify effects, each surviving candidate is passed to **Double Machine Learning**. The model is Y = θT + g(X) + ε, where Y is future return, T the candidate driver and X the confounders (other market conditions). Random forests predict both T and Y from X; the leftover parts (residuals) are regressed on each other to get θ. Five-fold cross-fitting - fitting the forests on one part of the data and computing residuals on another - stops the forests' overfitting from biasing θ. Only features with p < 0.05 and |θ| > 0.05 are kept: 30 of the 63. This step yields the economic story: exchange net flows and SOPR push returns down (θ = −0.15), network activity and hash rate push them up (θ = +0.12) and sentiment has a smaller positive effect (θ = +0.06).\n\n**Stage 3 - prediction, testing and explanation.** The 30 features feed a 512-256 LSTM with self-attention that reads 90 days of history and forecasts the next 7 days. LSTMs are chosen because their gating lets them remember slowly evolving information; attention lets the model emphasise the most relevant days. Training uses Adam (learning rate 0.001), mean squared error, L2 regularisation and early stopping.\n\nEvaluation uses an expanding window: train on the first 90 days, forecast the next week, add that week to the training data, retrain, and repeat. This prevents the model from ever seeing the future it is predicting. Four published models - a simple LSTM, a random forest, a CNN-LSTM ensemble originally built for gold, and the Fischer-Krauss LSTM from S&P 500 work - are re-implemented and run under the identical protocol, but with all 63 features and no causal filter. This isolates (in principle) the value of the causal screen plus the specialised architecture.\n\nFinally, each forecast is accompanied by a breakdown of which features pushed it up or down, and forecasts can enter a Black-Litterman portfolio model as 'views' blended with market equilibrium returns.",
+  "results_explained": "The headline is Table II: at the 1-week horizon the Causal-LSTM calls the direction correctly 86.61% of the time, versus 65.75% for the best baseline (Simple LSTM) and only 46.58% for the Fischer-Krauss LSTM - which is worse than a coin toss. Errors tell the same story (Table IV): 2.64% average error and 3.48% RMSE, 2.1 to 3.3 times lower than the baselines.\n\nTable III breaks results down by asset and horizon. ETH is consistently more predictable than BTC at one week (90.48% vs 75.00%), and accuracy is highest at four weeks (92.06% BTC, 93.65% ETH). Across all horizons and both assets the win rate is 84.03%. A careful reader should notice that the 'combined' 1-week figure of 86.61% is higher than a simple average of the BTC and ETH figures (about 82.7%); the paper does not explain the weighting or the number of test predictions, so this cannot be checked.\n\nThe robustness section supports stability rather than proving an edge: 50+ hyperparameter settings give 84-88%, the win rate varies with a standard deviation of 3.2% across 90-day test periods, and 5-fold cross-validation averages 85.2%. The ablations are informative: dropping on-chain metrics lowers the win rate to 68%, dropping technical indicators to 71%, suggesting both blocks carry information.\n\nHow should this be read? Win rate is directional accuracy, not profit; the only profitability number (Sharpe 1.35) is pre-cost and appears only in the abstract, and Table I's single example trade is labelled a LOSS. Win rates above 85% for weekly crypto direction would be extraordinary, so the results are best treated as a promising hypothesis that needs independent replication with a stated sample period, transaction costs and formal forecast-comparison tests.",
+  "limitations": [
+    "Authors: transaction costs are not included in the reported Sharpe ratio; they are applied only at deployment (Section I-A).",
+    "Authors (future work): causal models are linear; causal structure is assumed stable across market regimes; only BTC and ETH are studied; no live production deployment.",
+    "Reviewer: the sample period, number of weekly test predictions and data start/end dates are not reported, so the statistical weight of the 86.61% figure cannot be judged.",
+    "Reviewer: PC, GES, LiNGAM and the Bayesian network are i.i.d. methods; applied to autocorrelated time series without explicit lags they can produce spurious edges (time-series methods such as PCMCI exist for this).",
+    "Reviewer: DML is unbiased only if all confounders are in X (no hidden confounding); with 63 candidate features and repeated testing, some p < 0.05 selections are expected by chance (multiple testing).",
+    "Reviewer: hyperparameters, thresholds and architecture were chosen with knowledge of backtest results (50+ combinations), creating selection/data-snooping risk; no untouched hold-out period is described.",
+    "Reviewer: baselines were transplanted from other assets/horizons (gold, S&P 500) and fed 63 unfiltered features; they may be under-tuned, flattering the comparison.",
+    "Reviewer: the 1-week 'combined' 86.61% is not reconcilable with per-asset 75.00% and 90.48% without unreported weights; Table I's example shows actual price up yet 'LOSS'. The p < 0.001 tests are not named.",
+    "Reviewer: explanation 'contributions' are on raw scales (e.g. +2.02e+04 for market cap) and are not standardised, so they are hard to compare across features."
+  ],
+  "practical_takeaways": [
+    "Screening features for causal relevance before modelling is a sensible discipline, but use time-series causal methods (with lags) and correct for multiple testing.",
+    "On-chain flow and network-health indicators are worth testing as leading signals for crypto; in commodities, the analogous physical-market data deserve the same treatment.",
+    "Always report the sample period, number of out-of-sample predictions, transaction costs and a formal forecast-comparison test before trusting a high win rate.",
+    "Expanding-window (walk-forward) retraining is the minimum standard for financial backtests; keep a final untouched hold-out period for the chosen configuration.",
+    "Per-trade explanations help governance, but standardise contributions so that they are comparable across features."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does the system run Double Machine Learning after the causal-discovery consensus instead of relying on the graph alone?",
+      "a": "The graph only signals a possible causal link; DML estimates the size and significance of each effect after removing confounder influence, which is what the feature filter (p < 0.05, |θ| > 0.05) needs."
+    },
+    {
+      "q": "What would go wrong if the baselines were evaluated with a random train/test split while the Causal-LSTM used an expanding window?",
+      "a": "Random splits leak future information into training for time series, inflating baseline accuracy (look-ahead bias) and making the comparison unfair; the paper uses the same expanding window for all models to avoid this."
+    },
+    {
+      "q": "A model has an 86% win rate. Why might it still lose money?",
+      "a": "Win rate ignores the size of gains and losses and ignores costs; a few large losses or high trading costs can outweigh many small wins. Sharpe after costs is the relevant measure."
+    },
+    {
+      "q": "Why might applying PC or LiNGAM directly to daily crypto features be problematic?",
+      "a": "These methods assume independent samples; daily features are autocorrelated and causes act with lags, so ignoring time structure can create spurious edges or wrong directions."
+    },
+    {
+      "q": "What does the ablation result (68% without on-chain metrics) suggest, and what does it not prove?",
+      "a": "It suggests on-chain data carry predictive information in this backtest; it does not prove causation or that the effect will persist out of sample."
+    },
+    {
+      "q": "Why combine forecasts with Black-Litterman rather than putting money directly on each forecast?",
+      "a": "Black-Litterman blends model views with market equilibrium in proportion to confidence, avoiding the extreme, unstable weights that come from plugging noisy forecasts into mean-variance optimisation."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "DML",
+      "definition": "Double/Debiased Machine Learning (Chernozhukov et al. 2018): estimates a causal parameter using ML for nuisance functions with cross-fitting."
+    },
+    {
+      "term": "LSTM",
+      "definition": "Long Short-Term Memory recurrent neural network."
+    },
+    {
+      "term": "PC / GES / LiNGAM",
+      "definition": "Constraint-based, score-based and linear non-Gaussian functional causal discovery algorithms."
+    },
+    {
+      "term": "SOPR",
+      "definition": "Spent Output Profit Ratio: whether coins moved on-chain are, on average, sold at a profit (>1) or loss (<1)."
+    },
+    {
+      "term": "MVRV",
+      "definition": "Market Value to Realized Value ratio of a cryptocurrency."
+    },
+    {
+      "term": "Exchange net flow",
+      "definition": "Coins flowing into minus out of exchange wallets; large outflows are often read as holders withdrawing to store."
+    },
+    {
+      "term": "Win rate",
+      "definition": "Share of forecasts whose predicted direction (up/down) matches the realised direction."
+    },
+    {
+      "term": "RMSE",
+      "definition": "Root mean squared error."
+    },
+    {
+      "term": "Black-Litterman",
+      "definition": "Portfolio model blending equilibrium returns with investor views."
+    },
+    {
+      "term": "Look-ahead bias",
+      "definition": "Using information in a backtest that would not have been available at the time."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Butler_2026_TSCasualDiscovery.pdf",
+      "relation": "Tutorial on time-series causal discovery; explains why lag-aware methods (PCMCI, VARLiNGAM) are preferred over the i.i.d. PC/GES/LiNGAM used here."
+    },
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "PCMCI is the time-series constraint-based alternative that handles autocorrelation, which this paper's PC step does not."
+    },
+    {
+      "file": "HUang_etal_2020_CausalDiscovery.pdf",
+      "relation": "CD-NOD addresses causal mechanisms that change over time - the 'time-varying causality' this paper lists as future work."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Regime-dependent causal discovery; relevant to the paper's assumption of a stable causal structure across crypto market regimes."
+    },
+    {
+      "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+      "relation": "Provides formal tests of predictive ability that could replace the unnamed p < 0.001 comparisons here."
+    },
+    {
+      "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+      "relation": "Another machine-learning price-forecasting study (gold) in the collection; useful comparison of ML forecasting practice across assets."
+    }
+  ]
+}

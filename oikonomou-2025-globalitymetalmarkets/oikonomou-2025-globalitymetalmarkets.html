@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-learning for Al &amp; Cu - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Forecasting / mineral economics</div>
+  <h1>Globality in the metal markets: Leveraging cross-learning to forecast aluminum and copper prices</h1>
+  <div class="by">Konstantinos Oikonomou, Dimitris Damigos, Dimitrios Dimitriou · Resources Policy 103, 105558 · 2025 · <a href="https://doi.org/10.1016/j.resourpol.2025.105558" style="color:#fff">doi:10.1016/j.resourpol.2025.105558</a></div>
+  <div class="tags"><span class="tag m">Machine learning forecasting</span><span class="tag m">Global forecasting (cross-learning)</span><span class="tag m">Forecast combination</span><span class="tag m">Forecast evaluation</span><span class="tag m">ARIMA</span><span class="tag">Aluminium</span><span class="tag">Copper</span><span class="tag">Mining equities</span><span class="tag">Base metals</span><span class="tag">Applied ML</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Instead of fitting one model per price series, the authors train a single &#x27;global&#x27; neural network on a pool of related series: LME aluminium and copper prices plus the share prices of 22 aluminium and copper producers. Over a 100-month rolling test (to mid-2024), the global models beat the naive, ARIMA and single-series neural network benchmarks. For aluminium the gain grows with horizon, reaching about 22% lower MAE than naive at 12 months. For copper the winners are 50/50 blends of a global model with a simple local model.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Does training one global forecasting model on a pool of related series (metal prices plus mining-company share prices) produce more accurate 3-, 6- and 12-month-ahead forecasts of LME aluminium and copper prices than standard single-series (local) models?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Sample</div><div class="v">Oct 2002 - Jul 2024</div><div class=nt>monthly; World Bank Pink Sheet (LME) + Yahoo Finance</div></div><div class="stat"><div class="l">Series pooled</div><div class="v">24</div><div class=nt>2 LME metal prices + 22 producer share prices (Table A.1)</div></div><div class="stat"><div class="l">Test window</div><div class="v">last 100 months</div><div class=nt>rolling origin, horizons 3 / 6 / 12 months</div></div><div class="stat"><div class="l">Aluminium 12-m MAE</div><div class="v">$203.8 vs $260.6</div><div class=nt>GlobalUn vs naive: ≈22% lower (Table 3)</div></div><div class="stat"><div class="l">Copper 12-m MAE</div><div class="v">$702.0 vs $798.4</div><div class=nt>Naive-GlobalSG vs best local (ARIMA): ≈12% lower (Table 4)</div></div><div class="stat"><div class="l">Models compared</div><div class="v">15</div><div class=nt>3 local, 3 global, 9 local-global 50/50 ensembles</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Monthly LME aluminium and copper prices (US$/t) from the World Bank &#x27;Pink Sheet&#x27;, and daily closing prices of 22 listed companies involved in mining and processing these two metals, from Yahoo Finance. Daily stock prices were averaged to monthly values so that all series share the same frequency. Companies were chosen mainly by 2022/2023 production tonnage (Statista), plus some chosen by author judgement. Only firms with price history back to 2002 were kept. The firms trade on many exchanges and in many currencies (USD, HKD, GBp, SEK, AUD, CAD, INR, CNY, NOK). The authors argue that this diversity dilutes company-specific noise and leaves the common, demand-driven signal. Each company is labelled by its &#x27;core metal&#x27; (aluminium or copper), which is used for the sector-grouped model.</p><div class="var"><b>Period</b><span>October 2002 - July 2024</span></div><div class="var"><b>Frequency</b><span>Monthly (stocks downsampled from daily by averaging)</span></div><div class="var"><b>LME aluminium price</b><span>target series, US$/t</span></div><div class="var"><b>LME copper price</b><span>target series, US$/t</span></div><div class="var"><b>Aluminium producers&#x27; shares (8)</b><span>e.g. Alcoa, Chalco, Century, Hindalco, Norsk Hydro, Rio Tinto, Shandong Nanshan, Vedanta</span></div><div class="var"><b>Copper producers&#x27; shares (14)</b><span>e.g. Freeport-McMoRan, Southern Copper, Antofagasta, Anglo American, BHP, Teck, First Quantum, Jiangxi Copper</span></div><div class="var"><b>Time-series features</b><span>trend strength, stability, lumpiness, ACF1, PACF5 (for clustering, Table 2, A.2)</span></div><div class="var"><b>Sources</b><span>World Bank Commodity Markets (Pink Sheet), Yahoo Finance, Statista (company selection), tsfeatures (Python)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">For aluminium, the unrefined global model wins at every horizon</div><div class="dt">GlobalUn has the lowest ME, MAE, MASE and RMSE at 3, 6 and 12 months. MAE is $110.4 / $144.8 / $203.8 against naive $124.67 / $173.13 / $260.64, roughly 11%, 16% and 22% lower. MASE at 12 months is 2.56 vs 3.29.</div><div class=ev>Evidence: Table 3, Fig. 4-5</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">The advantage of global models grows with the horizon</div><div class="dt">For aluminium, the MAE gap between GlobalUn and the best local model widens from about 7% (3 months, vs NN $119.15) to about 20% (12 months, vs ARIMA $255.02).</div><div class=ev>Evidence: Table 3</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">For copper, local-global blends win, but the best one depends on metric and horizon</div><div class="dt">Lowest MAE: ARIMA-GlobalUn at 3 months ($389.04, MASE 1.36), Naive-GlobalUn at 6 months ($526.42). Naive-GlobalSG is best at 12 months (MAE $702.03, RMSE $815.42 vs ARIMA $798.40 / $922.75, about 12% lower). Gains at 3 months are small, about 3% below ARIMA.</div><div class=ev>Evidence: Table 4, Fig. 6-7</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">All models under-forecast; global models are less biased</div><div class="dt">Every model has a positive mean error because none fully tracked the post-COVID rally of mid-2020 to early 2022. For aluminium, GlobalUn&#x27;s bias is the smallest ($10.61 / $10.29 / $7.19), while NN&#x27;s 12-month bias is $63.12. For copper, local models have the largest bias (naive $101.35 at 3 months, NN $334.53 at 12 months).</div><div class=ev>Evidence: Tables 3-4</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Feature-based clustering did not beat simple pooling</div><div class="dt">k-means on five time-series features (elbow → 4 clusters, WSS 25.96) placed aluminium and copper in the same 10-series cluster with eight producers. However, GlobalFBCL was never the most accurate model on MAE or RMSE for either metal.</div><div class=ev>Evidence: Fig. 2, Table A.3, Tables 3-4</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Benchmarks: ARIMA(1,1,0) fits both metals with white-noise residuals</div><div class="dt">Auto-ARIMA picked ARIMA(1,1,0) for both metals, with AR coefficients of 0.25 for aluminium and 0.33 for copper. The Ljung-Box p-values of 0.08 and 0.22 indicate white-noise residuals. Among local models, NN was best at 3 months for aluminium and ARIMA at longer horizons.</div><div class=ev>Evidence: Table 1, Section 5.3.1</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>First application (per the authors) of global forecasting / cross-learning to the prices of the two most widely used base metals.</li><li>Uses producers&#x27; share prices as auxiliary training series, motivated by efficient-markets, APT/CAPM and herding arguments that equity prices embed expectations about metal prices.</li><li>Compares three ways to build the training pool (no refinement, grouping by sector, clustering by features) and combines each with three local models, giving 15 models in a rolling-origin evaluation.</li><li>Provides a reproducible design and benchmark numbers that future studies (other base models, other auxiliary series) can be compared against.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>When a series is short, consider borrowing strength from related series (peers&#x27; share prices, other metals) by training one global model rather than many tiny local ones.</li><li>Always report naive and ARIMA benchmarks. Here they were within 3% of the best copper model at 3 months.</li><li>Start with a simple pool (all related series). In this study, clever refinement by sector or clustering did not beat it for aluminium.</li><li>For longer horizons (6-12 months), blending a global ML model with a naive or ARIMA anchor is a cheap, robust default, especially for copper.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Aluminium and copper prices swung hugely over the last 25 years. Aluminium fell from about $3,000 to $1,300/t and copper from $9,500 to $3,000/t in 2008-09, followed by COVID-19 crashes and record highs (Introduction). These swings hit the budgets of mining countries through royalties and taxes, the investment plans of miners and the input costs of manufacturers. Each metal has only a couple of hundred monthly observations, which is too few for data-hungry machine-learning models. Cross-learning, which did well in the M4/M5 forecasting competitions, offers a way around this. It borrows strength from related series, such as producers&#x27; share prices, that reflect investors&#x27; expectations about the same metals.</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Local vs global forecasting models</h4><p><span class="k">In plain words</span>A local model is fitted to one series using only that series&#x27; history. A global model fits one shared function to many series at once and then forecasts each of them with it.</p><p><span class="k">Intuition</span>A local model is a tutor who only ever saw one student. A global model is a teacher who has taught hundreds: less tailored, but much more experienced with common patterns.</p><div class="formula">Local: ŷ_{i,t+1} = f_i(y_{i,t}, …, y_{i,t−p+1}); Global: ŷ_{i,t+1} = f(y_{i,t}, …, y_{i,t−p+1}) for all series i</div><div class="here"><span class="k">In this paper</span>GlobalUn learns one function from 24 series (2 metals + 22 stocks) and applies it to aluminium and copper.</div></div><div class="card concept"><h4>Feed-forward neural network</h4><p><span class="k">In plain words</span>A model that takes a vector of inputs, forms weighted sums in a hidden layer, passes them through a non-linear &#x27;activation&#x27; (here ReLU = max(0, z)), and combines the results into a prediction. Weights are learned by gradient descent (backpropagation).</p><p><span class="k">Intuition</span>Many simple &#x27;if the input is high enough, contribute this much&#x27; units added together can approximate curved relationships that a straight line cannot.</p><div class="formula">z_j = Σ_i w_ij·x_i + b_j ; a_j = max(0, z_j) ; ŷ = Σ_j w&#x27;_j·a_j + b&#x27;</div><div class="here"><span class="k">In this paper</span>Local NN: 10 hidden units with 6 lags as inputs. Global NNs: 50 hidden units with 6 lags plus 12-month rolling mean and standard deviation.</div></div><div class="card concept"><h4>ARIMA and the naive benchmark</h4><p><span class="k">In plain words</span>ARIMA forecasts a series from its own past values and past errors after differencing to remove trends. The naive (no-change) forecast simply repeats the last value. It is optimal when prices follow a random walk.</p><p><span class="k">Intuition</span>If tomorrow&#x27;s price is today&#x27;s price plus unpredictable noise, nothing beats &#x27;tomorrow = today&#x27;. Any model must first prove it beats that.</p><div class="formula">ARIMA(1,1,0): Δy_t = c + φ·Δy_{t−1} + ε_t ; naive: ŷ_{T+h} = y_T</div><div class="here"><span class="k">In this paper</span>Auto-ARIMA chose (1,1,0) with φ = 0.25 for aluminium and 0.33 for copper (Table 1). Naive is the hurdle that most ML papers on metals fail to report.</div></div><div class="card concept"><h4>Forecast combination (ensembles)</h4><p><span class="k">In plain words</span>Averaging forecasts from different models usually reduces error, because their mistakes partly cancel out.</p><p><span class="k">Intuition</span>Asking two experts with different blind spots and averaging their answers is safer than trusting either alone.</p><div class="formula">ŷ_ens = ½·ŷ_local + ½·ŷ_global</div><div class="here"><span class="k">In this paper</span>Local-global blends were the most accurate models for copper but did not help aluminium, where GlobalUn alone was best.</div></div><div class="card concept"><h4>Rolling-origin (time-series cross-) validation</h4><p><span class="k">In plain words</span>Repeatedly move the forecast origin forward one period, refit on all data up to the origin and forecast h steps ahead. Errors are averaged over all origins.</p><p><span class="k">Intuition</span>Like back-testing a trading rule month by month instead of checking it on one lucky year.</p><div class="formula">for T = T0 … T0+99: fit on y_1..y_T, forecast y_{T+1..T+h}</div><div class="here"><span class="k">In this paper</span>Applied over the final 100 months for horizons of 3, 6 and 12 months, for all 15 models.</div></div><div class="card concept"><h4>Error metrics: ME, MAE, RMSE, MASE</h4><p><span class="k">In plain words</span>ME measures average signed error (bias). MAE is the average absolute error. RMSE squares errors, so large misses count more. MASE divides MAE by the in-sample MAE of a one-step naive forecast, so a value of 1 means &#x27;as good as naive one step ahead&#x27;.</p><p><span class="k">Intuition</span>ME shows whether you are systematically too low or high. MAE shows the typical miss. RMSE shows how bad the big misses are. MASE makes the result unit-free.</p><div class="formula">MASE = MAE / [ (1/(T−1)) Σ_{t=2..T} |y_t − y_{t−1}| ]</div><div class="here"><span class="k">In this paper</span>MASE above 1 at all horizons is expected, because multi-step errors are compared with one-step naive errors. For aluminium at 12 months, MASE ranges from 2.56 (GlobalUn) to 3.29 (naive).</div></div><div class="card concept"><h4>Feature-based clustering of time series</h4><p><span class="k">In plain words</span>Describe each series by a few summary statistics (features), then group similar series with a clustering algorithm such as k-means.</p><p><span class="k">Intuition</span>Sorting runners by pace, stamina and consistency rather than by their full race traces.</p><div class="formula">Trend strength = max(0, 1 − Var(R_t)/Var(T_t + R_t)) from an STL decomposition</div><div class="here"><span class="k">In this paper</span>Five features (trend, stability, lumpiness, ACF1, PACF5) grouped into k = 4 clusters by the elbow method. Aluminium and copper fell into a 10-series cluster, but this pool did not beat simple pooling.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Aluminium and copper are the two most widely used base metals, priced on the London Metal Exchange (LME). Their prices drive royalties and tax revenue in producing countries, which is especially important for economies dependent on one or a few commodities. They also drive the capital and exploration budgets of miners and the input costs of manufacturers (Introduction). In booms, governments and companies expand spending. In busts they face deficits, high-cost mine closures and cancelled projects.</p><p>Listed miners&#x27; share prices react quickly to news about metal demand. In this paper&#x27;s argument, they partly anticipate metal prices because investors buy producers when they expect a stronger economy. This paper uses that relationship only as a source of extra training data for a forecasting model, not as a trading signal.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">G</div><div><b>Governments of mining countries</b><span>Base budget revenue assumptions (royalties, taxes) on 6-12 month price forecasts and avoid over-taxing the sector in a coming downturn.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Mining and smelting companies</b><span>Plan capital and operating expenditure, exploration budgets and hedging programmes on more accurate price paths.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Metal-consuming manufacturers</b><span>Schedule procurement, set product prices and manage inventory of aluminium and copper inputs.</span></div></div><div class="stake"><div class="ico">B</div><div><b>Banks, funds and commodity investors</b><span>Use model forecasts as one input for portfolio allocation and risk mitigation in metals and mining equities.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity analysts</b><span>Add global models trained on related series to their benchmark set instead of relying only on ARIMA or naive forecasts.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which price path to use in next year&#x27;s budget or mine plan for aluminium or copper.</li><li>Whether to invest in a richer forecasting pipeline that pools related series (equities, other metals) rather than single-series models.</li><li>How much to trust a 12-month forecast. Even the best models miss by about $200/t for aluminium and $700/t for copper on average over this test window.</li><li>Whether to combine a simple anchor forecast (naive, ARIMA) with a machine-learning model rather than replace it.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Assemble a pool of related series</h4><p class="what">Collect monthly LME aluminium and copper prices plus share prices of 22 producers listed since 2002, and average daily stock closes to monthly values.</p><p class="why"><b>Why:</b> A single metal series has only about 260 monthly points, too few for a neural network to learn without overfitting. Related series that share drivers (metal demand, the economic cycle) enlarge the training sample.</p><div class="tools"><span class="chip">World Bank Pink Sheet</span><span class="chip">Yahoo Finance</span><span class="chip">Statista</span></div><div class="out"><b>Output →</b> 24 aligned monthly series, Oct 2002 - Jul 2024</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Split and normalise</h4><p class="what">Hold out the last 100 months as the test period before any preprocessing. Z-score each series using its training mean and standard deviation.</p><p class="why"><b>Why:</b> Splitting first prevents information from the test period leaking into the model. Z-scoring is essential because a $9,000 copper price and a HK$5 share must be on a common scale before one network can learn from both.</p><div class="tools"><span class="chip">Z-score</span></div><div class="out"><b>Output →</b> Scale-free training series</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Fit local benchmarks</h4><p class="what">Fit three single-series models: naive (last value), auto-ARIMA (selected ARIMA(1,1,0) for both metals) and an autoregressive neural network (6 lags, one hidden layer of 10 ReLU units, on first differences).</p><p class="why"><b>Why:</b> A new method is only useful if it beats simple, well-known benchmarks. The naive model is hard to beat for near-random-walk prices.</p><div class="tools"><span class="chip">Naive</span><span class="chip">Auto-ARIMA (AICc)</span><span class="chip">Ljung-Box</span><span class="chip">Feed-forward NN</span></div><div class="out"><b>Output →</b> Benchmark forecasts; ARIMA residuals white noise (Table 1)</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Build three global training pools</h4><p class="what">GlobalUn uses all 24 series. GlobalSG builds one pool per metal from its &#x27;core metal&#x27; producers. GlobalFBCL extracts five features per series, clusters them with k-means (k = 4 by the elbow method) and uses the cluster containing the metals.</p><p class="why"><b>Why:</b> Pooling dissimilar series can confuse a model. Refining the pool by domain knowledge (sector) or by data (features) tests whether a more homogeneous pool works better.</p><div class="tools"><span class="chip">tsfeatures</span><span class="chip">STL</span><span class="chip">k-means</span><span class="chip">Elbow method</span></div><div class="out"><b>Output →</b> 3 training pools; Al and Cu end up in the same 10-series cluster (Table A.3)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Train global neural networks</h4><p class="what">Slice every series in a pool into windows of 6 lags plus the 12-month rolling mean and standard deviation, stack all windows, and train one feed-forward network (one hidden layer of 50 ReLU units) to predict the next value.</p><p class="why"><b>Why:</b> One function is fitted to all series, so its parameters are estimated from many more examples. This makes a larger network (50 vs 10 units) feasible and lets patterns learned from stocks inform the metal forecasts.</p><div class="tools"><span class="chip">Feed-forward NN</span><span class="chip">ReLU</span><span class="chip">Moving window</span></div><div class="out"><b>Output →</b> GlobalUn, GlobalSG, GlobalFBCL models</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Combine local and global forecasts</h4><p class="what">Average each global model&#x27;s forecast 50/50 with each local model&#x27;s forecast, giving 9 ensembles.</p><p class="why"><b>Why:</b> Combining models with different assumptions diversifies model risk and is robust to structural breaks or misspecification (Bates and Granger 1969). The local model captures series-specific patterns and the global model captures shared ones.</p><div class="tools"><span class="chip">Simple averaging</span></div><div class="out"><b>Output →</b> 9 local-global ensembles</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Rolling-origin evaluation</h4><p class="what">Over the 100-month test period, refit all models each month on an expanding window and forecast 3, 6 and 12 months ahead recursively. Score with ME (bias), MAE, MASE and RMSE.</p><p class="why"><b>Why:</b> A single train/test split can favour a model by luck in one period. Rolling the origin produces many forecasts across different market conditions. MASE scales errors by the in-sample naive error, so it can be compared across metals.</p><div class="tools"><span class="chip">Rolling origin</span><span class="chip">ME</span><span class="chip">MAE</span><span class="chip">MASE</span><span class="chip">RMSE</span></div><div class="out"><b>Output →</b> Tables 3-4, Figs. 4-7</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Global (cross-learning) model</td><td>One local model per series</td><td>Local models only see about 260 points, so complex learners overfit. A global model fits one function to many series, pooling information and allowing a richer model (50 hidden units).</td></tr><tr><td>Pooling auxiliary series as extra training examples</td><td>Using stock prices as explanatory regressors (multivariate regression / VAR)</td><td>In a global model the stocks are not inputs when forecasting copper. They are additional examples of the same kind of dynamics, so there is no need to forecast the stocks first in order to forecast copper.</td></tr><tr><td>Simple feed-forward neural network as base learner</td><td>Tree-based models such as LightGBM</td><td>The aim was to test globality, not algorithms. Also, tree models cannot extrapolate trends without extra preprocessing, while a neural network can.</td></tr><tr><td>Equal-weight (50/50) ensembles</td><td>Optimised combination weights</td><td>Simple averages are hard to beat in the forecasting literature, and estimating weights on short samples adds noise.</td></tr><tr><td>Rolling-origin evaluation with MASE</td><td>Single train/test split and only scale-dependent errors</td><td>Many forecast origins give a more reliable picture. MASE puts aluminium ($ hundreds) and copper ($ thousands) errors on a comparable scale relative to a naive forecast.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>The problem with forecasting one metal at a time.</b> A monthly aluminium price from 2002 to 2024 has about 260 observations. Classical models such as ARIMA need few parameters and cope well. Neural networks need many examples and overfit when trained on so few. The usual response is to keep the network tiny. This paper instead gives the network more examples.</p><p><b>What &#x27;global&#x27; means.</b> Take every series in a pool (aluminium, copper, and 22 producer share prices). Slide a window along each one: each window gives 6 consecutive monthly values plus the 12-month rolling mean and standard deviation (the inputs), and the next month&#x27;s value (the target). Then stack the windows from all series into one big training table and fit a single network. The same function now has to predict Alcoa&#x27;s next month, Freeport&#x27;s next month and copper&#x27;s next month from their own recent histories. When it is used to forecast copper, it is fed copper&#x27;s own lags. The stock series influence the copper forecast through the shared parameters they helped estimate, not as extra input columns. This is the key difference from a multivariate regression in which stocks would be predictors.</p><p><b>Making the series comparable.</b> A copper price in dollars and a Hong Kong share in HK dollars live on wildly different scales. Each series is therefore z-scored (subtract its training mean, divide by its training standard deviation) before pooling. The statistics come only from the training part, so nothing from the test period leaks in.</p><p><b>Three ways to choose the pool.</b> <i>GlobalUn</i> uses everything and assumes one shared data-generating process. <i>GlobalSG</i> trains one network per metal using only that metal&#x27;s producers, which assumes two separate processes. <i>GlobalFBCL</i> lets the data decide: five features describe each series (how trending, how stable its level, how variable its variance, its lag-1 autocorrelation and lag-5 partial autocorrelation). k-means then groups the series, and the elbow method picks 4 clusters. The network is trained on whichever cluster contains the metals. Here aluminium and copper landed together with eight producers.</p><p><b>Benchmarks and blends.</b> Three local models set the bar: naive (repeat the last price), ARIMA(1,1,0) chosen automatically by AICc, and a small autoregressive network (6 lags, 10 units, trained on first differences). Each global model is also averaged 50/50 with each local model. The local model captures patterns specific to that series and the global model captures shared ones, and averaging diversifies away some model error.</p><p><b>Fair testing.</b> Over the last 100 months, every model is refitted each month on all data available up to that point. It then forecasts 3, 6 and 12 months ahead by feeding its own one-step forecasts back in (recursive forecasting). Errors are summarised by ME (bias), MAE, RMSE and MASE. Because the origin rolls through the COVID-19 crash and the 2020-22 rally, the evaluation covers calm and turbulent periods rather than one lucky split.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Aluminium: a clear win for pooling everything.</b> GlobalUn has the lowest error on every metric and horizon (Table 3). At 3 months its MAE of $110.4 is about 7% below the best local model (NN, $119.15). At 12 months the gap widens to about 20% ($203.8 vs ARIMA $255.02). This makes sense, because the shared information matters most when a series&#x27; own recent lags say little about where it will be a year out. Interestingly, the unrefined pool beat both refined pools, and blending with local models only diluted GlobalUn. The authors read this as evidence that copper and copper-producer series also contain useful information for aluminium.</p><p><b>Copper: blends win, but by less.</b> No single model dominates (Table 4). At 3 months the best MAE (ARIMA-GlobalUn, $389.04) is only about 3% below ARIMA alone ($400.14). The best RMSE (Naive-GlobalSG, $434.28) is equally close. Over 6 and 12 months the gains grow: Naive-GlobalSG reaches MAE $702.03 and RMSE $815.42 at 12 months, against ARIMA&#x27;s $798.40 and $922.75, about 12% lower. A naive anchor combined with a copper-specific global model seems the most robust choice for longer horizons.</p><p><b>Bias tells a story.</b> Every model under-forecasts on average. The test period includes the steep 2020-22 rally, which models trained on the past could not anticipate. Global models are consistently less biased, which suggests they extrapolated the upturn better.</p><p><b>How much to believe.</b> The differences are point estimates from one 100-month window with heavily overlapping multi-step forecasts, and no significance test is reported. The aluminium gains at 6-12 months are large enough to be persuasive. The copper gains at 3 months are within what noise could produce. Note also that in Table 4 the NN-GlobalUn row is identical to the GlobalUn row, which looks like a transcription error.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: only one base learner (a simple feed-forward network) with fixed inputs (6 lags + rolling mean/std) for all horizons; other algorithms or inputs might do better.</li><li>Authors: the five clustering features and k-means are not necessarily optimal; other features or methods such as dynamic time warping or model-based clustering could form better pools, and better refinement does not guarantee better accuracy.</li><li>Authors: the auxiliary pool could be enriched with other related series; the effect of feature selection was not explored.</li><li>Reviewer: no statistical test of forecast accuracy (e.g. Diebold-Mariano or the Giacomini-White conditional predictive ability test). Many copper differences of 1-3% may not be significant.</li><li>Reviewer: neural-network training is stochastic, but results from a single training run are reported, with no averaging over random seeds and no hyperparameter tuning for the network size (10 vs 50 units).</li><li>Reviewer: survivorship bias. Only companies with listings back to 2002 were kept, so the pool excludes firms that failed or were acquired.</li><li>Reviewer: the &#x27;core metal&#x27; labels are coarse. BHP and Vale (large iron ore producers) are labelled copper, and Rio Tinto aluminium, which blurs the sector-grouping experiment.</li><li>Reviewer: the design cannot separate &#x27;more training data&#x27; from &#x27;information in stock prices&#x27;. A control pool of unrelated series of the same size would show whether mining equities specifically matter.</li><li>Reviewer: one test window dominated by the COVID-19 shock and rally; results may differ in other regimes. There is also a typo in the ME formula and an apparent duplicated row in Table 4 (NN-GlobalUn = GlobalUn).</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>When a series is short, consider borrowing strength from related series (peers&#x27; share prices, other metals) by training one global model rather than many tiny local ones.</li><li>Always report naive and ARIMA benchmarks. Here they were within 3% of the best copper model at 3 months.</li><li>Start with a simple pool (all related series). In this study, clever refinement by sector or clustering did not beat it for aluminium.</li><li>For longer horizons (6-12 months), blending a global ML model with a naive or ARIMA anchor is a cheap, robust default, especially for copper.</li><li>Expect systematic under-forecasting in strong rallies. Monitor bias (ME), not only MAE or RMSE, and add judgemental or scenario overlays around regime shifts.</li><li>Ask for significance tests and multiple training runs before adopting a model on the basis of small accuracy differences.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>In GlobalUn, are Freeport&#x27;s or Alcoa&#x27;s share prices used as input variables when forecasting copper?</summary><div><p>No. Copper is forecast from its own lags and rolling statistics. The share-price series were extra training examples that shaped the network&#x27;s shared weights. That is the information-transfer channel.</p></div></details><details class="qa"><summary>Why is z-score normalisation essential before pooling, and why use only training data for it?</summary><div><p>The series have very different scales and currencies. Without scaling, the network would mainly fit the large-valued series. Using only training-set statistics prevents future information from leaking into the model.</p></div></details><details class="qa"><summary>Why can MASE be above 1 for every model and yet the models still be useful?</summary><div><p>MASE divides multi-step out-of-sample errors (3-12 months) by the one-step in-sample naive error. Multi-step errors are naturally larger. What matters is the comparison across models at the same horizon.</p></div></details><details class="qa"><summary>Why might blending help copper but not aluminium?</summary><div><p>For aluminium, GlobalUn was already clearly better than every local model, so averaging with a weaker model diluted it. For copper, local and global models had similar accuracy and different errors, so averaging reduced error.</p></div></details><details class="qa"><summary>Name one experiment that would show whether mining stocks specifically help, rather than just more data.</summary><div><p>Train a global model on an equally large pool of unrelated series (e.g. retail sales) or on randomly shuffled stock series, and compare its accuracy with GlobalUn.</p></div></details><details class="qa"><summary>All models under-forecast in the test window. What does that imply for a budget officer?</summary><div><p>Model forecasts tended to lag rallies, so in a rising market they are conservative. Budgets based on them would under-estimate revenue in booms and need scenario ranges, not point forecasts.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>GM / LM</b> - Global model / local model.</div><div><b>GlobalUn</b> - Global model trained on the unrefined pool of all 24 series.</div><div><b>GlobalSG</b> - Global model per metal, trained on series grouped by sector (core metal).</div><div><b>GlobalFBCL</b> - Global model trained on the k-means cluster (feature-based) containing the metals.</div><div><b>LME</b> - London Metal Exchange, the main price-setting venue for base metals.</div><div><b>ReLU</b> - Rectified linear unit activation, max(0, z).</div><div><b>AICc</b> - Corrected Akaike Information Criterion, used to choose ARIMA orders.</div><div><b>MASE</b> - Mean absolute scaled error: MAE divided by in-sample one-step naive MAE.</div><div><b>STL</b> - Seasonal-Trend decomposition using Loess.</div><div><b>EMH / APT / CAPM</b> - Efficient Market Hypothesis / Arbitrage Pricing Theory / Capital Asset Pricing Model.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../oikonomou-2025-shorttermforecastingbasemetals/oikonomou-2025-shorttermforecastingbasemetals.html">Oikonomou_2025_shorttermForecastingBaseMetals</a> - Same authors&#x27; earlier paper: local autoregressive LightGBM and LightGBM-ARIMA ensemble for six base metals. This paper moves from local to global models.</li><li><a href="../giacomini-2006-testsofconditionalpredictive/giacomini-2006-testsofconditionalpredictive.html">Giacomini_2006_TestsofConditionalPredictive</a> - Provides the conditional predictive ability test that could check whether the reported accuracy gains are statistically significant.</li><li><a href="../kim-topal-2022-relationshipironwithothers/kim-topal-2022-relationshipironwithothers.html">Kim_Topal_2022_RelationshipIronWithOthers</a> - Co-integration and causality between iron ore and copper/aluminium. An econometric view of the cross-market links this paper exploits for forecasting.</li><li><a href="../gozali-2026-econometricmodelgoldusingml/gozali-2026-econometricmodelgoldusingml.html">Gozali_2026_EconometricModelGoldUsingML</a> - Another application of machine learning to commodity price modelling (gold); compare its benchmarking and evaluation design.</li><li><a href="../esposti-2024-whomovefirstresourceprice/esposti-2024-whomovefirstresourceprice.html">Esposti_2024_WhoMoveFirstResourcePrice</a> - Studies which resource prices lead others. This bears on the premise here that equity prices may lead metal prices.</li></ul></div></section>
+<footer><div class="wrap">Source: Oikonomou_2025_GlobalitymetalMarkets.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Cross-learning for Al & Cu", "children": [{"label": "Question", "children": [{"label": "Does cross-learning beat local models?", "note": "Global NN trained on pooled series vs one-model-per-series"}, {"label": "Stocks as auxiliary series", "note": "Producers' share prices assumed to carry metal-price expectations"}, {"label": "Horizons 3, 6, 12 months", "note": "Budgeting and planning horizons"}]}, {"label": "Data", "children": [{"label": "LME Al and Cu, World Bank", "note": "Monthly, Oct 2002 - Jul 2024"}, {"label": "22 producer stocks, Yahoo", "note": "Daily closes averaged to monthly; many currencies"}, {"label": "Test: last 100 months", "note": "Covers COVID crash and 2020-22 rally"}]}, {"label": "Methods", "children": [{"label": "Local benchmarks", "children": [{"label": "Naive (no change)", "note": "Forecast = last observed price"}, {"label": "ARIMA(1,1,0)", "note": "Auto-ARIMA by AICc; Ljung-Box checked"}, {"label": "Local NN", "note": "6 lags, 10 ReLU units, differenced, recursive"}]}, {"label": "Global NNs", "children": [{"label": "GlobalUn: all 24 series", "note": "No refinement of the pool"}, {"label": "GlobalSG: by core metal", "note": "One model per metal with its producers"}, {"label": "GlobalFBCL: k-means clusters", "note": "5 features, 4 clusters"}, {"label": "50 ReLU units, lags + rolling stats", "note": "6 lags, 12-month rolling mean and std, z-scored"}]}, {"label": "Local-global ensembles", "note": "Simple 50/50 average of one GM and one LM"}, {"label": "Rolling-origin evaluation", "note": "ME, MAE, MASE, RMSE"}]}, {"label": "Findings", "children": [{"label": "Al: GlobalUn best everywhere", "note": "MAE 22% below naive at 12 months"}, {"label": "Cu: blends best, metric-dependent", "note": "ARIMA-GlobalUn, Naive-GlobalUn, Naive-GlobalSG"}, {"label": "Gain grows with horizon", "note": "Small at 3 months, large at 12"}, {"label": "All models under-forecast", "note": "Missed the post-COVID rally"}, {"label": "Clustering adds little", "note": "GlobalFBCL never top on MAE/RMSE"}]}, {"label": "Contributions", "children": [{"label": "First GM study for Al/Cu", "note": "Brings M4/M5 ideas to metals"}, {"label": "Equities as training data", "note": "Cross-market information transfer"}, {"label": "Three pooling strategies compared", "note": "Unrefined, sector, feature-cluster"}]}, {"label": "Limitations", "children": [{"label": "No significance tests", "note": "Differences, especially for copper, may be noise"}, {"label": "Fixed architecture and inputs", "note": "No tuning or feature selection"}, {"label": "One test window, survivor stocks", "note": "Only firms listed since 2002 kept"}, {"label": "Clustering features ad hoc", "note": "Other features or methods may cluster better"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "H1: pooled training improves accuracy", "note": "More data lets a richer model learn shared patterns"}, {"label": "H2: equity prices carry metal signals", "note": "EMH, APT, CAPM, herding arguments"}, {"label": "H3: blending local and global helps", "note": "Combination diversifies model risk"}]}, {"label": "Research design", "children": [{"label": "Forecast horse race", "note": "15 models, same data, same test window"}, {"label": "Factorial: pool strategy x combination", "note": "3 GMs x (standalone + 3 LM blends)"}, {"label": "Fixed base learner (FFNN)", "note": "Isolates the effect of globality, not of the algorithm"}]}, {"label": "Data preparation", "children": [{"label": "Daily stocks to monthly averages", "note": "Matches Pink Sheet frequency"}, {"label": "Train/test split before preprocessing", "note": "Avoids leakage of test information"}, {"label": "Z-score per series (train stats)", "note": "Puts $ prices and HKD shares on one scale"}, {"label": "Differencing for local NN", "note": "Removes trend for the single-series network"}]}, {"label": "Estimation / identification", "children": [{"label": "Auto-ARIMA (Hyndman-Khandakar)", "note": "Unit-root tests + AICc search"}, {"label": "Moving-window training matrices", "note": "Each series sliced into lag windows and stacked"}, {"label": "Pool selection", "children": [{"label": "Sector labels", "note": "Core metal from Table A.1"}, {"label": "tsfeatures + k-means", "note": "Trend, stability, lumpiness, ACF1, PACF5; elbow → k = 4"}]}, {"label": "Recursive multi-step forecasts", "note": "One-step model iterated to 3, 6, 12"}]}, {"label": "Validation & robustness", "children": [{"label": "Rolling forecasting origin", "note": "Refit each month over 100-month test"}, {"label": "Bias and three accuracy metrics", "note": "ME, MAE, MASE, RMSE"}, {"label": "Residual diagnostics for ARIMA", "note": "Mean residual and Ljung-Box (10 lags)"}, {"label": "No significance testing", "note": "No Diebold-Mariano or similar test"}]}, {"label": "Inference & interpretation", "children": [{"label": "Information transfers across markets", "note": "Stocks help forecast metals"}, {"label": "Al: use standalone GlobalUn", "note": "Blending did not help"}, {"label": "Cu long horizon: Naive + sector GM", "note": "Metal-specific pool plus anchor"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'oikonomou-2025-globalitymetalmarkets-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'oikonomou-2025-globalitymetalmarkets-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

@@ -1,0 +1,709 @@
+{
+  "meta": {
+    "title": "Reconstructing regime-dependent causal relationships from observational time series",
+    "short_title": "Regime-PCMCI",
+    "authors": [
+      "Elena Saggioro",
+      "Jana de Wiljes",
+      "Marlene Kretschmer",
+      "Jakob Runge"
+    ],
+    "year": 2020,
+    "venue": "Chaos: An Interdisciplinary Journal of Nonlinear Science 30, 113115",
+    "doi": "10.1063/5.0020538",
+    "source_file": "Saggiaro_2020_Regime-PCMCI.pdf",
+    "field": "Causal inference / climate science",
+    "method_tags": [
+      "Regime-PCMCI",
+      "PCMCI",
+      "Constraint-based causal discovery",
+      "Conditional independence testing",
+      "Monte Carlo simulation"
+    ],
+    "domain_tags": [
+      "Climate (ENSO)",
+      "Indian monsoon rainfall",
+      "Non-stationary systems"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "Causal links between time series can switch on, switch off or flip sign depending on a hidden background state (a 'regime'), and a method that assumes one fixed causal graph can then see nothing at all. Regime-PCMCI learns, at the same time, when each regime is active and what the causal graph looks like inside each regime, by alternating between PCMCI causal discovery and a linear-programming step that re-assigns time steps to regimes. On synthetic data it recovers regimes and graphs well (regime error about 3-6% in most cases), and on 146 years of real climate data it rediscovers, without being told about seasons, that El Nino lowers Indian rainfall in summer only.",
+  "research_question": "Can we learn, from observational time series alone, both an unknown persistent regime variable and a separate causal graph for each regime?",
+  "why_it_matters": "Almost every causal discovery method (Granger causality, PC, PCMCI) assumes stationarity: a link either exists for the whole sample or not at all. Real systems are rarely like that. Monsoon rainfall responds to El Nino in summer but hardly in winter; the direction of influence between stock markets and the macro economy changes over time (both examples from the paper's introduction). If you pool such data, opposite effects can cancel out and the method reports 'no link' (the paper's Fig. 1 shows exactly this), or it reports a blurred average link that is true in no regime. An unknown regime is in effect a hidden confounder. A method that discovers the regimes from the data, instead of requiring the analyst to cut the sample by hand, opens causal discovery to the many systems that switch between states - including markets that move between calm and crisis, or commodity cycles (general background).",
+  "at_a_glance": [
+    {
+      "label": "Synthetic sample",
+      "value": "T = 3000",
+      "note": "2 variables, 2 regimes, 40 switches, 100 realizations per case (Sec. IV A)"
+    },
+    {
+      "label": "Regime error (best cases)",
+      "value": "3%",
+      "note": "Arrow direction and Sign X1X2 cases, average share of mis-assigned time steps (Table IV)"
+    },
+    {
+      "label": "Hard case: only strength changes",
+      "value": "43% error",
+      "note": "'Causal effect' case, 0.8 vs 0.1 auto-link; FPR 0.11 vs 0.01 ideal (Table IV)"
+    },
+    {
+      "label": "10-variable networks",
+      "value": "TPR 0.94",
+      "note": "T = 15000, 70 realizations; 53 of 70 runs have 0.19% regime error (Table X)"
+    },
+    {
+      "label": "Real data",
+      "value": "1871-2016",
+      "note": "Monthly Nino3.4 and All-India Rainfall, 1740 values each (Sec. V)"
+    },
+    {
+      "label": "ENSO -> rain in summer regime",
+      "value": "-0.4",
+      "note": "Standardized effect; 70% of Jun-Sep months land in that regime (Fig. 10)"
+    }
+  ],
+  "data": {
+    "description": "Two kinds of data. (1) Synthetic data from a known linear structural causal model whose coefficients switch with a known regime-assigning process, so errors can be measured exactly: two-variable systems with 2 or 3 regimes (five scenarios: arrow direction flips, sign of a cross-link flips, sign of an auto-link flips, the lag changes from 1 to 2, or only the strength of an auto-link changes), and 10-variable random networks. (2) Real climate data where the answer is broadly known from physics: El Nino (ENSO) should reduce All-India rainfall in the summer monsoon months but matter little in winter. This is a deliberate 'sanity test' on a noisy, weak signal.",
+    "period": "Synthetic: T = 3000 (low-dim) and T = 15000 (high-dim) steps; real: 1871-2016",
+    "frequency": "Real data: monthly",
+    "variables": [
+      {
+        "name": "X1, X2 (synthetic)",
+        "detail": "Each auto-linked at lag 1 (coef 0.2 unless the scenario changes it); cross-link 0.8; Gaussian noise variance 1 (Table II)"
+      },
+      {
+        "name": "10-variable networks (synthetic)",
+        "detail": "L = 30 random cross-links, coefficients in [-0.4, 0.4], auto-links 0.2/0.5/0.9, max lag 3 (Table VIII)"
+      },
+      {
+        "name": "ENSO (Nino3.4 relative index)",
+        "detail": "Sea-surface temperature index of the tropical Pacific, NOAA ERSSTv5 via KNMI Climate Explorer"
+      },
+      {
+        "name": "All-India Rainfall (AIR)",
+        "detail": "Monthly rainfall anomalies (climatology removed), Indian Institute of Tropical Meteorology"
+      }
+    ],
+    "sources": [
+      "Synthetic SCM (Eq. 18)",
+      "NOAA ERSSTv5 Nino3.4 (KNMI Climate Explorer)",
+      "IITM All-India Rainfall (KNMI Climate Explorer)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Pooling across regimes can hide a real causal link entirely",
+      "detail": "If X1 drives X2 with +0.8 in one regime and -0.8 in the other, the effects cancel and standard PCMCI on the full sample finds no link at all.",
+      "evidence": "Fig. 1 (motivating example)"
+    },
+    {
+      "headline": "Regimes and graphs recovered when the graph structure changes",
+      "detail": "With 2 regimes and T = 3000, mean regime error is 3% (arrow flip, sign X1X2), 4% (sign X1) and 6% (lag change); true-positive rate 0.98-1.0 and coefficient error 7-11%, close to the 6-8% achieved when the true regimes are given.",
+      "evidence": "Table IV, Fig. 7"
+    },
+    {
+      "headline": "Changes in link strength alone are hard to detect",
+      "detail": "When only an auto-link changes from 0.8 to 0.1, regime error is 43%, TPR drops to 0.81, FPR rises to 0.11 and coefficient error to 120% (vs 10% with known regimes); only 16% of runs settle in a stable minimum.",
+      "evidence": "Table IV, Table XI, Fig. 6"
+    },
+    {
+      "headline": "Scales to 3 regimes and 10-variable networks",
+      "detail": "Three regimes: 4% regime error, TPR 0.98 (Table VII). Ten variables, T = 15000: average regime error 11.7%, but 53 of 70 runs reach 0.19% with TPR 1.0 and coefficient error 1.8% vs 1.5% reference.",
+      "evidence": "Table VII, Table X"
+    },
+    {
+      "headline": "AICc can point to the right number of regimes",
+      "detail": "The AICc curve stops improving (plateaus) exactly at the true number of regimes, for both NK = 2 and NK = 3 test cases (29 runs each).",
+      "evidence": "Fig. 9, Sec. IV C"
+    },
+    {
+      "headline": "Rediscovers the summer-only El Nino effect on Indian rain",
+      "detail": "On 1871-2016 monthly data, the best 13 of 100 annealing runs all find ENSO -> rainfall (effect -0.4) in one regime only; 70% of June-September months fall in that regime, 60% of December-March months in the other.",
+      "evidence": "Fig. 10, Sec. V"
+    }
+  ],
+  "contributions": [
+    "A new algorithm, Regime-PCMCI, that jointly learns an unknown discrete, persistent regime variable and a separate time-series causal graph (with link coefficients) for each regime.",
+    "Combines the PCMCI causal discovery method (good false-positive control under autocorrelation and high dimension) with the persistence-constrained regime-learning (Markov-switching / finite-element clustering) framework of Horenko and de Wiljes.",
+    "Persistence is imposed only as a maximum number of switches (NC), so individual regimes may have irregular lengths - unlike earlier sliding-window approaches with fixed window lengths.",
+    "Systematic synthetic evaluation that maps which kinds of regime change are easy (direction, sign, lag) and which are hard (strength only), plus a model-selection recipe (AICc) for the number of regimes.",
+    "A real-world demonstration on ENSO and Indian monsoon rainfall where seasons are learned rather than imposed."
+  ],
+  "paper_mindmap": {
+    "label": "Regime-PCMCI",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Causal links change with hidden regimes",
+            "note": "Links can appear, vanish, flip sign or change lag depending on a persistent background state."
+          },
+          {
+            "label": "Stationarity assumption fails",
+            "note": "PCMCI and most methods assume one fixed graph over the whole sample."
+          },
+          {
+            "label": "Learn regimes and graphs jointly",
+            "note": "Goal: regime-assigning process Γ(t) plus parents and coefficients per regime."
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Synthetic 2-variable systems",
+            "note": "T = 3000, 2 or 3 regimes, 40 switches, 100 realizations each.",
+            "children": [
+              {
+                "label": "Five change scenarios",
+                "note": "Arrow direction, causal effect (strength), lag, sign of auto-link, sign of cross-link (Table II)."
+              },
+              {
+                "label": "Heterogeneous noise tests",
+                "note": "Different noise variances, Gaussian vs uniform noise (Appendix A)."
+              }
+            ]
+          },
+          {
+            "label": "Synthetic 10-variable networks",
+            "note": "T = 15000, 30 random cross-links, 70 realizations (Table VIII)."
+          },
+          {
+            "label": "ENSO and Indian rainfall",
+            "note": "Monthly 1871-2016, 1740 values per series (Sec. V)."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Cost functional with regime weights",
+            "note": "Sum over time and regimes of γk(t) times squared prediction error (Eq. 4)."
+          },
+          {
+            "label": "Persistence constraint NC",
+            "note": "At most NC switches per regime (Eq. 6)."
+          },
+          {
+            "label": "Step 1: PCMCI per regime",
+            "note": "Find parents with PC1 + MCI using partial correlation, then OLS coefficients."
+          },
+          {
+            "label": "Step 2: regime re-assignment",
+            "note": "Linear program assigns each time step to the regime that predicts it best."
+          },
+          {
+            "label": "Annealing restarts",
+            "note": "Many random starts to escape local minima; best cost kept."
+          },
+          {
+            "label": "AICc for number of regimes",
+            "note": "Penalized fit picks NK at the plateau."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Structure changes well recovered",
+            "note": "Regime error 3-6%, TPR ~1 (Table IV)."
+          },
+          {
+            "label": "Strength-only change fails often",
+            "note": "43% regime error, FPR 0.11 (Table IV)."
+          },
+          {
+            "label": "Works for 3 regimes, 10 variables",
+            "note": "Tables VII and X."
+          },
+          {
+            "label": "AICc plateaus at true NK",
+            "note": "Fig. 9."
+          },
+          {
+            "label": "Summer ENSO effect -0.4",
+            "note": "70% of Jun-Sep months in the linked regime (Fig. 10)."
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "First regime-aware PCMCI",
+            "note": "Discrete, persistent regimes learned from data."
+          },
+          {
+            "label": "Flexible regime durations",
+            "note": "Only the number of switches is bounded."
+          },
+          {
+            "label": "Benchmark of regime-change types",
+            "note": "Shows where the approach succeeds and fails."
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Linear models only",
+            "note": "Partial correlation test and linear regression; nonlinear extension left for future work."
+          },
+          {
+            "label": "NK and NC must be chosen",
+            "note": "Needs domain knowledge of typical regime length."
+          },
+          {
+            "label": "Non-convex, local minima",
+            "note": "Best-fit run is not always the best regime estimate."
+          },
+          {
+            "label": "No consistency proof",
+            "note": "Asymptotic guarantees shown for PCMCI but not for Regime-PCMCI."
+          },
+          {
+            "label": "No contemporaneous links, no hidden confounders",
+            "note": "Assumes lagged effects and causal sufficiency."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Piece-wise stationary causal graphs",
+            "note": "Within each regime, parents and coefficients are fixed (Assumption 1)."
+          },
+          {
+            "label": "Finite number of persistent regimes",
+            "note": "NK regimes, each lasting NM steps on average."
+          },
+          {
+            "label": "Joint learning beats pooled analysis",
+            "note": "Expect pooled PCMCI to miss or blur links."
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Known-truth simulations",
+            "note": "Generate data from Eq. 18 with known regimes and graphs."
+          },
+          {
+            "label": "Vary one feature at a time",
+            "note": "Direction, sign, lag or strength changes between regimes."
+          },
+          {
+            "label": "Oracle baseline",
+            "note": "PCMCI given the true regimes (superscript ref) = best achievable."
+          },
+          {
+            "label": "Real case with known physics",
+            "note": "ENSO-monsoon link expected only in summer."
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Random regime sequences",
+            "note": "41 windows of 70-100 steps, T capped at 3000."
+          },
+          {
+            "label": "Unit-variance Gaussian noise",
+            "note": "Plus appendix tests with other noise."
+          },
+          {
+            "label": "Rainfall anomalies",
+            "note": "Seasonal climatology subtracted from AIR."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Random initial regime weights",
+            "note": "γ(0) drawn at random per annealing run."
+          },
+          {
+            "label": "PCMCI on each regime's subset",
+            "note": "Time steps with γk(t) ≥ 0.5; ParCorr, α = 0.01, αPC = 0.2, τmax = 3."
+          },
+          {
+            "label": "OLS link coefficients",
+            "note": "Regress each variable on its detected parents (Eq. 12)."
+          },
+          {
+            "label": "Linear program for Γ",
+            "note": "Minimize weighted prediction error subject to NC switches (Eq. 13)."
+          },
+          {
+            "label": "Iterate to convergence",
+            "note": "Stop when Γ stops changing; NQ = 20 iterations usually enough."
+          },
+          {
+            "label": "Keep lowest-cost annealing",
+            "note": "NA = 50 random restarts (100 for ENSO)."
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Regime error Δγ%",
+            "note": "Share of wrongly assigned time steps."
+          },
+          {
+            "label": "TPR and FPR of links",
+            "note": "Versus the oracle values with known regimes."
+          },
+          {
+            "label": "Coefficient error Δφ%",
+            "note": "Relative error of link strengths."
+          },
+          {
+            "label": "AICc model selection test",
+            "note": "NK = 1..5 tried for NK true = 2, 3 (Fig. 9)."
+          },
+          {
+            "label": "Noise robustness checks",
+            "note": "σ² of X2 = 0.25, 0.5, 2.0; uniform noise (Tables XII-XIII)."
+          },
+          {
+            "label": "Runtime and convergence",
+            "note": "Share of runs reaching a minimum; minutes to hours (Table XI)."
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Read graphs per regime",
+            "note": "Each regime gives its own causal network."
+          },
+          {
+            "label": "Map regimes to calendar",
+            "note": "Count months per regime to reveal seasonality."
+          },
+          {
+            "label": "Average over top annealings",
+            "note": "13 best runs on real data, links above 0.1 shown."
+          },
+          {
+            "label": "Domain knowledge still needed",
+            "note": "To set NK, NC and interpret regimes."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Set the regime assumptions",
+      "what": "Choose the number of regimes NK and a maximum number of regime switches NC (from the typical regime length NM via NC ≈ T/(NM·NK)). Also choose PCMCI settings: conditional independence test, maximum lag τmax, significance levels α and αPC.",
+      "why": "The problem is unsolvable without some structure: with unlimited switching, every time step could get its own 'regime' and the model would just overfit noise. Bounding the number of switches encodes the belief that regimes are persistent.",
+      "tools": [
+        "Domain knowledge",
+        "Eq. 6",
+        "AICc (Eq. 17)"
+      ],
+      "output": "NK = 2, NC = 40, τmax = 3, α = 0.01 for the toy cases (Table III)"
+    },
+    {
+      "title": "Random initial regime assignment",
+      "what": "Draw a random regime-assigning process Γ(0): for each time step, weights γk(t) over the NK regimes that sum to one.",
+      "why": "There is no good first guess of the regimes; random starts, repeated many times (annealing), let the algorithm explore different solutions of a non-convex problem.",
+      "tools": [
+        "Random initialization"
+      ],
+      "output": "Initial regime labels for every time step"
+    },
+    {
+      "title": "Causal discovery inside each regime (PCMCI)",
+      "what": "For each regime k, take the time steps where γk(t) ≥ 0.5 and run PCMCI: the PC1 step prunes irrelevant lagged conditions, then the MCI test keeps a link Xi(t-τ) -> Xj(t) only if it remains dependent after conditioning on the parents of both variables.",
+      "why": "PCMCI controls false positives even with strong autocorrelation and many variables; plain correlation or bivariate Granger tests would report spurious links driven by common drivers and persistence.",
+      "tools": [
+        "PCMCI",
+        "Partial correlation (ParCorr)",
+        "tigramite"
+      ],
+      "output": "A parent set Pk (causal graph) per regime"
+    },
+    {
+      "title": "Estimate link strengths",
+      "what": "Regress each variable on only its detected parents, by least squares, within each regime; coefficients of non-parents are set to zero. Use the fitted model to predict every time step under each regime's model.",
+      "why": "The regime-assignment step needs a quantitative model per regime to judge which regime explains each time step best; restricting to detected parents keeps the model sparse and interpretable.",
+      "tools": [
+        "OLS regression (Eq. 12)",
+        "Prediction (Eq. 14)"
+      ],
+      "output": "Coefficients Φk and k reconstructed series"
+    },
+    {
+      "title": "Re-assign time steps to regimes",
+      "what": "Solve a linear program: choose γk(t) to minimize the total weighted squared prediction error, subject to weights summing to one and at most NC switches per regime.",
+      "why": "This is the 'learn when' half. Each time step moves to the regime whose causal model fits it best, but the switch budget stops the assignment from flickering. Fixing the graphs makes this sub-problem linear and solvable exactly.",
+      "tools": [
+        "Linear programming (Gurobi)",
+        "Eq. 13"
+      ],
+      "output": "Updated regime-assigning process Γ(q+1)"
+    },
+    {
+      "title": "Iterate and anneal",
+      "what": "Alternate steps 3-5 until Γ stops changing (typically 10-20 iterations). Repeat the whole thing from NA random starts and keep the run with the lowest cost.",
+      "why": "Each alternation can only lower the cost, but the cost surface has many local minima; multiple restarts make it likely that one run finds the good basin.",
+      "tools": [
+        "Alternating optimization",
+        "Simulated-annealing-style restarts"
+      ],
+      "output": "Best regime sequence plus causal graph and coefficients per regime"
+    },
+    {
+      "title": "Choose the number of regimes and interpret",
+      "what": "Repeat for several NK and compare AICc (fit penalized by number of switches and non-zero links); pick the NK where AICc stops improving. Then read each regime's graph and map regimes onto calendar time.",
+      "why": "More regimes always fit better in-sample; AICc penalizes complexity so that only regimes that genuinely improve the explanation are kept.",
+      "tools": [
+        "AICc",
+        "Seasonality histogram (Fig. 10d)"
+      ],
+      "output": "Interpretable regimes, e.g. 'summer monsoon' vs 'winter'"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Discrete, persistent regimes",
+      "instead_of": "Smoothly time-varying causal links or sliding windows",
+      "why": "Many systems (seasons, climate states, market states) switch between a few recognizable states; discrete regimes give one interpretable graph per state, whereas continuous-drift methods output one blurred 'summary' graph and window methods force all regimes to the same length."
+    },
+    {
+      "choice": "PCMCI as the causal discovery engine",
+      "instead_of": "Bivariate Granger causality or transfer entropy",
+      "why": "Bivariate methods cannot rule out a third variable driving both; PCMCI conditions on the parents of both variables and is designed for autocorrelated, high-dimensional series with controlled false positives."
+    },
+    {
+      "choice": "Switch-count constraint NC",
+      "instead_of": "A Markov chain with fixed transition probabilities, or fixed-length windows",
+      "why": "Bounding total switches imposes average persistence while allowing irregular regime durations, and keeps the assignment step a linear program."
+    },
+    {
+      "choice": "Linear models with partial correlation",
+      "instead_of": "Nonlinear CI tests (e.g., GPDC)",
+      "why": "Linear models make both steps tractable (least squares and linear programming) and are a reasonable first approximation in climate; the authors flag nonlinear versions as future work."
+    },
+    {
+      "choice": "AICc for choosing NK",
+      "instead_of": "Plain AIC or fixing NK by hand",
+      "why": "The corrected AIC adds an extra penalty when the number of parameters is large relative to the sample, which matters here because each extra regime adds a whole graph."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Causal graph for time series",
+      "plain": "A diagram where each node is a variable at a particular time (e.g., rainfall in July) and an arrow Xi(t-τ) -> Xj(t) means Xi influences Xj τ steps later.",
+      "intuition": "Like a wiring diagram unrolled in time: you can see not just who influences whom, but with what delay.",
+      "formula": "Xj(t) = gj(parents of Xj(t), noise)",
+      "in_this_paper": "Regime-PCMCI outputs one such graph per regime, so the wiring can differ between, say, summer and winter."
+    },
+    {
+      "concept": "Conditional independence and partial correlation",
+      "plain": "Two variables are conditionally independent given Z if, once you know Z, learning X tells you nothing more about Y. In linear settings this is tested with partial correlation: correlate what is left of X and Y after regressing both on Z.",
+      "intuition": "Ice-cream sales and drownings are correlated, but not once you condition on temperature.",
+      "formula": "X ⊥ Y | Z  ⇔  p(x, y | z) = p(x | z) p(y | z)",
+      "in_this_paper": "Every link decision inside PCMCI is a partial-correlation test at significance level α = 0.01 (0.05 in the 10-variable case)."
+    },
+    {
+      "concept": "PCMCI (PC1 + MCI)",
+      "plain": "A two-stage causal discovery algorithm for time series. PC1 quickly prunes each variable's list of possible lagged drivers; MCI then tests each candidate link while conditioning on the parents of both the cause and the effect.",
+      "intuition": "First a coarse sieve to throw out obvious non-drivers, then a careful one-by-one check that controls for both variables' own histories so that persistence does not masquerade as causation.",
+      "formula": "MCI: Xi(t-τ) ⊥ Xj(t) | B̂j(t) \\ {Xi(t-τ)}, B̂i(t-τ)",
+      "in_this_paper": "Used unchanged as Step 1 inside each regime; αPC = 0.2 (liberal) and α = 0.01 (strict)."
+    },
+    {
+      "concept": "Stationarity vs regime-stationarity",
+      "plain": "A stationary process has the same statistical rules at all times. Regime-stationarity relaxes this: the rules are fixed within each regime but differ between regimes.",
+      "intuition": "A shop's sales follow one pattern on weekdays and another on weekends; each pattern is stable, but pooling them hides both.",
+      "in_this_paper": "Assumption 1: parents and functions are constant for an average of NM consecutive steps, within NK regimes."
+    },
+    {
+      "concept": "Regime-assigning process and persistence constraint",
+      "plain": "A label (or weight) for every time step saying which regime is active. Persistence is enforced by allowing each regime's label to switch at most NC times over the sample.",
+      "intuition": "Like colouring a timeline with a limited number of pen lifts: you can make blocks of any length, but you cannot speckle.",
+      "formula": "Σk γk(t) = 1;  Σt |γk(t+1) − γk(t)| ≤ NC",
+      "in_this_paper": "NC = 40 for T = 3000 (toy), NC = 292 for 146 years of monthly data (about two switches per year)."
+    },
+    {
+      "concept": "Alternating optimization and local minima",
+      "plain": "When two sets of unknowns are tangled together, fix one, solve for the other, then swap, and repeat. Each round cannot make things worse, but you may get stuck in a 'valley' that is not the deepest one.",
+      "intuition": "Like the k-means clustering algorithm: assign points to clusters, recompute centres, repeat - and restart from several random seeds.",
+      "in_this_paper": "Graph estimation and regime assignment alternate; NA = 50-100 random restarts (annealings) guard against bad local minima."
+    },
+    {
+      "concept": "AICc (corrected Akaike information criterion)",
+      "plain": "A score that rewards goodness of fit but charges a price for every parameter, with an extra correction for small samples.",
+      "intuition": "Occam's razor in numbers: a more complicated story must explain the data much better to be preferred.",
+      "formula": "AICc = −2 log L + 2k + 2k(k+1)/(T − k − 1), k = (NK−1)NC + number of links",
+      "in_this_paper": "Used to pick the number of regimes; the curve plateaus at the true NK (Fig. 9)."
+    },
+    {
+      "concept": "True / false positive rate",
+      "plain": "TPR is the share of real links the method finds; FPR is the share of non-existent links it wrongly reports. A good test at α = 0.01 should have FPR near 0.01.",
+      "intuition": "Sensitivity versus false alarms of a smoke detector.",
+      "in_this_paper": "Regime errors leak into FPR: e.g., 0.11 in the 'causal effect' case vs 0.01 when regimes are known (Table IV)."
+    }
+  ],
+  "background_business": {
+    "context": "The paper is about climate, but the problem it solves - relationships that change with a hidden state - is central to commodity and financial markets (general background). Correlations and lead-lag links between, for example, gold, the dollar, real rates and equities are widely observed to behave differently in calm markets and in crises, and metal prices respond differently to supply news in tight and slack markets. A model estimated on the full history averages these states and can be wrong in every one of them. The paper's own motivating example shows the extreme case: a strong link that flips sign between regimes looks like no link at all when pooled.\n\nThe real-data example is itself commodity-relevant: El Nino's summer influence on Indian monsoon rainfall matters for agricultural output and soft-commodity supply (general background). Regime-PCMCI recovered the seasonal on/off pattern from raw monthly data, which suggests the same tool could detect state-dependent drivers in market data - with the caveats that it is linear and needs a sensible guess of how often regimes change.",
+    "stakeholders": [
+      {
+        "who": "Commodity traders and strategists",
+        "use": "Test whether a driver (e.g., dollar, rates, inventories) matters only in some market states, and learn those states from data rather than imposing crisis dates."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Avoid hedges and stress tests built on pooled relationships that may reverse in the regime that matters most."
+      },
+      {
+        "who": "Agricultural and weather-exposed businesses",
+        "use": "Seasonal causal links such as ENSO -> monsoon rainfall inform crop, insurance and supply planning (general background)."
+      },
+      {
+        "who": "Quantitative researchers",
+        "use": "A principled alternative to rolling-window Granger tests when relationships switch between a few states."
+      }
+    ],
+    "decisions": [
+      "Whether to model a driver-price relationship with one set of coefficients or with state-dependent ones.",
+      "How to define market regimes for scenario analysis: hand-picked dates versus data-learned regimes.",
+      "Whether a weak or zero full-sample correlation really means 'no relationship', or hides opposing regime effects.",
+      "How much to trust a regime-dependent signal when only a few model runs agree (the paper keeps only the 13 best of 100 runs)."
+    ]
+  },
+  "walkthrough": "**The problem.** Suppose two series X1 and X2. In some periods X1 pushes X2 up; in others it pushes X2 down. Nothing in the data says which period is which. If you run a standard causal discovery method on the whole sample, the positive and negative effects cancel and the method reports no link (Fig. 1). The unknown regime is a hidden variable that changes the causal rules, so the authors need to learn two things at once: *when* each regime is active, and *what* the causal graph is inside each regime.\n\n**Turning it into one objective.** The authors write a single cost function (Eq. 4): for every time step and every regime, multiply the regime weight γk(t) by how badly that regime's causal model predicts the observation. A good solution puts each time step in the regime whose model explains it best. Two constraints keep this honest. First, weights sum to one at each time step. Second, each regime may switch on or off at most NC times over the whole sample (Eq. 6). Without that second constraint the algorithm could flip regimes every step and fit pure noise; with it, regimes must be persistent, which matches physical reality (seasons, climate states). The constraint fixes only the total number of switches, so individual regimes can still be short or long.\n\n**Why alternate?** Learning graphs and regimes together has no closed-form solution and the cost surface is non-convex. But each half is easy if the other is fixed. If you know the regimes, finding the graphs is a standard causal discovery problem. If you know the graphs, finding the regimes is a linear program. So Regime-PCMCI alternates, like the familiar k-means clustering loop.\n\n**Step 1 - graphs given regimes.** For each regime, the time steps assigned to it (weight at least 0.5) are handed to PCMCI. PCMCI first runs PC1, a fast pruning pass with a liberal threshold (αPC = 0.2) that removes lagged variables clearly unrelated to each target. It then runs the momentary conditional independence (MCI) test on each remaining candidate link, conditioning on the parents of both the effect and the cause. Conditioning on the cause's own past is what stops strong autocorrelation from producing false links. A link is kept if its p-value is at most α = 0.01. Then each variable is regressed on its detected parents by least squares to get coefficients, and each regime's model is used to predict every time step.\n\n**Step 2 - regimes given graphs.** Now each time step has NK candidate predictions, one per regime. A linear program chooses the regime weights that minimize total prediction error while respecting the switch budget. Time steps migrate to the regime that explains them best, and the loop returns to Step 1 with the updated regimes. It stops when assignments no longer change, usually after 10-20 iterations.\n\n**Escaping bad solutions.** Each loop can only reduce the cost, but it can settle in a poor local minimum, for example a 'mixed' state where each estimated regime is a blend of the true ones. The remedy is brute force: run the whole procedure from 50 (or, for the climate data, 100) random starting assignments and keep the lowest-cost run. These restarts run in parallel.\n\n**How many regimes?** More regimes always fit better, so the authors use the corrected Akaike information criterion, which penalizes the number of switch points and non-zero links. Because only non-zero links count, adding a useless regime does not add many parameters, so the AICc curve flattens rather than rising; the first point of the plateau marks the true number of regimes (Fig. 9).\n\n**Testing it.** Because the truth is unknown in real data, the main evidence comes from simulations where the true regimes and graphs are known. Each scenario changes one feature between regimes. Performance is compared with an oracle - PCMCI given the true regimes - which sets the best achievable result.",
+  "results_explained": "The synthetic results show a clear pattern. When the *structure* of the graph changes between regimes - a link reverses direction, flips sign, or acts at a different lag - Regime-PCMCI finds the regimes with 3-6% of time steps mis-assigned and recovers essentially all true links (TPR 0.98-1.0, Table IV). Its coefficient errors (7-11%) are close to the oracle that knows the true regimes (6-8%). In the detailed Sign X1X2 run, 98.6% of time steps are correctly assigned (Fig. 2).\n\nThe weak spot is when only the *strength* of a link changes (auto-link 0.8 in one regime, 0.1 in the other). Then a blend of the two regimes predicts the data almost as well as the correct split, so the optimizer cannot tell them apart: regime error 43%, TPR 0.81, false positive rate 0.11 instead of about 0.01, and only 16% of runs reach a stable minimum (Tables IV and XI). A practical lesson follows: when runs fail to converge or disagree, trust the output less.\n\nFalse positive rates are generally above the nominal α = 0.01 once regimes are learned (0.02-0.04 in good cases), because mis-assigned time steps mix two different graphs. The authors are upfront that this is the price of not knowing the regimes.\n\nWith three regimes the method still works (4% regime error, Table VII), and with 10-variable networks and T = 15000, 53 of 70 runs are nearly perfect (0.19% regime error), while 7 poor runs drag the average to 11.7% (Table X). Importantly, the lowest-prediction-error run is not always the one with the best regimes, so fit alone cannot be used to pick the right answer.\n\nOn real climate data the method has no seasonal information, yet the 13 best of 100 runs agree on a regime in which ENSO lowers rainfall (standardized effect -0.4) and that regime holds 70% of June-September months - the monsoon season - while the other regime, with almost no link, holds 60% of December-March months (Fig. 10). This matches established climate science, which is the point: the tool rediscovers a known seasonal switch from raw data.",
+  "limitations": [
+    "Authors: only linear relationships (partial correlation, linear regression); nonlinear extension (e.g., GPDC test) requires a different cost function and is left for future work.",
+    "Authors: changes in link strength alone are hard to detect (43% regime error in the 'causal effect' case).",
+    "Authors: NK and NC must be chosen; NC is assumed known from domain knowledge of typical regime length, and the climate results need domain knowledge to interpret.",
+    "Authors: non-convex optimization - local minima, and the lowest-cost run is not always the best regime estimate.",
+    "Authors: causal interpretation still assumes causal sufficiency (no unobserved common drivers) and only lagged links; no asymptotic consistency proof for Regime-PCMCI.",
+    "Reviewer: false positive rates exceed the nominal α once regimes are learned (up to 0.18 for cross-links in 10-variable networks), so significance levels are no longer a reliable error guarantee.",
+    "Reviewer: the real-data test is a single, well-known two-variable case; there is no competing method benchmarked (e.g., Markov-switching VAR) and no out-of-sample check.",
+    "Reviewer: the regime variable is assumed to change all links simultaneously and noise variances are assumed regime-independent; market applications may violate both.",
+    "Reviewer: small inconsistency in the text - one sentence names 'arrow direction' among the hardest cases although Table IV shows it as the easiest; the table is taken as authoritative here."
+  ],
+  "practical_takeaways": [
+    "A near-zero full-sample correlation or 'no Granger causality' result does not prove there is no relationship - opposing effects in different regimes can cancel.",
+    "If you believe a market switches between a few states, learn the states jointly with the causal model instead of cutting the sample by hand.",
+    "Set the switch budget from domain knowledge of how long regimes last (e.g., seasons, business cycles); it is the key tuning knob.",
+    "Run many random restarts and keep only results that several good runs agree on; poor convergence signals an unreliable result.",
+    "Expect the method to detect changes in direction, sign or timing of effects far better than mere changes in strength.",
+    "Use AICc across different numbers of regimes and pick the point where it stops improving, not the minimum."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does standard PCMCI find no link in the motivating example of Fig. 1?",
+      "a": "X1 affects X2 with +0.8 in one regime and -0.8 in the other; pooled over equal-length regimes the effects cancel, so the overall (partial) correlation is zero."
+    },
+    {
+      "q": "What would go wrong without the switch-count constraint NC?",
+      "a": "The regime assignment could change at every time step, letting each step pick whichever model fits its noise best - severe overfitting and meaningless regimes."
+    },
+    {
+      "q": "Why is the 'causal effect' scenario so much harder than the 'sign' scenario?",
+      "a": "With only a strength change (0.8 vs 0.1), a mixture of the two regimes still predicts the data reasonably well, so the cost surface has no sharp minimum; with a sign flip, a mixture predicts badly, so the correct split stands out."
+    },
+    {
+      "q": "Why do the authors compare against PCMCI run with the true regimes?",
+      "a": "It is an oracle baseline: it shows the best achievable link detection and coefficient accuracy, so any gap measures the cost of having to learn the regimes."
+    },
+    {
+      "q": "Why does the AICc curve plateau rather than rise when NK exceeds the true number of regimes?",
+      "a": "Only non-zero links count as parameters; an extra regime often reuses similar sparse graphs, so the penalty grows little while the fit hardly improves."
+    },
+    {
+      "q": "How could Regime-PCMCI be used on commodity data, and what would you check first?",
+      "a": "E.g., to test whether real rates drive gold only in some market states. First check the linearity assumption, set NC from a plausible regime duration, run many restarts and verify that top runs agree."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "PCMCI",
+      "definition": "PC1 condition selection followed by Momentary Conditional Independence tests - a time-series causal discovery algorithm (Runge et al., 2019)."
+    },
+    {
+      "term": "MCI",
+      "definition": "Momentary conditional independence: a link test that conditions on the parents of both the cause and the effect."
+    },
+    {
+      "term": "SCM",
+      "definition": "Structural causal model: each variable is a function of its causal parents plus independent noise."
+    },
+    {
+      "term": "ENSO",
+      "definition": "El Nino Southern Oscillation, the main mode of year-to-year climate variability in the tropical Pacific."
+    },
+    {
+      "term": "AIR",
+      "definition": "All-India Rainfall index (monthly anomalies)."
+    },
+    {
+      "term": "NK, NC, NM",
+      "definition": "Number of regimes; maximum switches per regime; average regime duration."
+    },
+    {
+      "term": "AICc",
+      "definition": "Small-sample corrected Akaike information criterion."
+    },
+    {
+      "term": "TPR / FPR",
+      "definition": "True positive rate / false positive rate of detected links."
+    },
+    {
+      "term": "Annealing (here)",
+      "definition": "Repeating the optimization from many random initial regime assignments and keeping the best."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Introduces PCMCI, the causal discovery engine used inside each regime here."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "Extends PCMCI to contemporaneous links; the authors name integrating it into Regime-PCMCI as future work."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Handles latent confounders in PCMCI; an unknown regime is a special kind of latent confounder, treated here by learning it explicitly."
+    },
+    {
+      "file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+      "relation": "Same group's benchmarking philosophy - known-truth synthetic data with TPR/FPR scoring - which this paper applies to regime-switching systems."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Time-varying Granger causality for gold is an alternative way to let causal links change over time (continuous/rolling rather than discrete regimes)."
+    },
+    {
+      "file": "DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf",
+      "relation": "Same research group; both build on the tigramite/PCMCI toolchain - this one quantifies uncertainty of causal effects once a graph is known."
+    }
+  ]
+}

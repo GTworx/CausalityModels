@@ -1,0 +1,689 @@
+{
+  "meta": {
+    "title": "Uncertainty bounds for long-term causal effects of perturbations in spatiotemporal systems",
+    "short_title": "Uncertainty of long-run causal effects",
+    "authors": [
+      "Kevin Debeire",
+      "Andreas Gerhardus",
+      "Renée Bichler",
+      "Jakob Runge",
+      "Veronika Eyring"
+    ],
+    "year": 2025,
+    "venue": "Environmental Data Science 4, e33 (Cambridge University Press)",
+    "doi": "10.1017/eds.2025.10007",
+    "source_file": "DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf",
+    "field": "Spatiotemporal statistics / causal inference",
+    "method_tags": [
+      "Causal effect estimation",
+      "VAR",
+      "PCMCI",
+      "PCMCI+",
+      "Bootstrap",
+      "Monte Carlo simulation"
+    ],
+    "domain_tags": [
+      "Air pollution (NO2)",
+      "Economic activity",
+      "Climate modes",
+      "Spatiotemporal systems"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "Many analyses model a few aggregated variables (climate modes, regional indices, sector aggregates) with a vector autoregression and then ask what a lasting shock does in the long run - but only at the aggregate level. This paper derives explicit formulas for the long-run effect of a sustained external 'forcing' on every underlying small-scale variable (e.g., each grid cell), together with their asymptotic distributions, so you can put confidence intervals on local effects. In simulations, restricting the model to causal links found by PCMCI (after a Varimax-rotated PCA) gives the most accurate estimates; in a real application, higher industrial value added and household energy spending in Italy both raise satellite-measured NO2 pollution in the Po Valley, with significant effects concentrated in urban areas.",
+  "research_question": "How can we estimate, with uncertainty bounds, the long-term (equilibrium) effect of a sustained external perturbation on each small-scale variable when the system's dynamics are modelled only at the level of aggregated variables?",
+  "why_it_matters": "Policy and business questions are usually local: which cities' air gets dirtier when industrial output rises, which region's rainfall changes when an ocean mode shifts, which plant or product line is hit by a demand shock. Yet the standard tool - a vector autoregression (VAR) on aggregated variables, with impulse responses and long-run effects - answers only at the aggregate level. Modelling every grid cell directly is impossible (too many highly correlated variables). The SAVAR model bridges the two by mapping a small VAR onto many points through aggregation weights; this paper supplies the missing pieces: formulas for local long-run effects and a way to say how sure we are about them. Without uncertainty bounds, a map of 'effects' can be mostly noise. The same structure appears whenever an index aggregates many components, e.g., a commodity index or a regional production index (general background).",
+  "at_a_glance": [
+    {
+      "label": "Simulated models per setting",
+      "value": "250",
+      "note": "Experiment 1: SAVAR realizations per parameter value (Sec. 3.1.3)"
+    },
+    {
+      "label": "Best estimation pipeline",
+      "value": "Varimax + PCMCI-CCM",
+      "note": "Lowest mean absolute error of sensitivity in most sub-experiments (Fig. 2)"
+    },
+    {
+      "label": "CI coverage at T = 100",
+      "value": "~75% vs 90% target",
+      "note": "Bootstrap CIs with PCMCI-CCM are too narrow; asymptotic CI closer to 90% (Fig. 5)"
+    },
+    {
+      "label": "Real data",
+      "value": "88 quarters",
+      "note": "1996-2017, NO2 satellite columns (0.25° grid) + 2 Italian economic series"
+    },
+    {
+      "label": "NO2 sensitivity",
+      "value": "0.04 / 0.02",
+      "note": "Industry value added (VA-EG) / household energy spending (FCE-HWE); bootstrap lower bounds 0.022 / 0.0026"
+    },
+    {
+      "label": "NO2 variance kept",
+      "value": "~90%",
+      "note": "First 5 PCA-Varimax components (Sec. 3.3.2)"
+    }
+  ],
+  "data": {
+    "description": "Two synthetic experiments and one real application. Synthetic data come from the SAVAR model (a VAR on N 'modes' mapped onto L grid points through weight matrix W), where the true long-run effects are known exactly from the formulas, so estimation error and confidence-interval coverage can be measured. Default: 5 modes on a 20 x 30 grid (L = 600), T = 500, auto-coefficient 0.3, 5 cross-links with lags 1-3, covariant noise strength λ = 0.5, τmax = 3 (Table 2). The real application asks how Italian economic activity affects NO2 pollution over the Po Valley, where a previous study found NO2 fell during economic crises. Satellite NO2 is a spatial field (small-scale variables); the economic series are national aggregates.",
+    "period": "Real data: 1996-2017 (88 quarters)",
+    "frequency": "Quarterly (monthly NO2 averaged to quarters)",
+    "variables": [
+      {
+        "name": "Tropospheric NO2 column",
+        "detail": "Harmonized GOME, SCIAMACHY, GOME-2A/2B satellite product (TEMIS), 0.25° x 0.25°, lat 44-46°N, lon 7-14°E; reduced to 5 PCA-Varimax components"
+      },
+      {
+        "name": "VA-EG",
+        "detail": "Value added by electricity, gas, steam, water supply and waste management, calendar-adjusted, million EUR (2015 ref.), ISTAT"
+      },
+      {
+        "name": "FCE-HWE",
+        "detail": "Household final consumption expenditure on housing, water, electricity, gas and other fuels, ISTAT"
+      },
+      {
+        "name": "Seasonal dummies",
+        "detail": "Centered quarterly dummy variables to absorb strong seasonality"
+      },
+      {
+        "name": "Synthetic SAVAR data",
+        "detail": "Varying T (50-1000; 100-20000 in Exp. 2), modes (2-15), links (2-20), autocorrelation (0.2-0.8), grid size (300-2400), noise λ (0.01-1.0) - Table 3"
+      }
+    ],
+    "sources": [
+      "TEMIS satellite NO2 product (Georgoulias et al., 2019)",
+      "ISTAT quarterly national accounts",
+      "Synthetic SAVAR model (Tibau et al., 2022)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Closed-form formulas for local long-run effects and sensitivity",
+      "detail": "Long-run effects at grid level are Ψ∞ = (I_L − W⁺ΣA(τ)W)⁻¹, and the sensitivity to a forcing pattern b is Ψ∞b (averaged over a region); both depend only on the VAR coefficients and aggregation weights, not on forcing intensity.",
+      "evidence": "Eqs. 2.3b-2.4b, Appendix A.1"
+    },
+    {
+      "headline": "Estimators are consistent and asymptotically normal",
+      "detail": "Using the delta method on least-squares VAR coefficients, the paper derives the asymptotic covariance of the estimated long-run effects and sensitivity, giving analytic confidence intervals and significance tests per grid point.",
+      "evidence": "Proposition 2.1, Appendix A.3"
+    },
+    {
+      "headline": "Causal pre-selection beats a full VAR",
+      "detail": "Across 250 simulated systems per setting, Varimax-PCMCI-CCM has the lowest mean absolute error in most sub-experiments; PCMCI-CCM beats plain VAR at every sample size from 100 to 20,000. Errors rise with more modes, links and autocorrelation and fall with longer samples, finer grids and stronger mode-level noise.",
+      "evidence": "Fig. 2, Fig. 3, Fig. B1"
+    },
+    {
+      "headline": "Short samples make bootstrap intervals overconfident",
+      "detail": "With PCMCI-CCM at T = 100, all four bootstrap 90% intervals contain the truth only about 75% of the time, while the asymptotic interval is close to 90%; at larger T the asymptotic intervals become conservative (coverage above 90%). With plain VAR, coverage is near 90% only for T ≥ 1000.",
+      "evidence": "Fig. 4, Fig. 5"
+    },
+    {
+      "headline": "Economic activity raises Po Valley NO2, mostly in cities",
+      "detail": "Sensitivity of NO2 to a one-standard-deviation increase is 0.04 for VA-EG and 0.02 for FCE-HWE; bootstrap one-sided 10% lower bounds 0.022 and 0.0026, both above zero. Significant local effects cluster in urban areas; the bootstrap flags more significant cells than the more conservative asymptotic method.",
+      "evidence": "Fig. 10, Sec. 3.3.3, Table 4"
+    }
+  ],
+  "contributions": [
+    "Defines two measures of long-term perturbation effects at the small-scale level of an aggregated VAR (SAVAR): the matrix of long-run effects (LREs) and the sensitivity.",
+    "Derives explicit, mutually equivalent formulas for both, extending the classic VAR long-run multiplier (I − ΣA)⁻¹ to grid level via the aggregation weights.",
+    "Derives asymptotic normal distributions of the estimators, enabling fast analytic confidence intervals and grid-point significance maps.",
+    "Benchmarks four estimation pipelines (PCA or Varimax weights x VAR or PCMCI-CCM coefficients) and five interval methods (four bootstraps + asymptotic) on synthetic data with known truth.",
+    "Demonstrates the approach on satellite NO2 and Italian economic data, producing local significance maps, with open code and data."
+  ],
+  "paper_mindmap": {
+    "label": "Uncertainty of long-run causal effects",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Local effects of sustained forcing",
+            "note": "Effect on each grid point, not just aggregates."
+          },
+          {
+            "label": "With uncertainty bounds",
+            "note": "Confidence intervals and significance per point."
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Synthetic SAVAR systems",
+            "note": "5 modes, 600 grid points, T = 500 default.",
+            "children": [
+              {
+                "label": "Exp. 1: 250 realizations each",
+                "note": "Vary T, modes, links, autocorrelation, grid, noise."
+              },
+              {
+                "label": "Exp. 2: 100 models",
+                "note": "T from 100 to 20,000; W known."
+              }
+            ]
+          },
+          {
+            "label": "Po Valley NO2 satellite field",
+            "note": "1996-2017, 0.25° grid, quarterly."
+          },
+          {
+            "label": "Italian economic series",
+            "note": "VA-EG and FCE-HWE from ISTAT, 88 quarters."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "SAVAR model",
+            "note": "VAR on modes mapped to grid via weights W."
+          },
+          {
+            "label": "Long-run effects formula",
+            "note": "Ψ∞ = (I − W⁺ΣA W)⁻¹."
+          },
+          {
+            "label": "Sensitivity",
+            "note": "Regional mean response per unit forcing."
+          },
+          {
+            "label": "Delta-method asymptotics",
+            "note": "Normal limit for CIs."
+          },
+          {
+            "label": "Weights: PCA vs Varimax",
+            "note": "Dimension reduction to modes."
+          },
+          {
+            "label": "Coefficients: VAR vs PCMCI-CCM",
+            "note": "Full model vs causal links only."
+          },
+          {
+            "label": "Four bootstrap variants",
+            "note": "Residual or covariance resampling; standard or Hall percentile."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Varimax-PCMCI-CCM most accurate",
+            "note": "Lowest MAE in most settings (Fig. 2)."
+          },
+          {
+            "label": "Bootstrap undercovers at T = 100",
+            "note": "~75% vs 90% nominal (Fig. 5)."
+          },
+          {
+            "label": "Asymptotic CIs conservative at large T",
+            "note": "Wider with PCMCI-CCM."
+          },
+          {
+            "label": "NO2 sensitivity 0.04 and 0.02",
+            "note": "VA-EG and FCE-HWE, significant."
+          },
+          {
+            "label": "Effects concentrated in cities",
+            "note": "Sparse significance maps (Fig. 10)."
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Grid-level LREs and sensitivity",
+            "note": "New explicit formulas."
+          },
+          {
+            "label": "Analytic uncertainty",
+            "note": "Asymptotic distributions."
+          },
+          {
+            "label": "Benchmark of pipelines and CIs",
+            "note": "Synthetic ground truth."
+          },
+          {
+            "label": "Open code and data",
+            "note": "GitHub repository."
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Weight uncertainty ignored",
+            "note": "CIs cover only VAR coefficients."
+          },
+          {
+            "label": "No hidden variables allowed",
+            "note": "Causal sufficiency assumed."
+          },
+          {
+            "label": "Linear, stable, stationary",
+            "note": "Equilibrium after forcing assumed."
+          },
+          {
+            "label": "Short real sample",
+            "note": "88 quarters; no sample splitting."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Local effects follow from aggregate dynamics",
+            "note": "Emergent mode-level links drive grid-level response."
+          },
+          {
+            "label": "Causal sparsity improves estimates",
+            "note": "Removing spurious coefficients reduces error propagation."
+          },
+          {
+            "label": "Economic activity raises NO2",
+            "note": "Prior evidence from crisis periods."
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Analytic derivation",
+            "note": "Equilibrium mean before vs after forcing."
+          },
+          {
+            "label": "Simulation with known truth",
+            "note": "SAVAR data, one parameter varied at a time."
+          },
+          {
+            "label": "Coverage study for CIs",
+            "note": "Share of 90% CIs containing the truth."
+          },
+          {
+            "label": "Illustrative real application",
+            "note": "No ground truth available."
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Quarterly averaging of NO2",
+            "note": "Match economic data frequency."
+          },
+          {
+            "label": "Linear detrending and standardization",
+            "note": "All seven series."
+          },
+          {
+            "label": "ADF stationarity tests",
+            "note": "Before VAR modelling."
+          },
+          {
+            "label": "Seasonal dummies",
+            "note": "Centered quarterly dummies."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "Estimate weights W",
+            "note": "PCA-Varimax, 5 components ~90% variance."
+          },
+          {
+            "label": "Find causal parents",
+            "note": "PCMCI (synthetic) / PCMCI+ (real)."
+          },
+          {
+            "label": "OLS on parents (CCM)",
+            "note": "Coefficient matrix A."
+          },
+          {
+            "label": "Plug into formulas",
+            "note": "LREs and sensitivity."
+          },
+          {
+            "label": "Contemporaneous links restricted",
+            "note": "Only economy -> NO2 allowed."
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "MAE vs true sensitivity",
+            "note": "250 realizations per setting."
+          },
+          {
+            "label": "Empirical coverage of CIs",
+            "note": "100 models, T = 100-20,000."
+          },
+          {
+            "label": "Asymptotic vs bootstrap maps",
+            "note": "Compare significant cells."
+          },
+          {
+            "label": "Alternative component numbers",
+            "note": "Qualitatively similar results."
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "One-sided 10% significance",
+            "note": "Per grid point."
+          },
+          {
+            "label": "Use both CI types",
+            "note": "Bootstrap and asymptotic side by side."
+          },
+          {
+            "label": "Map local effects",
+            "note": "Urban hot spots, small negative artefacts."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Aggregate the field into modes",
+      "what": "Reduce the high-dimensional field (e.g., hundreds of NO2 grid cells) to a few modes with PCA, preferably Varimax-rotated, which gives the weight matrix W mapping grid points to modes.",
+      "why": "A VAR on every grid point would have far too many highly correlated variables to estimate. Modes capture the coherent, large-scale behaviour; Varimax makes them regionally confined and easier to interpret.",
+      "tools": [
+        "PCA",
+        "Varimax rotation"
+      ],
+      "output": "Mode time series and weights W (5 NO2 components, ~90% of variance)"
+    },
+    {
+      "title": "Prepare the time series",
+      "what": "Detrend and standardize all series, check stationarity with an augmented Dickey-Fuller test, and add centered seasonal dummies.",
+      "why": "The long-run effect formulas require a stable (stationary) VAR; trends and seasonality would otherwise be mistaken for dynamic links.",
+      "tools": [
+        "Linear detrending",
+        "ADF test",
+        "Seasonal dummies"
+      ],
+      "output": "Seven stationary standardized series (5 NO2 modes + 2 economic)"
+    },
+    {
+      "title": "Discover causal links between modes",
+      "what": "Run PCMCI (or PCMCI+ when same-quarter effects are plausible) to find each mode's causal parents among lagged (and allowed contemporaneous) variables.",
+      "why": "A full VAR estimates every coefficient, including many that are truly zero; their noise propagates into the long-run multiplier. Restricting to causal links reduces this error.",
+      "tools": [
+        "PCMCI",
+        "PCMCI+",
+        "Partial correlation test",
+        "tigramite"
+      ],
+      "output": "Sparse causal graph among modes"
+    },
+    {
+      "title": "Estimate the coefficients (CCM)",
+      "what": "Fit ordinary least squares regressions of each mode on its detected parents only, giving the causal coefficient matrix A.",
+      "why": "OLS on the selected parents gives consistent, asymptotically normal coefficients, which the uncertainty formulas require.",
+      "tools": [
+        "OLS"
+      ],
+      "output": "Coefficient matrix A (e.g., Table 4)"
+    },
+    {
+      "title": "Compute long-run effects and sensitivity",
+      "what": "Plug W and A into Ψ∞ = (I_L − W⁺(ΣA(τ))W)⁻¹ for grid-to-grid long-run effects, and α = Ψ∞b averaged over the region for the sensitivity to a forcing pattern b.",
+      "why": "This translates mode-level dynamics into equilibrium responses at each grid point - the local answer decision makers need.",
+      "tools": [
+        "Eqs. 2.3-2.6"
+      ],
+      "output": "Maps of long-run effects; scalar sensitivities"
+    },
+    {
+      "title": "Attach uncertainty",
+      "what": "Build confidence intervals either analytically from the asymptotic normal distribution (delta method) or by bootstrapping residuals and re-estimating; mark grid points whose interval excludes zero.",
+      "why": "A map of point estimates can look meaningful even if mostly noise; intervals and significance separate real local effects from estimation error. Comparing the two methods guards against each one's small-sample biases.",
+      "tools": [
+        "Delta method",
+        "Residual bootstrap",
+        "Hall's percentile interval"
+      ],
+      "output": "Significance maps of local effects (Fig. 10)"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "SAVAR (VAR on modes mapped to grid)",
+      "instead_of": "A VAR on every grid point, or a VAR on aggregates only",
+      "why": "A grid-level VAR is too high-dimensional and collinear; an aggregate-only VAR cannot say anything local. SAVAR keeps estimation small but maps results back to the grid."
+    },
+    {
+      "choice": "PCMCI-CCM coefficients",
+      "instead_of": "Unrestricted least-squares VAR",
+      "why": "Spurious non-zero coefficients in a full VAR are amplified by the matrix inverse in the long-run formula; causal pre-selection lowered error at every sample size tested (Fig. 3)."
+    },
+    {
+      "choice": "Varimax-rotated PCA",
+      "instead_of": "Plain PCA",
+      "why": "Rotation gives regionally confined, non-orthogonal modes closer to the true localized structure; with PCMCI-CCM it consistently lowered error (Fig. 2)."
+    },
+    {
+      "choice": "Both asymptotic and bootstrap intervals",
+      "instead_of": "A single interval method",
+      "why": "Bootstraps undercover in short samples (about 75% at T = 100) while asymptotic intervals become over-conservative in long ones; reporting both shows how robust a conclusion is. Asymptotic intervals are also much faster."
+    },
+    {
+      "choice": "Restricting contemporaneous links to economy -> NO2",
+      "instead_of": "Allowing any same-quarter links",
+      "why": "Pollution cannot plausibly drive national value added within the quarter; using this domain knowledge with PCMCI+ avoids misoriented links."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Vector autoregression (VAR)",
+      "plain": "A model in which each variable today is a linear combination of all variables' past values plus noise.",
+      "intuition": "A set of interlinked 'memory' equations: today's state is yesterday's state passed through a mixing matrix, plus a new shock.",
+      "formula": "x_t = Σ_{τ=1..τmax} A(τ) x_{t−τ} + ε_t",
+      "in_this_paper": "The dynamics are modelled as a VAR on a handful of modes (5 NO2 components + 2 economic series)."
+    },
+    {
+      "concept": "Long-run effect (long-run multiplier)",
+      "plain": "If you permanently raise one input, the system eventually settles at a new average level; the long-run effect is the size of that shift per unit of the input.",
+      "intuition": "Turn up a thermostat and wait: feedbacks add up over time, so the final temperature change can exceed the first-hour change.",
+      "formula": "VAR: Ψ∞ = (I_N − Σ A(τ))⁻¹; SAVAR grid level: Ψ∞ = (I_L − W⁺ Σ A(τ) W)⁻¹",
+      "in_this_paper": "The paper's main object; entry (i, j) is the equilibrium change at grid point i from a unit forcing at grid point j."
+    },
+    {
+      "concept": "Aggregation weights and the SAVAR model",
+      "plain": "Modes are weighted averages of grid points (x = Wy). SAVAR assumes the dynamics live at the mode level and are spread back to the grid with the pseudo-inverse W⁺, plus local noise.",
+      "intuition": "Weather systems move as large blobs; each town's weather follows its blob plus local quirks.",
+      "formula": "y_t = W⁺ Σ A(τ) W y_{t−τ} + ε_t",
+      "in_this_paper": "Lets the authors compute local effects from a small model."
+    },
+    {
+      "concept": "Sensitivity",
+      "plain": "The average equilibrium change across a region of interest per unit of a sustained external forcing with a given spatial pattern.",
+      "intuition": "Like climate sensitivity: how much the regional average shifts once the system has adjusted to a lasting push.",
+      "formula": "α = (⟨y⟩_after − ⟨y⟩_before) / f = mean over region of Ψ∞ b",
+      "in_this_paper": "0.04 for industry value added and 0.02 for household energy spending on Po Valley NO2."
+    },
+    {
+      "concept": "PCA and Varimax rotation",
+      "plain": "PCA finds a few uncorrelated patterns that explain most of the variation in many series. Varimax rotates them so each pattern loads strongly on few locations.",
+      "intuition": "PCA summarizes a crowd by a few 'average movements'; Varimax re-groups them into neighbourhoods.",
+      "in_this_paper": "Five Varimax components capture close to 90% of NO2 variance; Varimax plus PCMCI-CCM was the most accurate pipeline."
+    },
+    {
+      "concept": "Delta method and asymptotic confidence intervals",
+      "plain": "If estimated coefficients are approximately normal, a smooth function of them (like a long-run effect) is also approximately normal, with variance obtained from the function's derivatives.",
+      "intuition": "Small wobbles in the inputs pass through the formula like a lens; the slope of the formula tells you how much they are magnified.",
+      "formula": "√T(g(β̂) − g(β)) → N(0, ∂g/∂β' Σ_β̂ ∂g'/∂β)",
+      "in_this_paper": "Gives analytic CIs for every LRE; a 90% CI uses ±1.645 standard deviations."
+    },
+    {
+      "concept": "Residual bootstrap and coverage",
+      "plain": "Re-create many artificial datasets by re-using the model's residuals, re-estimate each time, and read the interval from the spread. Coverage is how often a 90% interval actually contains the truth.",
+      "intuition": "A dress rehearsal of the estimation many times over; coverage checks whether the advertised 90% is honest.",
+      "in_this_paper": "Four bootstrap variants tested; at T = 100 with PCMCI-CCM their coverage is about 75%, i.e., overconfident."
+    },
+    {
+      "concept": "PCMCI / PCMCI+ causal discovery",
+      "plain": "Algorithms that find which lagged (PCMCI) or also same-time (PCMCI+) variables are direct causes of each series, using conditional independence tests that account for autocorrelation.",
+      "intuition": "A filter that removes coefficients that only look important because of common drivers or persistence.",
+      "in_this_paper": "Used to zero out non-causal VAR coefficients before computing long-run effects."
+    }
+  ],
+  "background_business": {
+    "context": "The empirical question - how much does economic activity raise air pollution, and where - matters to regulators, utilities and energy-intensive industries. More broadly, the method applies whenever decisions depend on local responses but data are modelled in aggregate (general background): a miner or trader may model a few demand indices but care about specific regional prices; a risk manager may model sector factors but hold individual assets; an analyst may use a VAR for macro drivers of a commodity index but need effects on individual metals.\n\nTwo lessons carry over directly. First, long-run multipliers from VARs are fragile: small spurious coefficients are amplified by the matrix inverse, so pruning to causally supported links gives more accurate long-run effects. Second, uncertainty bands for long-run effects from short samples (tens of quarters, typical in economics and commodities) can be badly overconfident if computed with standard bootstraps - the paper finds 75% actual coverage for nominal 90% at T = 100. With only 88 quarters in the real application, that warning is directly relevant to quarterly commodity and macro studies.",
+    "stakeholders": [
+      {
+        "who": "Environmental regulators and city planners",
+        "use": "Locate where economic activity raises NO2 the most (urban hot spots) to target measures."
+      },
+      {
+        "who": "Utilities and energy-intensive industry",
+        "use": "Understand the pollution footprint of output in electricity, gas and water supply (VA-EG had the larger sensitivity)."
+      },
+      {
+        "who": "Macro and commodity analysts using VARs",
+        "use": "Compute long-run effects on components of an aggregate and report honest uncertainty; prune non-causal coefficients first."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Treat long-run multipliers from short samples with wide, cross-checked intervals rather than point estimates."
+      }
+    ],
+    "decisions": [
+      "Whether a local long-run effect is distinguishable from zero before acting on it (e.g., regional policy or investment).",
+      "Which estimation pipeline to use for long-run effects: full VAR vs causally pruned model.",
+      "Which confidence interval method to trust in short samples; use both and compare.",
+      "How to allocate pollution-control or hedging effort across locations given mapped sensitivities."
+    ]
+  },
+  "walkthrough": "**Setting the scene.** Suppose a field of many small-scale variables, such as NO2 in hundreds of satellite grid cells. Modelling each cell with its own autoregression is hopeless: too many variables, all strongly correlated. The common fix is to summarize the field into a few modes (e.g., principal components) and fit a vector autoregression (VAR) to them. Standard VAR tools then give impulse responses and long-run effects - but only for the modes. The paper asks: can we go back to the cells and say how each one responds, with error bars?\n\n**The SAVAR model.** The authors use the spatially aggregated VAR of Tibau et al. (2022). Modes are weighted averages of grid values, x = Wy. Dynamics happen at the mode level through coefficient matrices A(τ), and are spread back to the grid with the pseudo-inverse W⁺, plus local noise. The key idea is that coherent large-scale behaviour drives the grid; local quirks are noise.\n\n**What is a long-run effect?** Imagine a forcing switched on at time t0 and held constant, with spatial pattern b (which cells are pushed and how hard). Before t0 the system fluctuates around one average; long after, it settles around a new one. The paper takes time averages of the SAVAR equation before and after, uses stationarity (averages of lagged values equal current averages), and solves. The result is the long-run effect matrix Ψ∞ = (I_L − W⁺ΣA(τ)W)⁻¹, whose entry (i, j) is the equilibrium change at cell i from a unit forcing at cell j. Multiplying by b and averaging over a region gives the sensitivity. This generalizes the textbook VAR long-run multiplier (I − ΣA)⁻¹ by inserting the mapping W. Notably, the forcing intensity drops out: the sensitivity is a property of the system and the forcing pattern.\n\n**From formula to uncertainty.** In practice A is estimated. If the estimated coefficients are consistent and approximately normal (true for least squares in a stable VAR with known W), the delta method gives an approximately normal distribution for the estimated long-run effects, with a covariance that can be computed from the coefficients' covariance and the derivative of the formula. That yields an analytic confidence interval for every cell and a significance test. The alternative is the bootstrap: resample residuals (or draw from their covariance), rebuild data, re-estimate, repeat, and read intervals from percentiles (standard or Hall's version).\n\n**Why causal pre-selection?** A full VAR estimates every coefficient. Those that are truly zero come out as small non-zero noise, and the matrix inverse in Ψ∞ can amplify them. PCMCI first identifies which lagged variables are genuine causal parents of each mode, using conditional independence tests that handle autocorrelation; least squares is then run only on those parents (called CCM here). This is a form of model selection grounded in causal discovery.\n\n**Testing on synthetic data.** Because the truth is known in SAVAR simulations, the authors can score pipelines. Experiment 1 estimates both W and A in four combinations (PCA or Varimax; VAR or PCMCI-CCM), varying one setting at a time over 250 realizations. Experiment 2 fixes W to the truth and checks whether 90% intervals really contain the true sensitivity 90% of the time.\n\n**Real application.** NO2 over the Po Valley is reduced to five Varimax components; together with two Italian economic series, all are detrended, standardized, checked for stationarity and given seasonal dummies. PCMCI+ allows same-quarter effects, but only from economy to pollution. Long-run effects are computed per cell and tested at a one-sided 10% level with both interval methods.",
+  "results_explained": "**Which estimator?** In Experiment 1, Varimax-PCMCI-CCM has the lowest mean absolute error of the sensitivity in most sub-experiments (Fig. 2), and the same holds for the full long-run effect matrix (Fig. B1). With plain VAR, PCA and Varimax perform about the same, so the gain comes from combining localized modes with causal pruning. The trends are intuitive: more data, finer grids and stronger mode-level noise help; more modes (especially above 7), more cross-links and stronger autocorrelation hurt. In Experiment 2, PCMCI-CCM beats VAR at every sample size from 100 to 20,000, with errors dropping fast below T = 5000 (Fig. 3).\n\n**Can we trust the error bars?** Interval width alone is misleading, so the authors check coverage. With plain VAR, 90% intervals are about right only for T ≥ 1000; at T = 100 and 500 the residual-resampling bootstraps and the asymptotic interval are too narrow. With PCMCI-CCM, coverage is generally good, but at T = 100 all four bootstraps fall to around 75%, while the asymptotic interval stays near 90%; for larger samples the asymptotic intervals become over-conservative (wider than needed). The authors suggest this is because PCMCI sets many coefficients exactly to zero, which is known to make asymptotic VAR intervals conservative. Their recommendation: compute both and compare. The asymptotic route is also much faster.\n\n**What about pollution?** Table 4 shows NO2 components respond in the same quarter to industry value added (0.78 and 0.64 on components 1 and 3, t-statistics above 10) and to household energy spending (0.49 and 1.03 on components 4 and 5), with strong seasonal terms. Translated to the grid, the sensitivity of NO2 to a one-standard-deviation increase is 0.04 for VA-EG and 0.02 for FCE-HWE, with bootstrap one-sided lower bounds of 0.022 and 0.0026, both positive. Significant effects cluster over urban areas; a few small negative cells are artefacts of slightly negative component loadings. The bootstrap marks more cells significant than the asymptotic method, matching the synthetic finding that asymptotic intervals are more conservative. With only 88 quarters, both maps should be read as indicative, and the intervals ignore uncertainty in the weights W.",
+  "limitations": [
+    "Authors: confidence intervals only reflect uncertainty in the VAR coefficients, not in the estimated aggregation weights W, so real uncertainty is understated when W is estimated (as in the application).",
+    "Authors: assumes all relevant variables are observed (causal sufficiency) and representable as an SAVAR process.",
+    "Authors: post-selection inference - the same 88 quarters were used to select links (PCMCI+) and estimate effects; sample splitting was not possible.",
+    "Authors: no ground truth exists for the real application, so the best interval method there is unresolved.",
+    "Reviewer: the framework is linear and assumes a stable stationary system that reaches a new equilibrium under a constant forcing; regime changes, nonlinear responses or trending forcings are outside its scope.",
+    "Reviewer: the economic series are national aggregates for all of Italy while NO2 is regional; detrending removes long-run co-movement that may itself be the effect of interest.",
+    "Reviewer: synthetic noise is clean Gaussian, which may flatter the bootstraps' agreement; heavy-tailed data (typical of markets) were not tested.",
+    "Reviewer: effects are in standardized units, making the practical magnitude of '0.04' hard to translate into physical NO2 concentrations or euros."
+  ],
+  "practical_takeaways": [
+    "When you need local effects but can only model aggregates, map aggregate dynamics back with the weights: Ψ∞ = (I − W⁺ΣA W)⁻¹ generalizes the usual VAR long-run multiplier.",
+    "Prune VAR coefficients to causally supported links (e.g., PCMCI) before computing long-run effects; it reduced errors at every sample size tested.",
+    "In short samples (around 100 observations), standard bootstrap intervals for long-run effects can be overconfident (~75% coverage for nominal 90%); cross-check with the asymptotic interval.",
+    "Report significance maps, not just effect maps - many local effects vanish once uncertainty is accounted for.",
+    "Use domain knowledge to restrict implausible contemporaneous directions (e.g., pollution cannot drive national output within a quarter).",
+    "Remember that interval methods here ignore uncertainty in how the aggregates were built; treat bounds as lower limits on true uncertainty."
+  ],
+  "study_questions": [
+    {
+      "q": "Why does the forcing intensity f not appear in the sensitivity formula?",
+      "a": "The system is linear, so the equilibrium shift is proportional to f; dividing by f in the definition cancels it, leaving a property of the dynamics (A, W) and the forcing pattern b."
+    },
+    {
+      "q": "Why might a full VAR give worse long-run effects than PCMCI-CCM even with the same data?",
+      "a": "Truly zero coefficients are estimated as small noisy values; the matrix inverse in the long-run formula sums and amplifies them. Causal pruning sets them exactly to zero."
+    },
+    {
+      "q": "What does '75% empirical coverage' of a 90% interval mean, and why does it matter?",
+      "a": "Only 75% of intervals contained the true value: the intervals are too narrow, so you would declare effects significant too often."
+    },
+    {
+      "q": "Why are the asymptotic intervals wider with PCMCI-CCM at larger samples?",
+      "a": "PCMCI sets many coefficients to zero, creating zero entries in the variance matrix; such degeneracy is known to make asymptotic VAR intervals conservative."
+    },
+    {
+      "q": "Which source of uncertainty is missing from the reported confidence intervals?",
+      "a": "Uncertainty in the aggregation weights W (from PCA-Varimax), and also selection uncertainty from choosing links on the same data."
+    },
+    {
+      "q": "How could a commodity analyst use this framework?",
+      "a": "E.g., model a few aggregate demand or price factors with a causally pruned VAR, map long-run effects of a sustained shock back to individual markets via factor loadings, and report bootstrap and asymptotic intervals."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "SAVAR",
+      "definition": "Spatially aggregated vector autoregression: a VAR on modes mapped to grid points through weights W (Tibau et al., 2022)."
+    },
+    {
+      "term": "LRE",
+      "definition": "Long-run effect: equilibrium change of one small-scale variable per unit sustained forcing of another."
+    },
+    {
+      "term": "Sensitivity (α)",
+      "definition": "Regional mean equilibrium response per unit forcing with a given spatial pattern."
+    },
+    {
+      "term": "CCM (here)",
+      "definition": "Causal coefficient matrix: OLS coefficients estimated only on PCMCI-selected parents (not convergent cross mapping)."
+    },
+    {
+      "term": "W⁺",
+      "definition": "Moore-Penrose pseudo-inverse of the weight matrix, mapping modes back to grid points."
+    },
+    {
+      "term": "VA-EG",
+      "definition": "Value added by electricity, gas, steam, water supply and waste management (Italy, ISTAT)."
+    },
+    {
+      "term": "FCE-HWE",
+      "definition": "Household final consumption expenditure on housing, water, electricity, gas and other fuels (Italy, ISTAT)."
+    },
+    {
+      "term": "CI",
+      "definition": "Confidence interval."
+    },
+    {
+      "term": "MAE",
+      "definition": "Mean absolute error between estimated and true sensitivity."
+    },
+    {
+      "term": "Hall's percentile interval",
+      "definition": "A bootstrap interval that reflects percentiles around the estimate to correct bias."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Introduces PCMCI, used here to prune VAR coefficients before computing long-run effects."
+    },
+    {
+      "file": "Runge_2020_PCMCI+.pdf",
+      "relation": "PCMCI+ is used in the NO2 application to allow same-quarter effects from the economy to pollution."
+    },
+    {
+      "file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+      "relation": "That Perspective lists uncertainty estimation as an open challenge; this paper addresses it for long-run causal effects, using synthetic ground-truth benchmarking."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Co-author Gerhardus's LPCMCI relaxes the causal sufficiency assumption that this paper names as a limitation."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Same research group; regime-dependent links would violate the stable-VAR assumption used here."
+    }
+  ]
+}

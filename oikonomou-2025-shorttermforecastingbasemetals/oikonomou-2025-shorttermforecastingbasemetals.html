@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LightGBM vs ARIMA, base metals - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Forecasting / mineral economics</div>
+  <h1>Short term forecasting of base metals prices using a LightGBM and a LightGBM - ARIMA ensemble</h1>
+  <div class="by">Konstantinos Oikonomou, Dimitris Damigos · Mineral Economics 38:37-49 (online May 2024) · 2025 · <a href="https://doi.org/10.1007/s13563-024-00437-y" style="color:#fff">doi:10.1007/s13563-024-00437-y</a></div>
+  <div class="tags"><span class="tag m">Machine learning forecasting</span><span class="tag m">Gradient boosting</span><span class="tag m">ARIMA</span><span class="tag m">Forecast combination</span><span class="tag m">Forecast evaluation</span><span class="tag">Base metals</span><span class="tag">Aluminium</span><span class="tag">Copper</span><span class="tag">Nickel</span><span class="tag">Zinc, lead, tin</span><span class="tag">Applied ML</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">The authors forecast 6-month-ahead monthly log returns of six LME base metals (aluminium, copper, lead, tin, nickel, zinc; 1990-2023). They compare an autoregressive LightGBM and a 50/50 LightGBM-ARIMA ensemble with three simple benchmarks: the historical mean, exponential smoothing and ARIMA. LightGBM wins for aluminium and nickel and the ensemble for copper and zinc, while plain ARIMA stays best for lead and tin. All margins are small, at most about 1.5-2% of RMSE.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Can a purely autoregressive LightGBM, alone or averaged with ARIMA, forecast 6-month-ahead base-metal log returns more accurately than the global mean, simple exponential smoothing and ARIMA benchmarks under rolling-origin evaluation?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Sample</div><div class="v">Jan 1990 - Aug 2023</div><div class=nt>monthly LME prices, World Bank; 403 log returns per metal</div></div><div class="stat"><div class="l">Metals</div><div class="v">6</div><div class=nt>aluminium, copper, lead, tin, nickel, zinc</div></div><div class="stat"><div class="l">Horizon</div><div class="v">6 months</div><div class=nt>recursive multi-step point forecasts</div></div><div class="stat"><div class="l">Test design</div><div class="v">80 months, 75 forecasts</div><div class=nt>rolling origin; 100-month tuning window before it</div></div><div class="stat"><div class="l">Best RMSE gain</div><div class="v">≈1.6%</div><div class=nt>copper ensemble 0.04330 vs global mean 0.04400 (Table 3)</div></div><div class="stat"><div class="l">Winners</div><div class="v">LGBM 2 · Ens 2 · ARIMA 2</div><div class=nt>Al, Ni · Cu, Zn · Pb, Sn (by RMSE)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Monthly LME prices for six base metals from the World Bank commodity database (Pink Sheet), January 1990 to August 2023. Each price series is transformed into log returns r_t = ln(p_t / p_{t−1}). Taking logs stabilises the variance and taking returns removes the trend, which makes the series stationary. Stationarity is needed for ARIMA, and also for tree-based models, which cannot extrapolate beyond the range seen in training. This yields 403 return observations per metal. The latest observations form the test set (80 months). The rest is training data, of which the last 100 months are used as a tuning window for LightGBM.</p><div class="var"><b>Period</b><span>January 1990 - August 2023</span></div><div class="var"><b>Frequency</b><span>Monthly</span></div><div class="var"><b>Aluminium log return</b><span>LME, World Bank</span></div><div class="var"><b>Copper log return</b><span>LME, World Bank</span></div><div class="var"><b>Lead log return</b><span>LME, World Bank</span></div><div class="var"><b>Tin log return</b><span>LME, World Bank</span></div><div class="var"><b>Nickel log return</b><span>LME, World Bank</span></div><div class="var"><b>Zinc log return</b><span>LME, World Bank</span></div><div class="var"><b>Sources</b><span>World Bank Commodity Markets (Pink Sheet)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">LightGBM is most accurate for aluminium and nickel</div><div class="dt">RMSE 0.04400 for aluminium (vs ARIMA 0.04411, global mean 0.04474) and 0.07376 for nickel (vs ARIMA 0.07427, global mean 0.07487). MAE is also lowest (0.03755 and 0.06079).</div><div class=ev>Evidence: Tables 3-4</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">LightGBM-ARIMA ensemble is most accurate for copper and zinc</div><div class="dt">Copper RMSE is 0.04330 (vs ARIMA 0.04396) and MAE 0.03466. Zinc RMSE is 0.05976 (vs ARIMA 0.05982), but ARIMA has the lower MAE for zinc (0.04996 vs 0.05006).</div><div class=ev>Evidence: Tables 3-4</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Simple ARIMA stays best for lead and tin</div><div class="dt">Lead RMSE 0.04461 and tin RMSE 0.05711 (tin MAE 0.04743) beat both proposed models. For lead the global mean has the lowest MAE (0.03806).</div><div class=ev>Evidence: Tables 3-4</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Improvements are small: returns are barely predictable</div><div class="dt">The best model&#x27;s RMSE is at most about 1.5-2% below the global-mean forecast (e.g. copper 0.04330 vs 0.04400, aluminium 0.04400 vs 0.04474). Gains over ARIMA are often only 0.1-0.7%.</div><div class=ev>Evidence: Table 3</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Auto-ARIMA finds weak short memory in returns</div><div class="dt">AR(1) without constant for five metals (φ = 0.26 Al, 0.39 Cu, 0.21 Pb, 0.30 Ni, 0.31 Zn) and MA(2) for tin (0.23, 0.18). Ljung-Box p-values of 0.26-0.87 indicate white-noise residuals.</div><div class=ev>Evidence: Table 1</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Tuned LightGBM settings differ widely by metal</div><div class="dt">Lags range from 1 (zinc) to 6 (aluminium, copper), trees from 50 to 300, maximum depth from 3 to 30 and learning rate from 0.001 to 0.01. Exponential smoothing collapsed to the global mean for aluminium, lead and nickel.</div><div class=ev>Evidence: Table 2, Results</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>First test (per the authors) of a purely autoregressive tree-based learner (LightGBM, the M5 competition winner) for short-term base-metal price forecasting, alone and in an equal-weight ensemble with ARIMA.</li><li>Uses rolling-origin evaluation (75 six-month forecasts per metal) instead of a single train/test split, giving a more robust picture than much of the earlier metal-forecasting literature.</li><li>Joint tuning of hyperparameters and lag length by random search on a separate 100-month rolling validation window.</li><li>Provides an honest benchmark result: complex models are not a panacea, and ARIMA remains hard to beat for some metals.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>For monthly metal returns, &#x27;expect the long-run average&#x27; is a strong forecast. Any model should be judged against it, and against ARIMA.</li><li>Machine learning (LightGBM) can add a small edge for some metals (aluminium, nickel) and, blended with ARIMA, for copper and zinc, but it is not a universal upgrade.</li><li>Choose models per metal and re-validate regularly. The best model, its lags and its settings differ by metal.</li><li>Use simple equal-weight ensembles of diverse models as a robust default.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Base metals are inputs to construction, electronics, transport and the energy transition. Their prices determine the export and tax revenue of countries such as Zambia, Chile and Peru (copper), Mozambique (aluminium) and Indonesia (nickel), as well as the profitability of miners and the input costs of manufacturers (Introduction). Gradient-boosted trees (LightGBM) won the M5 forecasting competition, but had not been tested as pure autoregressive forecasters of metal prices. Many earlier metal-forecasting studies also evaluated on a single train/test split, which can flatter a model. This paper addresses both gaps and offers a realistic check on how much machine learning can add.</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Log returns and stationarity</h4><p><span class="k">In plain words</span>A log return is the percentage change between consecutive prices, measured on a log scale. Returns of commodity prices fluctuate around a stable mean, unlike prices, which trend.</p><p><span class="k">Intuition</span>Instead of asking &#x27;where will copper be?&#x27;, ask &#x27;by what percentage will it move?&#x27;. The second question has a stable answer range.</p><div class="formula">r_t = ln(p_t) − ln(p_{t−1}) ≈ (p_t − p_{t−1}) / p_{t−1}</div><div class="here"><span class="k">In this paper</span>All models forecast returns. Auto-ARIMA chose d = 0 for every metal, confirming the returns are already stationary.</div></div><div class="card concept"><h4>Gradient boosting and LightGBM</h4><p><span class="k">In plain words</span>Gradient boosting builds many small decision trees one after another. Each new tree corrects the errors (residuals) of the trees before it, and the corrections are scaled by a learning rate. LightGBM is a fast implementation that grows trees leaf-wise and bins features into histograms.</p><p><span class="k">Intuition</span>A team of weak forecasters: the first makes a rough guess, the second only studies where the first was wrong, the third studies what is still wrong, and so on.</p><div class="formula">F_m(x) = F_{m−1}(x) + ν·h_m(x), where h_m is fitted to residuals −∂L/∂F</div><div class="here"><span class="k">In this paper</span>Inputs are only the last 1-6 monthly returns. The number of trees (50-300), depth (3-30), learning rate (0.001-0.01) and lags are tuned per metal (Table 2).</div></div><div class="card concept"><h4>ARIMA and automatic order selection</h4><p><span class="k">In plain words</span>ARIMA(p,d,q) forecasts from p past values and q past errors after differencing d times. The Hyndman-Khandakar algorithm picks d with unit-root tests and searches p and q to minimise AICc, an information criterion that trades fit against parameter count.</p><p><span class="k">Intuition</span>Find the simplest linear &#x27;echo&#x27; pattern that explains how this month&#x27;s return relates to the last few.</p><div class="formula">AR(1): r_t = φ·r_{t−1} + ε_t ; AICc = −2 log L + 2k + 2k(k+1)/(T−k−1)</div><div class="here"><span class="k">In this paper</span>AR(1) with φ from 0.21 to 0.39 for five metals and MA(2) for tin. Positive φ means part of last month&#x27;s return tends to carry over into this month.</div></div><div class="card concept"><h4>Simple benchmarks: global mean and exponential smoothing</h4><p><span class="k">In plain words</span>The global mean forecasts the average historical return. Simple exponential smoothing forecasts a weighted average in which weights decay geometrically into the past. With α near 0 it becomes the long-run mean; with α near 1 it becomes the last value.</p><p><span class="k">Intuition</span>For a series close to white noise, &#x27;expect the average&#x27; is very hard to beat.</p><div class="formula">ES: ℓ_T = α·r_T + (1−α)·ℓ_{T−1} ; ŷ_{T+h} = ℓ_T</div><div class="here"><span class="k">In this paper</span>ES produced almost the same forecasts as the global mean for aluminium, lead and nickel, which explains their identical errors in Tables 3-5.</div></div><div class="card concept"><h4>Recursive multi-step forecasting</h4><p><span class="k">In plain words</span>A one-step-ahead model is used to forecast h steps by feeding each prediction back in as an input for the next step.</p><p><span class="k">Intuition</span>Forecasting next week&#x27;s weather by forecasting tomorrow, treating that as fact, then forecasting the day after.</p><div class="formula">r̂_{T+2} = f(r̂_{T+1}, r_T, …)</div><div class="here"><span class="k">In this paper</span>All models forecast 6 steps recursively. Errors accumulate, and stationary models drift back to the mean, which is visible in Figs. 2-3.</div></div><div class="card concept"><h4>RMSE, MAE and RMSSE</h4><p><span class="k">In plain words</span>RMSE squares errors, so large misses weigh more. MAE weighs all misses equally. RMSSE divides RMSE by the in-sample error of a one-step naive forecast. Values below 1 mean the model beats that naive yardstick.</p><p><span class="k">Intuition</span>Different metrics answer different questions: &#x27;how bad are my worst misses?&#x27; (RMSE) versus &#x27;what is my typical miss?&#x27; (MAE).</p><div class="formula">RMSSE = sqrt( mean(e²) / mean_{train}((r_t − r_{t−1})²) )</div><div class="here"><span class="k">In this paper</span>All RMSSE values are below 1 (0.51-0.94). Note that a naive &#x27;repeat last month&#x27;s return&#x27; forecast is a weak yardstick for returns, so RMSSE &lt; 1 is easy to achieve. The meaningful comparison is with the global mean and ARIMA.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Base-metal prices are set mainly on the London Metal Exchange and respond to supply disruptions and to the global industrial cycle, with sharp moves in crises such as 2008 and COVID-19 (Introduction). Governments of producer countries depend on metal export and tax revenues. Miners need prices that cover large capital and operating costs. Manufacturers&#x27; costs scale with metal prices, and institutional investors hold base-metal futures. For all of them a 6-month view supports budgeting, procurement and hedging decisions.</p><p>The paper&#x27;s practical message is sobering: month-to-month metal returns are close to unpredictable from their own history. Machine learning shaves only a little off the error of &#x27;expect the average return&#x27;. In practice, statistical forecasts should be one input to decisions, combined with expert judgement and external information, rather than relied on alone.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">T</div><div><b>Treasury / finance ministries of producer countries</b><span>Use conservative, mean-reverting return forecasts for budget planning and saving windfalls when prices are temporarily high.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Mining and metallurgical companies</b><span>Anchor 6-month revenue and cost planning. Do not expect models to call turning points, and pair forecasts with hedging.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Manufacturers buying metals</b><span>Use forecasts for forward cost estimates and inventory planning, with ranges rather than point values.</span></div></div><div class="stake"><div class="ico">T</div><div><b>Traders and investors</b><span>Treat the very small edge over the mean as weak evidence of exploitable predictability; any trading use needs economic back-testing that this paper does not do.</span></div></div><div class="stake"><div class="ico">Q</div><div><b>Quant / analytics teams</b><span>Keep ARIMA and mean forecasts as benchmarks and adopt ML only where it consistently adds value per metal.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether to invest in ML forecasting for metal prices, or keep simple statistical models plus expert judgement.</li><li>Which model to deploy for each metal: LightGBM for aluminium and nickel, the ensemble for copper and zinc, ARIMA for lead and tin, based on this sample.</li><li>How wide to set price scenarios for 6-month budgets, given that the best models barely beat the mean.</li><li>Whether to supplement univariate forecasts with external information such as World Bank price projections, as the authors propose.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Transform prices to log returns</h4><p class="what">Download monthly LME prices for six metals (1990-2023) and compute r_t = ln(p_t / p_{t−1}).</p><p class="why"><b>Why:</b> Raw prices trend and their volatility grows with the level. Log returns are roughly stationary, which ARIMA requires, and they keep tree models inside the range of values they have seen, since trees cannot extrapolate a trend.</p><div class="tools"><span class="chip">World Bank Pink Sheet</span><span class="chip">Log differencing</span></div><div class="out"><b>Output →</b> 403 monthly returns per metal</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Split in time order</h4><p class="what">Reserve the latest 80 months as the test set. Within the training data, reserve the last 100 months as a tuning window for LightGBM.</p><p class="why"><b>Why:</b> Forecasts must be judged only on data the model never saw. A separate tuning window prevents hyperparameters from being chosen to fit the test period.</p><div class="tools"><span class="chip">Train / tune / test split</span></div><div class="out"><b>Output →</b> Training, tuning and test windows</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Fit benchmark models</h4><p class="what">Fit three benchmarks: the global mean (average past return), simple exponential smoothing (α chosen by SSE) and auto-ARIMA (orders chosen by unit-root tests and AICc, residuals checked for zero mean and with Ljung-Box).</p><p class="why"><b>Why:</b> These cheap, well-understood models define the accuracy any new method must beat. For nearly random returns, the mean is a strong baseline.</p><div class="tools"><span class="chip">Global mean</span><span class="chip">Simple ES</span><span class="chip">Auto-ARIMA</span><span class="chip">Ljung-Box</span></div><div class="out"><b>Output →</b> AR(1) for five metals, MA(2) for tin (Table 1)</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Tune the autoregressive LightGBM</h4><p class="what">Use random search over trees, depth, learning rate and number of lags (1-6). Each candidate forecasts 6 months ahead recursively over the 100-month tuning window on a rolling origin, and the candidate with the lowest average MSE is kept.</p><p class="why"><b>Why:</b> Boosted trees are sensitive to their settings and to the input window. Tuning them on a rolling scheme mimics how they will be used. Random search covers the space faster than a full grid.</p><div class="tools"><span class="chip">LightGBM</span><span class="chip">Random search</span><span class="chip">Rolling-origin validation</span></div><div class="out"><b>Output →</b> Metal-specific settings (Table 2), e.g. copper: 6 lags, 200 trees, depth 5</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Build the ensemble</h4><p class="what">Average the ARIMA and LightGBM forecasts with equal weights.</p><p class="why"><b>Why:</b> ARIMA captures linear autocorrelation parsimoniously and LightGBM can approximate non-linear lag effects. Averaging diverse models reduces model-selection risk, and simple averages often beat optimised weights in practice.</p><div class="tools"><span class="chip">Equal-weight averaging</span></div><div class="out"><b>Output →</b> LightGBM-ARIMA ensemble</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Rolling-origin out-of-sample test</h4><p class="what">Across the 80-month test window, refit every model on the expanding window, forecast 6 months ahead recursively, and average RMSE, MAE and RMSSE over the 75 forecast origins.</p><p class="why"><b>Why:</b> Many forecast origins across different market conditions avoid the luck of a single split. RMSE penalises big misses, MAE treats all misses equally, and RMSSE scales the error by a naive benchmark so metals can be compared.</p><div class="tools"><span class="chip">RMSE</span><span class="chip">MAE</span><span class="chip">RMSSE</span></div><div class="out"><b>Output →</b> Tables 3-5; Figs. 2-3</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Autoregressive (lags-only) LightGBM</td><td>Multivariate model with external drivers (exchange rates, other commodities)</td><td>To forecast with external drivers you must first forecast those drivers, or rely on scenarios. Lag-only models avoid this extra uncertainty and complexity.</td></tr><tr><td>LightGBM</td><td>Other ML learners (neural networks, random forests)</td><td>It won the M5 competition and is fast: histogram-based splits, leaf-wise growth, GOSS sampling and exclusive feature bundling. It can also capture non-linear lag effects.</td></tr><tr><td>Forecasting log returns</td><td>Forecasting price levels</td><td>Returns are stationary. Tree models cannot extrapolate trends in levels, and ARIMA needs stationarity or differencing.</td></tr><tr><td>Equal-weight ensemble</td><td>Optimised weights or stacking</td><td>Forecast-combination research shows simple means or medians are as good as or better than estimated weights, which add estimation noise.</td></tr><tr><td>No significance tests</td><td>Diebold-Mariano / Giacomini-White tests</td><td>The authors follow Armstrong (2007) and Kostenko and Hyndman (2008), who argue significance tests can mislead in forecasting. The trade-off is that readers cannot tell whether differences of 0.1-2% are real.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>From prices to returns.</b> The six price series (1990-2023) trend and become more volatile as their level rises. Taking logs and first differences gives monthly log returns, roughly the percentage change each month. These fluctuate around a stable mean, which is what ARIMA assumes. It also matters for tree-based models: a decision tree predicts by averaging values it has seen in training, so it can never forecast a price higher than any in its training data. Working in returns removes that problem.</p><p><b>Three honest benchmarks.</b> The <i>global mean</i> forecasts the average past return for every future month. It is the right answer if returns are white noise. <i>Simple exponential smoothing</i> gives recent returns more weight. Its weight α is chosen by minimising in-sample squared errors, and for aluminium, lead and nickel α ended up so small that ES behaved exactly like the mean. <i>Auto-ARIMA</i> (the Hyndman-Khandakar algorithm) tests for unit roots, then searches AR and MA orders to minimise AICc. It chose AR(1) for five metals and MA(2) for tin, with small positive coefficients (0.21-0.39) and residuals that pass the Ljung-Box test. Returns have a little short-term momentum and little else.</p><p><b>The challenger: autoregressive LightGBM.</b> LightGBM builds a sequence of small regression trees, each fitted to the remaining errors of the previous ones. Here its only inputs are the last k monthly returns, with k between 1 and 6. Boosted trees have many settings: the number of trees, maximum depth and learning rate. The authors therefore tune them, together with k, by random search. Each candidate is judged by how well it forecasts 6 months ahead on a rolling origin across a 100-month tuning window that sits before the test period. The winners differ a lot by metal (Table 2). Zinc uses a single lag with 300 shallow trees and a tiny learning rate, while aluminium uses 6 lags with 50 deep trees. This suggests the useful structure in each series is different, or that the tuning found noise.</p><p><b>The ensemble.</b> ARIMA is linear and parsimonious, while LightGBM can bend to non-linear patterns. Averaging their forecasts 50/50 hedges against either being wrong. Equal weights are used because estimated weights add noise and rarely help in practice.</p><p><b>The test.</b> Over the final 80 months, each model is refitted at each origin on all data so far and forecasts 6 months ahead recursively, feeding its own predictions back in as lags. That gives 75 six-month forecast paths per metal. Errors are summarised by RMSE, MAE and RMSSE. RMSSE divides by the error of a &#x27;repeat last month&#x27;s return&#x27; forecast in training, so values below 1 beat that yardstick. Every model achieves this, but it is a low bar for returns.</p><p><b>Reading the plots.</b> Figures 2-3 show that LightGBM&#x27;s forecasts behave like ARIMA&#x27;s for the first steps and then converge to the mean, as any stationary model should. Copper is the exception: its LightGBM forecasts keep non-trivial shapes over 6 months. The authors cautiously attribute this to longer-memory non-linear effects.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Winners by metal (RMSE, Table 3).</b> LightGBM wins for aluminium (0.04400) and nickel (0.07376). The ensemble wins for copper (0.04330) and zinc (0.05976). ARIMA wins for lead (0.04461) and tin (0.05711). MAE (Table 4) mostly agrees, but not always: for zinc ARIMA has the lower MAE (0.04996 vs 0.05006), and for lead the global mean has the lowest MAE (0.03806). RMSSE (Table 5) ranks models exactly as RMSE does, because it is just RMSE divided by a constant per metal.</p><p><b>How big are the gains?</b> They are small. The copper ensemble improves on the global mean by about 1.6% (0.04330 vs 0.04400) and on ARIMA by about 1.5%. Aluminium LightGBM beats the mean by about 1.7% but ARIMA by only 0.25%. Zinc&#x27;s best model beats ARIMA by about 0.1%. Because the global mean&#x27;s RMSE is essentially the standard deviation of monthly returns (about 4-7% here, RMSE 0.043-0.075), a 1-2% reduction means very little of the month-to-month variation is explained. In plain terms, the models mainly forecast &#x27;roughly the average return&#x27; and add a small adjustment from the most recent months.</p><p><b>Why might LightGBM help some metals and not others?</b> For copper and aluminium the tuned models use 6 lags, and the plots suggest some persistent pattern, which the authors link to longer-memory non-linear effects. For lead and tin, the extra flexibility of trees seems to fit noise in training, and the parsimonious ARIMA generalises better. The authors conclude that higher complexity does not guarantee better out-of-sample accuracy.</p><p><b>How confident can we be?</b> No significance tests were run, by design. With 75 overlapping 6-month forecast paths, differences of 0.1-2% could easily be due to chance. LightGBM&#x27;s random-search tuning also adds variance. The robust takeaway is the overall pattern: ML can match classical models and sometimes edge ahead, but it does not transform the predictability of metal returns.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: univariate models ignore external information, so results depend heavily on model assumptions. Combining forecasts with expert or institutional projections (e.g. World Bank) is suggested.</li><li>Authors: hyperparameters came from random search over a limited space. A finer space or grid search could do better, and tuning on MSE need not minimise MAE.</li><li>Authors: no statistical significance tests (deliberately, citing Armstrong 2007 and Kostenko &amp; Hyndman 2008) and no economic evaluation criteria.</li><li>Authors: only one horizon (6 months), and the ensemble uses fixed equal weights. Weight optimisation and more ensemble members are left for future work.</li><li>Reviewer: the accuracy differences are tiny (often below 1% of RMSE). Without Diebold-Mariano or Giacomini-White tests, the per-metal &#x27;winners&#x27; may not hold up in another sample.</li><li>Reviewer: deep trees (depth 20-30) with tens to hundreds of trees, trained on only a few hundred monthly returns, invite overfitting. The random-search budget and search space are not reported, which hurts reproducibility.</li><li>Reviewer: RMSSE uses a &#x27;repeat last return&#x27; naive scale, which is a weak benchmark for returns. A zero-return (random walk in prices) benchmark would be more informative to practitioners.</li><li>Reviewer: errors are reported for returns, not for price levels or turning points. Decision-relevant metrics such as directional accuracy or hedging P&amp;L are absent.</li><li>Reviewer: the extracted text of the paper does not show Figure 1 (methodology chart) or the full tuning grid, so some design details could not be verified from the text.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>For monthly metal returns, &#x27;expect the long-run average&#x27; is a strong forecast. Any model should be judged against it, and against ARIMA.</li><li>Machine learning (LightGBM) can add a small edge for some metals (aluminium, nickel) and, blended with ARIMA, for copper and zinc, but it is not a universal upgrade.</li><li>Choose models per metal and re-validate regularly. The best model, its lags and its settings differ by metal.</li><li>Use simple equal-weight ensembles of diverse models as a robust default.</li><li>Communicate forecasts as ranges and combine them with expert judgement and fundamental information. The predictable part of returns is small.</li><li>For researchers: report significance tests, tuning budgets and multiple random seeds, and use price-level and directional metrics alongside return errors.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why do the authors forecast log returns rather than prices when using LightGBM?</summary><div><p>Tree models predict averages of training targets and cannot extrapolate beyond the range seen in training, so trending prices would break them. Returns are stationary and bounded in practice.</p></div></details><details class="qa"><summary>Exponential smoothing gave exactly the same errors as the global mean for aluminium, lead and nickel. Why?</summary><div><p>The SSE-optimal smoothing parameter α was close to 0, so the smoothed level is essentially the long-run average. This happens when the series looks like white noise around a constant mean.</p></div></details><details class="qa"><summary>Every model has RMSSE below 1. Does that mean they are all good forecasters?</summary><div><p>Not necessarily. RMSSE compares with a naive &#x27;repeat last month&#x27;s return&#x27; forecast, which is poor for nearly white-noise returns. The more relevant comparison is with the global mean, where gains are only about 0-2%.</p></div></details><details class="qa"><summary>Why might the ensemble beat both of its components for copper?</summary><div><p>ARIMA and LightGBM make partly different errors. ARIMA captures linear AR(1) momentum and LightGBM captures some non-linear, longer-memory patterns. Averaging cancels part of each model&#x27;s error.</p></div></details><details class="qa"><summary>Why is a separate 100-month tuning window used before the test set?</summary><div><p>If hyperparameters were chosen on the test period, reported accuracy would be optimistically biased (look-ahead in model selection). A separate window keeps the test truly out-of-sample.</p></div></details><details class="qa"><summary>What extra analysis would convince a commodity trader that LightGBM adds value?</summary><div><p>Significance tests of accuracy differences, directional-accuracy statistics, and a back-test showing positive risk-adjusted P&amp;L after costs from trading on the forecasts.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>LightGBM</b> - Light Gradient Boosting Machine, a fast gradient-boosted decision-tree library.</div><div><b>AutoRegLightGBM</b> - LightGBM using only lagged values of the series as inputs.</div><div><b>GM (this paper)</b> - Global mean method: forecast = average of all past returns.</div><div><b>ES</b> - Simple exponential smoothing.</div><div><b>AICc</b> - Corrected Akaike Information Criterion.</div><div><b>RMSSE</b> - Root mean squared scaled error: RMSE divided by the in-sample RMSE of a one-step naive forecast.</div><div><b>GOSS / EFB</b> - Gradient-based One-Side Sampling / Exclusive Feature Bundling, the LightGBM speed-ups.</div><div><b>LME</b> - London Metal Exchange.</div><div><b>Rolling origin</b> - Evaluation that repeatedly moves the forecast start date forward and refits.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../oikonomou-2025-globalitymetalmarkets/oikonomou-2025-globalitymetalmarkets.html">Oikonomou_2025_GlobalitymetalMarkets</a> - Follow-up by the same authors: moves from local models (this paper) to global cross-learning neural networks for aluminium and copper prices.</li><li><a href="../giacomini-2006-testsofconditionalpredictive/giacomini-2006-testsofconditionalpredictive.html">Giacomini_2006_TestsofConditionalPredictive</a> - The conditional predictive ability test is the formal tool to judge whether the small accuracy gains reported here are significant.</li><li><a href="../kim-topal-2022-relationshipironwithothers/kim-topal-2022-relationshipironwithothers.html">Kim_Topal_2022_RelationshipIronWithOthers</a> - Studies long-run links among the same base metals (and iron ore); a multivariate econometric contrast to this univariate forecasting approach.</li><li><a href="../gozali-2026-econometricmodelgoldusingml/gozali-2026-econometricmodelgoldusingml.html">Gozali_2026_EconometricModelGoldUsingML</a> - Another machine-learning versus econometrics comparison on a commodity (gold).</li><li><a href="../jin-xu-2024-causalityoftenmajorsteels/jin-xu-2024-causalityoftenmajorsteels.html">Jin_Xu_2024_CausalityOfTenMajorSteels</a> - Ferrous-market counterpart on ten steel price series. This paper&#x27;s literature review mentions related work forecasting ten Chinese steel price indices (Xu and Zhang 2023).</li></ul></div></section>
+<footer><div class="wrap">Source: Oikonomou_2025_shorttermForecastingBaseMetals.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "LightGBM vs ARIMA, base metals", "children": [{"label": "Question", "children": [{"label": "Can autoregressive LightGBM beat classics?", "note": "Pure lag-based tree model vs mean, ES, ARIMA"}, {"label": "Does LightGBM + ARIMA help?", "note": "Equal-weight ensemble of non-linear and linear models"}, {"label": "6-month horizon", "note": "Matches the maximum lag window; longer horizons revert to the mean"}]}, {"label": "Data", "children": [{"label": "Six LME metals, World Bank", "note": "Al, Cu, Pb, Sn, Ni, Zn"}, {"label": "Monthly, 1990-2023", "note": "403 log returns each"}, {"label": "Log returns for stationarity", "note": "r_t = ln(p_t/p_{t-1})"}]}, {"label": "Methods", "children": [{"label": "Benchmarks", "children": [{"label": "Global mean", "note": "Average of all past returns"}, {"label": "Simple exponential smoothing", "note": "Exponentially weighted average; α by SSE"}, {"label": "Auto-ARIMA", "note": "Hyndman-Khandakar, AICc; Ljung-Box"}]}, {"label": "AutoRegLightGBM", "children": [{"label": "Lags 1-6 as only inputs", "note": "Lag count tuned jointly with hyperparameters"}, {"label": "Random-search tuning", "note": "Rolling 100-month validation, MSE"}]}, {"label": "Ensemble = ½ ARIMA + ½ LGBM", "note": "Simple average, no weight optimisation"}, {"label": "Rolling-origin test", "note": "80 months, 75 forecasts; RMSE, MAE, RMSSE"}]}, {"label": "Findings", "children": [{"label": "LGBM best: Al, Ni", "note": "RMSE 0.04400, 0.07376"}, {"label": "Ensemble best: Cu, Zn", "note": "RMSE 0.04330, 0.05976"}, {"label": "ARIMA best: Pb, Sn", "note": "RMSE 0.04461, 0.05711"}, {"label": "Gains about 0.1-2% of RMSE", "note": "Returns are close to unpredictable"}, {"label": "LGBM forecasts mean-revert", "note": "Except copper, which shows persistent patterns"}]}, {"label": "Contributions", "children": [{"label": "Tree-based AR for metals", "note": "Fills a literature gap"}, {"label": "Robust rolling evaluation", "note": "Not a single split"}, {"label": "Complexity not a panacea", "note": "ARIMA still competitive"}]}, {"label": "Limitations", "children": [{"label": "No significance tests", "note": "Deliberate, citing Armstrong (2007)"}, {"label": "Univariate only", "note": "No external drivers or expert input"}, {"label": "Coarse random search", "note": "Finer or grid search might help"}, {"label": "No economic evaluation", "note": "No trading or hedging value tested"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "H1: non-linear lag effects exist", "note": "Trees may capture longer-memory, non-linear patterns"}, {"label": "H2: blending linear + non-linear helps", "note": "Reduces model-selection uncertainty"}]}, {"label": "Research design", "children": [{"label": "Univariate horse race", "note": "5 models x 6 metals"}, {"label": "Fixed 6-month horizon", "note": "Same as maximum lag window"}, {"label": "Train / tune / test in time order", "note": "No shuffling, no look-ahead"}]}, {"label": "Data preparation", "children": [{"label": "Log transform", "note": "Stabilises variance"}, {"label": "First difference → returns", "note": "Removes trend; trees cannot extrapolate"}, {"label": "Stationarity confirmed (d = 0)", "note": "Auto-ARIMA chose no further differencing"}]}, {"label": "Estimation / identification", "children": [{"label": "ARIMA by AICc search", "children": [{"label": "AR(1) for 5 metals", "note": "φ from 0.21 to 0.39"}, {"label": "MA(2) for tin", "note": "θ = 0.23, 0.18"}]}, {"label": "ES α by minimising SSE", "note": "Collapsed to the mean for Al, Pb, Ni"}, {"label": "LightGBM random search", "children": [{"label": "Trees, depth, learning rate, lags", "note": "Chosen by lowest tuning MSE"}, {"label": "Recursive 6-step forecasts", "note": "Own predictions fed back as lags"}]}]}, {"label": "Validation & robustness", "children": [{"label": "Ljung-Box on ARIMA residuals", "note": "No autocorrelation in the first 10 lags"}, {"label": "Rolling origin, refit each step", "note": "75 forecasts per metal"}, {"label": "Three metrics", "note": "RMSE, MAE, scaled RMSSE"}, {"label": "No significance tests", "note": "Author choice"}]}, {"label": "Inference & interpretation", "children": [{"label": "Metal-specific best model", "note": "No universal winner"}, {"label": "Small but consistent gains", "note": "Mostly vs mean / ES"}, {"label": "Combine with expert judgement", "note": "Authors' recommendation"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'oikonomou-2025-shorttermforecastingbasemetals-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'oikonomou-2025-shorttermforecastingbasemetals-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

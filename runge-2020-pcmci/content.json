@@ -1,0 +1,655 @@
+{
+  "meta": {
+    "title": "Discovering contemporaneous and lagged causal relations in autocorrelated nonlinear time series datasets",
+    "short_title": "PCMCI+: lagged and contemporaneous links",
+    "authors": [
+      "Jakob Runge"
+    ],
+    "year": 2020,
+    "venue": "Proceedings of the 36th Conference on Uncertainty in Artificial Intelligence (UAI), PMLR 124",
+    "source_file": "Runge_2020_PCMCI+.pdf",
+    "field": "Causal inference / machine learning",
+    "method_tags": [
+      "PCMCI+",
+      "Constraint-based causal discovery",
+      "Conditional independence testing",
+      "Monte Carlo simulation",
+      "Benchmarking",
+      "Granger causality"
+    ],
+    "domain_tags": [
+      "Synthetic benchmarks",
+      "Autocorrelated time series"
+    ],
+    "paper_type": "Methodological"
+  },
+  "tldr": "PCMCI+ extends PCMCI so it can also find and orient causal links that act within the same time step (contemporaneous links), which are common when data are sampled coarsely (e.g. monthly). It splits the search into a lagged phase and a contemporaneous phase, and in the second phase it conditions on the lagged drivers of both variables. This makes tests stronger and better calibrated under autocorrelation. In simulations it roughly doubles contemporaneous orientation recall compared with the PC algorithm, keeps false positives below the 1% level, and runs much faster.",
+  "research_question": "How can constraint-based causal discovery find both lagged and contemporaneous causal links in strongly autocorrelated, possibly nonlinear time series without losing recall or false-positive control (assuming no hidden confounders)?",
+  "why_it_matters": "Many real cause-effect delays are shorter than the sampling interval. A shock to oil prices can move a currency within the same day or month, so in the data the cause and the effect appear at the same time stamp (general background). Granger causality and the original PCMCI only look at lagged links and miss these. The PC algorithm can in principle find them, but autocorrelation (slow memory in each series) makes it drop true links, and those missing links then generate false ones. PCMCI+ shows how to turn autocorrelation from a curse into a help: it improves detection and uses the lagged structure to orient same-time links.",
+  "at_a_glance": [
+    {
+      "label": "Contemp. orientation recall",
+      "value": "~70% vs 15-45%",
+      "note": "PCMCI+ vs PC/LiNGAM across N = 2-40, a = 0.95 (Fig. 2B)"
+    },
+    {
+      "label": "Recall vs autocorrelation",
+      "value": "+25 vs -14 pts",
+      "note": "change per unit a in contemp. recall: PCMCI+ rises, PC falls (Fig. 2A)"
+    },
+    {
+      "label": "Adjacency FPR",
+      "value": "0.3-0.4%",
+      "note": "PCMCI+ at alpha = 1%; PC up to 3%, LiNGAM up to 5.7% (Fig. 2 insets)"
+    },
+    {
+      "label": "Runtime growth",
+      "value": "+0.52 vs +5.75 s/var",
+      "note": "per extra variable: PCMCI+ vs PC (Fig. 2B)"
+    },
+    {
+      "label": "Default setup",
+      "value": "N=5, T=500, a=0.95",
+      "note": "tau_max = 5, alpha = 0.01, 500 realisations per setting"
+    },
+    {
+      "label": "Theory",
+      "value": "Sound, complete, order-indep.",
+      "note": "under causal sufficiency, Markov, faithfulness, stationarity (Thm. 1-3)"
+    }
+  ],
+  "data": {
+    "description": "Purely simulated. Each benchmark model is an additive structural time series model in which every variable has an autoregressive term and receives L = floor(1.5 N) cross-links. 30% of the cross-links are contemporaneous (lag 0) and the rest have lags drawn from 1 to 5. Coefficients are drawn from ±[0.1, 0.5] and noise standard deviations from [0.5, 2]. Only stationary models are kept. Three setups: linear Gaussian, linear mixed noise (50% Gaussian, 50% Weibull), and nonlinear mixed noise (50% of links nonlinear). One parameter is varied at a time around the default: autocorrelation a, number of variables N, sample size T and maximum lag tau_max. Each setting is repeated 500 times.",
+    "period": "Not applicable (simulated); T = 200-1000",
+    "frequency": "Discrete time steps",
+    "variables": [
+      {
+        "name": "Autocorrelation a",
+        "detail": "each a_j drawn from [max(0, a-0.3), a]; a varied 0 to 0.999 (default 0.95)"
+      },
+      {
+        "name": "Number of variables N",
+        "detail": "2 to 40 (default 5), average cross in-degree 1.5"
+      },
+      {
+        "name": "Sample size T",
+        "detail": "200, 500, 1000 (default 500)"
+      },
+      {
+        "name": "Max lag tau_max",
+        "detail": "5 to 40 (default 5; true max lag 5)"
+      },
+      {
+        "name": "Nonlinear link f2",
+        "detail": "f(x) = (1 + 5x e^(-x^2/20)) x, built to give stationary dynamics"
+      }
+    ],
+    "sources": [
+      "Simulated structural causal models (eq. 3)",
+      "Runtimes on Intel Xeon Platinum 8260"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Autocorrelation helps PCMCI+ but hurts PC",
+      "detail": "As autocorrelation a rises from 0 towards 1, PCMCI+ contemporaneous orientation recall rises (inset slope +25 points per unit a, from about 41%). PC falls (-14) and LiNGAM declines. PC's lagged TPR also falls sharply (slope -33 vs -11 for PCMCI+).",
+      "evidence": "Fig. 2A insets"
+    },
+    {
+      "headline": "About twice the contemporaneous recall for growing N",
+      "detail": "With a = 0.95 and T = 500, PCMCI+ keeps contemporaneous orientation recall at roughly 65-75% across N = 2-40 (inset value 75%). PC and LiNGAM start around 45% and fall towards 15-20% for large N, and GCresPC is near zero.",
+      "evidence": "Fig. 2B insets and text"
+    },
+    {
+      "headline": "False positives controlled only by PCMCI+",
+      "detail": "PCMCI+ adjacency FPR is about 0.3-0.4% at alpha = 1% in all panels. PC shows inflated lagged FPR under high autocorrelation (about 3% at small N), GCresPC inflates for large N, and LiNGAM's lagged FPR rises strongly.",
+      "evidence": "Fig. 2A-D FPR insets"
+    },
+    {
+      "headline": "Much faster and steadier than PC",
+      "detail": "Runtime grows by about 0.52 s per extra variable for PCMCI+ against 5.75 s for PC, which also varies hugely between realisations. GCresPC and LiNGAM are fastest.",
+      "evidence": "Fig. 2B runtime panel"
+    },
+    {
+      "headline": "Biggest gains from more data",
+      "detail": "Going from T = 200 to 1000, PCMCI+ shows the largest increase in contemporaneous recall (from 47%, +5 points per 100 samples) and precision (from 76%). PC still cannot control FPR even at large T.",
+      "evidence": "Fig. 2C"
+    },
+    {
+      "headline": "Provably sound, complete and order-independent",
+      "detail": "Under causal sufficiency, Markov, (adjacency) faithfulness, stationarity and oracle tests, PCMCI+ returns the correct adjacencies and the correct Markov equivalence class (CPDAG), whatever the variable order.",
+      "evidence": "Lemma 1, Theorems 1-4"
+    }
+  ],
+  "contributions": [
+    "PCMCI+, a constraint-based algorithm for lagged and contemporaneous causal discovery in autocorrelated time series (causally sufficient case).",
+    "Two design ideas: a separate, cheap lagged phase that conditions only on the strongest lagged drivers, and an MCI-style contemporaneous phase that conditions on the lagged drivers of both variables.",
+    "A diagnosis of why PC fails on time series: false negatives from low-effect-size tests cascade into false positives. Also an explanation of how autocorrelation can aid orientation.",
+    "Proofs of soundness, completeness and order-independence, plus a theorem that MCI's effect size for contemporaneous links exceeds that of the simpler PCMCI+0 variant.",
+    "A simulation comparison against PC, GCresPC (Granger + PC on residuals) and VAR-LiNGAM across autocorrelation, N, T and tau_max, with open code in Tigramite."
+  ],
+  "paper_mindmap": {
+    "label": "PCMCI+ (2020)",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Find lagged and same-time links",
+            "note": "Contemporaneous links appear when sampling is coarser than causal delays"
+          },
+          {
+            "label": "Under strong autocorrelation",
+            "note": "Ubiquitous in temperature, prices, etc."
+          },
+          {
+            "label": "Causally sufficient case",
+            "note": "No hidden common drivers assumed"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Simulated additive SCMs",
+            "note": "Autoregression + floor(1.5N) cross-links, 30% contemporaneous"
+          },
+          {
+            "label": "Linear Gaussian setup",
+            "note": "Main results, Fig. 2"
+          },
+          {
+            "label": "Mixed-noise and nonlinear setups",
+            "note": "Weibull noise, nonlinear f2 links; SM figs. S2-S3"
+          },
+          {
+            "label": "500 realisations per setting",
+            "note": "Vary a, N, T, tau_max"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Phase 1: lagged skeleton",
+            "note": "Condition on strongest p lagged adjacencies only"
+          },
+          {
+            "label": "Phase 2: contemporaneous MCI",
+            "note": "Condition on lagged drivers of both variables"
+          },
+          {
+            "label": "Orientation: collider + rules",
+            "note": "PC-stable collider phase, majority/conservative rule, R1-R3"
+          },
+          {
+            "label": "Baselines",
+            "children": [
+              {
+                "label": "PC algorithm (PC-stable)",
+                "note": "Same orientation rules, full subset search"
+              },
+              {
+                "label": "GCresPC",
+                "note": "Granger VAR then PC on residuals"
+              },
+              {
+                "label": "VAR-LiNGAM",
+                "note": "Non-Gaussian SCM approach, LASSO pruning"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Contemp. recall about 2x others",
+            "note": "~70% vs 15-45% across N at a = 0.95"
+          },
+          {
+            "label": "Recall rises with autocorrelation",
+            "note": "Inset slope +25 vs PC -14"
+          },
+          {
+            "label": "FPR held near 0.3%",
+            "note": "PC, GCresPC, LiNGAM inflate in some regimes"
+          },
+          {
+            "label": "Runtime far below PC",
+            "note": "+0.52 vs +5.75 s per variable"
+          },
+          {
+            "label": "Precision drops more with N",
+            "note": "PCMCI+ orientation precision falls faster than PC's"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Cascade-of-errors diagnosis",
+            "note": "Missed links in PC lead to false links later"
+          },
+          {
+            "label": "Effect-size theorem (Thm. 4)",
+            "note": "MCI > PCMCI+0 for contemporaneous links at p = 0"
+          },
+          {
+            "label": "Soundness, completeness, order independence",
+            "note": "Theorems 1-3"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "No hidden confounders allowed",
+            "note": "Addressed by LPCMCI"
+          },
+          {
+            "label": "Only Markov equivalence class",
+            "note": "Isolated same-time links can stay unoriented"
+          },
+          {
+            "label": "FPR control not proven",
+            "note": "Shown empirically; conjectured"
+          },
+          {
+            "label": "Simulations only",
+            "note": "No real-data application in the paper"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Low effect size causes PC's failure",
+            "note": "Min over many conditioning sets becomes tiny under autocorrelation"
+          },
+          {
+            "label": "Conditioning on both pasts raises effect size",
+            "note": "Removes autocorrelation noise from both sides"
+          },
+          {
+            "label": "Autocorrelation can aid orientation",
+            "note": "Creates X(t-1) -> X(t) - Y(t) triples"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Toy example (Fig. 1)",
+            "note": "9-variable linear model, a = 0.95, 500 runs"
+          },
+          {
+            "label": "One-at-a-time parameter sweeps",
+            "note": "a, N, T, tau_max around N=5, T=500, a=0.95"
+          },
+          {
+            "label": "Three noise/link setups",
+            "note": "Linear Gaussian, linear mixed, nonlinear mixed"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Stationary models only",
+            "note": "Non-stationary draws discarded"
+          },
+          {
+            "label": "Coefficients ±[0.1, 0.5]",
+            "note": "Noise SD in [0.5, 2]"
+          }
+        ]
+      },
+      {
+        "label": "Estimation",
+        "children": [
+          {
+            "label": "Alg. 1 lagged phase",
+            "children": [
+              {
+                "label": "Start from all lags to tau_max",
+                "note": "Candidate set B(t)"
+              },
+              {
+                "label": "Test given strongest p",
+                "note": "Remove if p-value > alpha_PC; re-sort by min statistic"
+              }
+            ]
+          },
+          {
+            "label": "Alg. 2 contemporaneous phase",
+            "children": [
+              {
+                "label": "Fully connect same-time variables",
+                "note": "Keep lagged links from Alg. 1"
+              },
+              {
+                "label": "Iterate contemporaneous subsets S",
+                "note": "Add lagged sets of both variables as conditions"
+              }
+            ]
+          },
+          {
+            "label": "Collider and rule orientation",
+            "note": "Majority rule; conservative rule for adjacency faithfulness"
+          },
+          {
+            "label": "CI tests",
+            "note": "ParCorr (linear), GPDC (nonlinear)"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Adjacency TPR/FPR by link type",
+            "note": "Lagged, contemporaneous, auto"
+          },
+          {
+            "label": "Orientation recall/precision",
+            "note": "Contemporaneous links only"
+          },
+          {
+            "label": "Conflicting-link fraction",
+            "note": "Inconsistent orientations"
+          },
+          {
+            "label": "ANOVA slope insets",
+            "note": "Baseline value plus change per parameter unit"
+          },
+          {
+            "label": "Runtime with 90% range",
+            "note": "Xeon Platinum 8260"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Output is a CPDAG",
+            "note": "Some same-time links stay o-o"
+          },
+          {
+            "label": "Conservative p-values per link",
+            "note": "Max p-value over all tests"
+          },
+          {
+            "label": "Link strength from test statistic",
+            "note": "Value at the max p-value"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Set up the time series graph with lag-0 links",
+      "what": "Model each variable as a function of its lagged parents and possibly same-time (contemporaneous) parents, with independent noise. Assume the graph is acyclic within a time step and the same at every t (stationary).",
+      "why": "Coarse sampling merges fast causal chains into the same time stamp. A method that ignores lag 0 either misses these effects or blames them on lagged proxies.",
+      "tools": [
+        "Structural causal model",
+        "Time series graph"
+      ],
+      "output": "Candidate lagged and contemporaneous links up to tau_max"
+    },
+    {
+      "title": "Lagged skeleton phase (Alg. 1)",
+      "what": "For each variable, start with all lagged variables as candidates. In rounds p = 0, 1, 2..., test each candidate given only the p strongest other candidates, remove non-significant ones and re-sort by the smallest test statistic seen. This is the PC1 stage of PCMCI.",
+      "why": "Conditioning on the strongest drivers removes 'noise' in the effect variable, so effect size and recall rise. Far fewer tests are run than with PC's all-subsets search. Lemma 1 shows the result contains all lagged parents plus, at most, lagged parents of same-time ancestors.",
+      "tools": [
+        "ParCorr or GPDC",
+        "alpha_PC"
+      ],
+      "output": "Lagged condition set B(t) for each variable"
+    },
+    {
+      "title": "Contemporaneous skeleton phase with MCI (Alg. 2)",
+      "what": "Fully connect all same-time variables and keep the lagged links found so far. For each adjacent pair, iterate through subsets S of same-time neighbours, testing X(t-tau) independent of Y(t) given S, the lagged set of Y, and the lagged set of X(t-tau). Remove the link if independence is found and store the separating set.",
+      "why": "Conditioning on the lagged drivers of both variables treats the pair symmetrically and strips out both autocorrelations. Theorem 4 shows this raises the effect size of same-time tests and makes tests better calibrated. Only same-time subsets are searched, so the exponential cost applies to N, not N x tau_max.",
+      "tools": [
+        "MCI test",
+        "PC-stable bookkeeping"
+      ],
+      "output": "Skeleton (all adjacencies) plus separating sets"
+    },
+    {
+      "title": "Collider orientation",
+      "what": "For unshielded triples such as X(t-tau) -> Z(t) - Y(t), where the ends are not adjacent, orient as a collider if Z is not in the separating set. Ambiguous cases use the majority or conservative rule, with extra tests also done with MCI conditioning.",
+      "why": "Colliders are the only source of orientation information in CI-based methods. Lagged links are already oriented by time, and they create many triples that help orient same-time links. This is the 'blessing of autocorrelation'.",
+      "tools": [
+        "Majority rule",
+        "Conservative rule"
+      ],
+      "output": "Partially oriented graph"
+    },
+    {
+      "title": "Rule-based orientation",
+      "what": "Apply Meek-style rules R1-R3 to propagate orientations without creating new colliders or cycles. Flag conflicting links.",
+      "why": "Extracts every orientation implied by the data, returning the maximally informative Markov equivalence class (CPDAG).",
+      "tools": [
+        "R1-R3"
+      ],
+      "output": "CPDAG: lagged links directed, same-time links directed or o-o"
+    },
+    {
+      "title": "Benchmark against PC, GCresPC and LiNGAM",
+      "what": "On 500 simulated datasets per setting, measure adjacency TPR/FPR by link type, contemporaneous orientation recall/precision, conflicts and runtime, while sweeping a, N, T and tau_max.",
+      "why": "Theory covers only the infinite-sample (oracle) case. The finite-sample advantages (power, calibration, speed) have to be shown empirically.",
+      "tools": [
+        "Monte Carlo",
+        "ANOVA slope insets"
+      ],
+      "output": "Fig. 2 and SM figures"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Separate lagged and contemporaneous phases",
+      "instead_of": "One PC search over all lagged and same-time variables",
+      "why": "Testing lagged links given lagged conditions cannot open collider paths, so a cheap greedy search suffices there. The expensive subset search is then needed only for the few same-time neighbours."
+    },
+    {
+      "choice": "Condition on lagged drivers of both X and Y (MCI)",
+      "instead_of": "Only on the lagged drivers of Y (PCMCI+0) or on nothing extra (PC)",
+      "why": "PCMCI+0 tests a same-time pair twice, once with each side's past, and removes the link if either test fails, so the weaker one decides. MCI uses one symmetric test with a provably larger effect size (Thm. 4), and removes autocorrelation that inflates false positives."
+    },
+    {
+      "choice": "PC-stable with majority/conservative collider rules",
+      "instead_of": "Original order-dependent PC",
+      "why": "The result should not depend on how variables happen to be listed. The conservative rule also makes the method consistent under the weaker adjacency-faithfulness assumption."
+    },
+    {
+      "choice": "CI-based framework",
+      "instead_of": "SCM methods such as LiNGAM",
+      "why": "CI tests allow any functional form and data type and scale to many variables. The price is that some same-time links stay unoriented when there is no non-Gaussianity to exploit. LiNGAM can orient those but suffers under high autocorrelation."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Contemporaneous (instantaneous) causal links",
+      "plain": "A causal effect that happens faster than the data's time step, so cause and effect share the same time stamp.",
+      "intuition": "With daily closing prices, a morning news shock that moves oil and then the rouble by noon shows up as a same-day link, not a one-day lag (general background).",
+      "formula": "X^j_t = f_j(lagged parents, same-time parents, η^j_t)",
+      "in_this_paper": "30% of the simulated links are contemporaneous. Granger causality and PCMCI cannot detect or orient these, which is what PCMCI+ adds."
+    },
+    {
+      "concept": "PC algorithm, skeleton and separating sets",
+      "plain": "The PC algorithm starts from a fully connected graph and deletes an edge whenever it finds some conditioning set (the separating set) that makes the two variables independent. It then orients edges.",
+      "intuition": "Like removing roads from a map when you find that every route between two towns runs through checkpoints you already control.",
+      "in_this_paper": "Used as the main baseline and as the template for PCMCI+'s contemporaneous phase. PCMCI+ changes which conditioning sets are tested."
+    },
+    {
+      "concept": "Colliders, Markov equivalence and CPDAGs",
+      "plain": "In X -> Z <- Y, Z is a collider: X and Y are independent but become dependent once you condition on Z. Colliders can be detected from data, but some graphs imply exactly the same independencies (a Markov equivalence class), so some arrows cannot be oriented. A CPDAG shows the oriented arrows and leaves the rest undirected (o-o).",
+      "intuition": "Talent and luck are independent, but among famous people (condition on fame, the collider) they look negatively related.",
+      "in_this_paper": "Orientation of same-time links relies on colliders. Autocorrelation creates triples X(t-1) -> X(t) - Y(t) that can be oriented, while an isolated pair X(t) - Y(t) would stay o-o."
+    },
+    {
+      "concept": "Effect size as the minimum over conditioning sets",
+      "plain": "In PC-type algorithms a link survives only if it is significant under every conditioning set tested. Its effective strength is therefore the smallest test statistic over all those sets.",
+      "intuition": "A chain is as strong as its weakest link: test enough conditioning sets and one of them will make a real but modest effect look insignificant.",
+      "formula": "effect size = min_S I(X; Y | S)",
+      "in_this_paper": "This explains why PC loses recall under autocorrelation (some set like the cause's own past shrinks the signal) and why PCMCI+ restricts and enlarges conditioning sets to keep the minimum high."
+    },
+    {
+      "concept": "Faithfulness and adjacency faithfulness",
+      "plain": "Faithfulness says every independence in the data reflects the graph, with no accidental cancellations of effects. Adjacency faithfulness is a weaker version that only requires adjacent variables to be dependent.",
+      "intuition": "If a drug's direct benefit is exactly cancelled by a side effect, the data show 'no effect'. Faithfulness rules out such coincidences.",
+      "in_this_paper": "PCMCI+ with the conservative rule is complete under adjacency faithfulness, and with the majority rule under standard faithfulness (Thm. 2)."
+    },
+    {
+      "concept": "GCresPC and LiNGAM baselines",
+      "plain": "GCresPC fits a vector autoregression (Granger) for lagged links, then runs PC on the residuals for same-time links. LiNGAM orients links by exploiting non-Gaussian noise in a linear model.",
+      "intuition": "GCresPC first strips out predictable dynamics and then looks for same-time structure in what is left. LiNGAM uses the 'shape' of the noise to tell cause from effect.",
+      "in_this_paper": "GCresPC has stable but low orientation recall because it ignores lagged links when orienting. LiNGAM gains in the non-Gaussian setup but degrades under strong autocorrelation."
+    }
+  ],
+  "background_business": {
+    "context": "Financial and commodity data are usually sampled daily, weekly or monthly, while information spreads across markets within hours or minutes (general background). Many of the most important causal links between prices, currencies, rates and volatility are therefore contemporaneous in the data. Granger tests and the original PCMCI ignore them, and plain correlation cannot tell which way they run. Commodity series are also strongly autocorrelated: price levels, inventories and spreads are slow-moving. That is exactly the regime where this paper shows the PC algorithm breaks down and PCMCI+ gains. The paper itself is simulation-only and contains no market data, so any market use is the reader's extrapolation. The assumptions of no hidden drivers, stationarity and faithfulness must be checked for each application.",
+    "stakeholders": [
+      {
+        "who": "Cross-asset traders",
+        "use": "Identify which market moves first within the same day or month (e.g. a currency vs a metal price), not just which one leads by a lag, to structure relative-value or hedge trades."
+      },
+      {
+        "who": "Risk managers and stress testers",
+        "use": "Map same-period shock transmission paths among risk factors so scenario shocks are applied to the true drivers rather than to correlated bystanders."
+      },
+      {
+        "who": "Macro and commodity economists",
+        "use": "Replace the arbitrary ordering assumptions used to identify structural VARs (e.g. Cholesky ordering) with a data-driven orientation of contemporaneous links (general background on SVAR identification)."
+      },
+      {
+        "who": "Data science teams",
+        "use": "Use the Tigramite implementation with a strict alpha and ParCorr as a fast, scalable first pass over dozens of monthly indicators."
+      }
+    ],
+    "decisions": [
+      "How to order or restrict contemporaneous effects when building a structural VAR or a scenario model.",
+      "Which indicators to monitor in real time because they drive (not just co-move with) the target within the same period.",
+      "Whether to trust a same-period correlation as a hedging relation or treat it as a shared response to a third factor."
+    ]
+  },
+  "walkthrough": "**Starting point.** PCMCI (Runge et al. 2019) handles lagged links well but assumes no same-time effects. The obvious way to add them is to run the PC algorithm on the time series graph, with every variable at every lag including lag 0. Figure 1 of the paper shows why that goes wrong when series are strongly autocorrelated (coefficients 0.95). At p = 1, PC tests the true link X1(t-1) -> X0(t) given X1(t-2). Conditioning on the cause's own past removes most of its signal, while X0's strong memory keeps the noise high, so the test says 'independent' and the true link is deleted. Because X1(t-1) is now missing, nothing blocks the path from X1(t-2), and a false link X1(t-2) -> X0(t) appears. One false negative becomes a false positive, and the errors cascade.\n\n**Idea 1: handle lags cheaply first.** PCMCI+ runs PCMCI's condition-selection stage on lagged variables only. For each variable it tests each lagged candidate given just the strongest one, two, three... other candidates. There is no search over all subsets, because conditioning on past variables cannot open collider paths. Lemma 1 proves the surviving set always contains the true lagged parents and at most some lagged parents of same-time ancestors. That is enough to block all confounding that runs through the past.\n\n**Idea 2: test same-time links with MCI conditioning.** Now all same-time variables are fully connected and the lagged links from step one are kept. For each adjacent pair, PCMCI+ searches subsets S of same-time neighbours, as PC would. But every test also conditions on the lagged sets of both variables: X(t-tau) independent of Y(t) given S, past of Y, past of X. Why both? A simpler variant (PCMCI+0) conditions only on the past of the second variable, so a same-time pair is tested twice and the weaker test decides. Theorem 4 proves that the symmetric MCI test has a strictly larger effect size whenever each variable has a parent the other lacks. Conditioning on both pasts also removes both autocorrelations. The test then effectively compares the 'news' in each series, which keeps it well calibrated and false positives near alpha.\n\n**Orientation.** Lagged links point forward in time automatically. Same-time links are oriented as in PC. First colliders are found (X -> Z <- Y when Z is not in the separating set), using majority or conservative voting when separating sets disagree. Then rules R1-R3 propagate arrows. Autocorrelation now helps: each autodependency X(t-1) -> X(t) forms a triple with any same-time neighbour of X(t), giving the rules something to work with. An isolated same-time pair would otherwise stay unoriented.\n\n**Guarantees and knobs.** With perfect CI tests, PCMCI+ is sound (correct adjacencies), complete (maximally oriented CPDAG) and independent of variable order. The user chooses alpha_PC (cross-validation or an information criterion), tau_max (at least the longest true lag; too large costs little) and the CI test (ParCorr, GPDC, CMI, discrete tests). For a conservative per-link p-value, take the largest p-value over all tests for that link.",
+  "results_explained": "Figure 2 reports each metric as an inset: the value at the leftmost parameter plus the average change per unit. In the inset order GCresPC, LiNGAM, PC, PCMCI+, lagged adjacency TPR at a = 0 is 77/81/79/78%. As autocorrelation rises, it falls by 11, 7, 33 and 11 points per unit a. PC is the clear loser. Contemporaneous orientation recall starts at 14/39/43/41% and changes by -1/0/-14/+25. PCMCI+ is the only method whose recall improves with autocorrelation, reaching about 70% at high a in the plot while PC drops towards 10%. PCMCI+'s adjacency FPR stays at 0.3-0.4% (alpha = 1%), while LiNGAM's lagged FPR climbs.\n\nScaling with the number of variables N (a = 0.95): PCMCI+ keeps roughly 65-75% contemporaneous recall at every N, while PC and LiNGAM fall from about 45% to 15-20%. This supports the text's 'more than twice' claim for larger N. GCresPC is near zero. A cost appears here: PCMCI+'s orientation precision falls faster with N than the others'. PC's runtime explodes, at +5.75 s per variable with very wide spread, against +0.52 s for PCMCI+.\n\nWith more data (T = 200 to 1000), PCMCI+ gains most in contemporaneous recall (from 47%) and precision (from 76%), while PC still fails to control FPR. A larger tau_max (5 to 40) barely hurts any method at T = 500. In the SM, GCresPC and LiNGAM collapse when N x tau_max is large relative to T. LiNGAM improves under non-Gaussian noise and beats PCMCI+ only at low autocorrelation. The nonlinear GPDC runs show the same PC vs PCMCI+ pattern, with slight FPR inflation at high autocorrelation and much longer runtimes. Overall, the gains come from optimising conditioning sets, not from a new test statistic.",
+  "limitations": [
+    "Assumes causal sufficiency: no unobserved common drivers (author). Extension to latent confounders is left as a next step and realised in LPCMCI.",
+    "Like all CI-based methods, recovers only the Markov equivalence class. Isolated contemporaneous links without autocorrelation or colliders stay unoriented, whereas LiNGAM can orient them under non-Gaussian noise (author).",
+    "Correct false-positive control is shown empirically and argued intuitively, not proven, for the nonlinear high-dimensional case. The effect-size result is proven only for p = 0 and conjectured beyond (author).",
+    "Stationarity, acyclicity within a time step and no measurement error or selection are assumed (author).",
+    "Reviewer: evaluation is entirely on simulated data with fairly sparse graphs (average cross in-degree 1.5) and default N = 5. There is no real-world demonstration, so performance on dense, heavy-tailed financial data is unknown.",
+    "Reviewer: PCMCI+'s contemporaneous orientation precision declines faster with N than the baselines' (Fig. 2B). Its recall advantage comes with some loss of orientation reliability in larger systems.",
+    "Reviewer: the LiNGAM baseline could not be given a significance level (LASSO pruning was used instead), so its FPR comparison is not like-for-like, as the author notes.",
+    "Reviewer: many numerical results are reported only as small ANOVA insets in Fig. 2, and the exact values had to be read from the figure. Some insets do not match the plotted points. In Fig. 2B the PC orientation-precision inset reads 91% with slope -5 per variable, but the plotted PC precision starts near 65% at N = 2 and rises to about 80%. The text ('higher decrease for PCMCI+') agrees with the plot, not the inset. This handbook follows the plotted points and the text."
+  ],
+  "practical_takeaways": [
+    "If your sampling interval is coarse relative to how fast effects propagate (monthly macro or commodity data), use a method that allows contemporaneous links. Lag-only Granger or PCMCI will miss or misattribute them.",
+    "Strong autocorrelation is the main enemy of the PC algorithm. If your series are persistent, prefer PCMCI+ over plain PC or VAR-plus-PC.",
+    "Expect some same-time links to stay undirected (o-o). That is an honest statement of what the data can identify, not a failure.",
+    "Set tau_max at or above the longest plausible lag. Overshooting costs little for PCMCI+, unlike for VAR-based methods.",
+    "Use a strict alpha (e.g. 0.01) when many links are tested, and check the share of conflicting orientations as a warning sign.",
+    "Implementation is available in Tigramite (Python), so practitioners can run it directly rather than coding the algorithm."
+  ],
+  "study_questions": [
+    {
+      "q": "In the Fig. 1 example, how does a single missed lagged link in PC turn into a false positive?",
+      "a": "PC wrongly removes X1(t-1) -> X0(t) when conditioning on X1(t-2). Because X1(t-1) is no longer a candidate condition, the path X1(t-2) -> X1(t-1) -> X0(t) can no longer be blocked, so X1(t-2) -> X0(t) survives as a false link."
+    },
+    {
+      "q": "Why can the lagged phase skip PC's search over all conditioning subsets?",
+      "a": "Conditioning only on past variables cannot open collider paths into Y(t) through same-time children. The only remaining spurious lagged adjacencies come through contemporaneous parents, and the second phase handles those (Lemma 1)."
+    },
+    {
+      "q": "What does PCMCI+ add to a contemporaneous CI test compared with PCMCI+0, and why does it help?",
+      "a": "It conditions on the lagged set of both variables instead of just one. This makes the test symmetric with a provably larger effect size (Thm. 4), and it strips both autocorrelations, which improves calibration."
+    },
+    {
+      "q": "Explain the 'blessing of autocorrelation'.",
+      "a": "Autodependencies create triples X(t-1) -> X(t) - Y(t) whose ends are non-adjacent. Collider tests and rule R1 can use these to orient same-time links that would otherwise stay undirected in the Markov equivalence class."
+    },
+    {
+      "q": "For lagged links, PCMCI+'s effect size is smaller than PCMCI+0's. Why accept that?",
+      "a": "The extra conditioning on the cause's past can only lower lagged effect size, but it removes autocorrelation-driven miscalibration. Trading a little power for well-controlled false positives is the deliberate cost."
+    },
+    {
+      "q": "When might LiNGAM beat PCMCI+?",
+      "a": "When noise is non-Gaussian and autocorrelation is low. LiNGAM can then orient isolated contemporaneous links that CI-based methods leave undirected (SM, Fig. S2)."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "PCMCI+",
+      "definition": "Extension of PCMCI that discovers and orients contemporaneous as well as lagged links."
+    },
+    {
+      "term": "PCMCI+0",
+      "definition": "Simpler variant conditioning only on the lagged set of the effect variable in contemporaneous tests."
+    },
+    {
+      "term": "CPDAG",
+      "definition": "Completed partially directed acyclic graph: represents a Markov equivalence class; o-o marks unorientable links."
+    },
+    {
+      "term": "Separating set (sepset)",
+      "definition": "A conditioning set that renders two variables independent; used to decide colliders."
+    },
+    {
+      "term": "GCresPC",
+      "definition": "Granger-causality VAR for lagged links followed by PC on the residuals for contemporaneous links."
+    },
+    {
+      "term": "LiNGAM",
+      "definition": "Linear Non-Gaussian Acyclic Model: orients links using non-Gaussian noise."
+    },
+    {
+      "term": "TPR / FPR",
+      "definition": "True / false positive rate of detected adjacencies."
+    },
+    {
+      "term": "Majority / conservative rule",
+      "definition": "Ways of handling ambiguous collider decisions when separating sets disagree."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "Builds directly on PCMCI: reuses its PC1 lagged condition selection and MCI idea, adding contemporaneous links."
+    },
+    {
+      "file": "Gerhardus_Runge_2020_LPCMCI.pdf",
+      "relation": "Next step: LPCMCI carries the same effect-size idea to the case with latent confounders, which PCMCI+ assumes away."
+    },
+    {
+      "file": "Saggiaro_2020_Regime-PCMCI.pdf",
+      "relation": "Sibling extension by the same group: regime-dependent causal graphs to relax the stationarity assumption."
+    },
+    {
+      "file": "Runge_etal_2019_SyntheticBenchmarking.pdf",
+      "relation": "The perspective paper that introduced causeme.net, the benchmark platform to which PCMCI+'s results are to be contributed."
+    },
+    {
+      "file": "Butler_2026_TSCasualDiscovery.pdf",
+      "relation": "Review/tutorial of time series causal discovery that places the PCMCI family among constraint-based methods."
+    }
+  ]
+}

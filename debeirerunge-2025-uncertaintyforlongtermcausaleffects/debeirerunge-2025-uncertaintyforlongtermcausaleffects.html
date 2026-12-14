@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uncertainty of long-run causal effects - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Spatiotemporal statistics / causal inference</div>
+  <h1>Uncertainty bounds for long-term causal effects of perturbations in spatiotemporal systems</h1>
+  <div class="by">Kevin Debeire, Andreas Gerhardus, Renée Bichler, Jakob Runge, Veronika Eyring · Environmental Data Science 4, e33 (Cambridge University Press) · 2025 · <a href="https://doi.org/10.1017/eds.2025.10007" style="color:#fff">doi:10.1017/eds.2025.10007</a></div>
+  <div class="tags"><span class="tag m">Causal effect estimation</span><span class="tag m">VAR</span><span class="tag m">PCMCI</span><span class="tag m">PCMCI+</span><span class="tag m">Bootstrap</span><span class="tag m">Monte Carlo simulation</span><span class="tag">Air pollution (NO2)</span><span class="tag">Economic activity</span><span class="tag">Climate modes</span><span class="tag">Spatiotemporal systems</span><span class="tag">Methodological</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Many analyses model a few aggregated variables (climate modes, regional indices, sector aggregates) with a vector autoregression and then ask what a lasting shock does in the long run - but only at the aggregate level. This paper derives explicit formulas for the long-run effect of a sustained external &#x27;forcing&#x27; on every underlying small-scale variable (e.g., each grid cell), together with their asymptotic distributions, so you can put confidence intervals on local effects. In simulations, restricting the model to causal links found by PCMCI (after a Varimax-rotated PCA) gives the most accurate estimates; in a real application, higher industrial value added and household energy spending in Italy both raise satellite-measured NO2 pollution in the Po Valley, with significant effects concentrated in urban areas.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">How can we estimate, with uncertainty bounds, the long-term (equilibrium) effect of a sustained external perturbation on each small-scale variable when the system&#x27;s dynamics are modelled only at the level of aggregated variables?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Simulated models per setting</div><div class="v">250</div><div class=nt>Experiment 1: SAVAR realizations per parameter value (Sec. 3.1.3)</div></div><div class="stat"><div class="l">Best estimation pipeline</div><div class="v">Varimax + PCMCI-CCM</div><div class=nt>Lowest mean absolute error of sensitivity in most sub-experiments (Fig. 2)</div></div><div class="stat"><div class="l">CI coverage at T = 100</div><div class="v">~75% vs 90% target</div><div class=nt>Bootstrap CIs with PCMCI-CCM are too narrow; asymptotic CI closer to 90% (Fig. 5)</div></div><div class="stat"><div class="l">Real data</div><div class="v">88 quarters</div><div class=nt>1996-2017, NO2 satellite columns (0.25° grid) + 2 Italian economic series</div></div><div class="stat"><div class="l">NO2 sensitivity</div><div class="v">0.04 / 0.02</div><div class=nt>Industry value added (VA-EG) / household energy spending (FCE-HWE); bootstrap lower bounds 0.022 / 0.0026</div></div><div class="stat"><div class="l">NO2 variance kept</div><div class="v">~90%</div><div class=nt>First 5 PCA-Varimax components (Sec. 3.3.2)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Two synthetic experiments and one real application. Synthetic data come from the SAVAR model (a VAR on N &#x27;modes&#x27; mapped onto L grid points through weight matrix W), where the true long-run effects are known exactly from the formulas, so estimation error and confidence-interval coverage can be measured. Default: 5 modes on a 20 x 30 grid (L = 600), T = 500, auto-coefficient 0.3, 5 cross-links with lags 1-3, covariant noise strength λ = 0.5, τmax = 3 (Table 2). The real application asks how Italian economic activity affects NO2 pollution over the Po Valley, where a previous study found NO2 fell during economic crises. Satellite NO2 is a spatial field (small-scale variables); the economic series are national aggregates.</p><div class="var"><b>Period</b><span>Real data: 1996-2017 (88 quarters)</span></div><div class="var"><b>Frequency</b><span>Quarterly (monthly NO2 averaged to quarters)</span></div><div class="var"><b>Tropospheric NO2 column</b><span>Harmonized GOME, SCIAMACHY, GOME-2A/2B satellite product (TEMIS), 0.25° x 0.25°, lat 44-46°N, lon 7-14°E; reduced to 5 PCA-Varimax components</span></div><div class="var"><b>VA-EG</b><span>Value added by electricity, gas, steam, water supply and waste management, calendar-adjusted, million EUR (2015 ref.), ISTAT</span></div><div class="var"><b>FCE-HWE</b><span>Household final consumption expenditure on housing, water, electricity, gas and other fuels, ISTAT</span></div><div class="var"><b>Seasonal dummies</b><span>Centered quarterly dummy variables to absorb strong seasonality</span></div><div class="var"><b>Synthetic SAVAR data</b><span>Varying T (50-1000; 100-20000 in Exp. 2), modes (2-15), links (2-20), autocorrelation (0.2-0.8), grid size (300-2400), noise λ (0.01-1.0) - Table 3</span></div><div class="var"><b>Sources</b><span>TEMIS satellite NO2 product (Georgoulias et al., 2019), ISTAT quarterly national accounts, Synthetic SAVAR model (Tibau et al., 2022)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Closed-form formulas for local long-run effects and sensitivity</div><div class="dt">Long-run effects at grid level are Ψ∞ = (I_L − W⁺ΣA(τ)W)⁻¹, and the sensitivity to a forcing pattern b is Ψ∞b (averaged over a region); both depend only on the VAR coefficients and aggregation weights, not on forcing intensity.</div><div class=ev>Evidence: Eqs. 2.3b-2.4b, Appendix A.1</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Estimators are consistent and asymptotically normal</div><div class="dt">Using the delta method on least-squares VAR coefficients, the paper derives the asymptotic covariance of the estimated long-run effects and sensitivity, giving analytic confidence intervals and significance tests per grid point.</div><div class=ev>Evidence: Proposition 2.1, Appendix A.3</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Causal pre-selection beats a full VAR</div><div class="dt">Across 250 simulated systems per setting, Varimax-PCMCI-CCM has the lowest mean absolute error in most sub-experiments; PCMCI-CCM beats plain VAR at every sample size from 100 to 20,000. Errors rise with more modes, links and autocorrelation and fall with longer samples, finer grids and stronger mode-level noise.</div><div class=ev>Evidence: Fig. 2, Fig. 3, Fig. B1</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Short samples make bootstrap intervals overconfident</div><div class="dt">With PCMCI-CCM at T = 100, all four bootstrap 90% intervals contain the truth only about 75% of the time, while the asymptotic interval is close to 90%; at larger T the asymptotic intervals become conservative (coverage above 90%). With plain VAR, coverage is near 90% only for T ≥ 1000.</div><div class=ev>Evidence: Fig. 4, Fig. 5</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Economic activity raises Po Valley NO2, mostly in cities</div><div class="dt">Sensitivity of NO2 to a one-standard-deviation increase is 0.04 for VA-EG and 0.02 for FCE-HWE; bootstrap one-sided 10% lower bounds 0.022 and 0.0026, both above zero. Significant local effects cluster in urban areas; the bootstrap flags more significant cells than the more conservative asymptotic method.</div><div class=ev>Evidence: Fig. 10, Sec. 3.3.3, Table 4</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>Defines two measures of long-term perturbation effects at the small-scale level of an aggregated VAR (SAVAR): the matrix of long-run effects (LREs) and the sensitivity.</li><li>Derives explicit, mutually equivalent formulas for both, extending the classic VAR long-run multiplier (I − ΣA)⁻¹ to grid level via the aggregation weights.</li><li>Derives asymptotic normal distributions of the estimators, enabling fast analytic confidence intervals and grid-point significance maps.</li><li>Benchmarks four estimation pipelines (PCA or Varimax weights x VAR or PCMCI-CCM coefficients) and five interval methods (four bootstraps + asymptotic) on synthetic data with known truth.</li><li>Demonstrates the approach on satellite NO2 and Italian economic data, producing local significance maps, with open code and data.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>When you need local effects but can only model aggregates, map aggregate dynamics back with the weights: Ψ∞ = (I − W⁺ΣA W)⁻¹ generalizes the usual VAR long-run multiplier.</li><li>Prune VAR coefficients to causally supported links (e.g., PCMCI) before computing long-run effects; it reduced errors at every sample size tested.</li><li>In short samples (around 100 observations), standard bootstrap intervals for long-run effects can be overconfident (~75% coverage for nominal 90%); cross-check with the asymptotic interval.</li><li>Report significance maps, not just effect maps - many local effects vanish once uncertainty is accounted for.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Policy and business questions are usually local: which cities&#x27; air gets dirtier when industrial output rises, which region&#x27;s rainfall changes when an ocean mode shifts, which plant or product line is hit by a demand shock. Yet the standard tool - a vector autoregression (VAR) on aggregated variables, with impulse responses and long-run effects - answers only at the aggregate level. Modelling every grid cell directly is impossible (too many highly correlated variables). The SAVAR model bridges the two by mapping a small VAR onto many points through aggregation weights; this paper supplies the missing pieces: formulas for local long-run effects and a way to say how sure we are about them. Without uncertainty bounds, a map of &#x27;effects&#x27; can be mostly noise. The same structure appears whenever an index aggregates many components, e.g., a commodity index or a regional production index (general background).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Vector autoregression (VAR)</h4><p><span class="k">In plain words</span>A model in which each variable today is a linear combination of all variables&#x27; past values plus noise.</p><p><span class="k">Intuition</span>A set of interlinked &#x27;memory&#x27; equations: today&#x27;s state is yesterday&#x27;s state passed through a mixing matrix, plus a new shock.</p><div class="formula">x_t = Σ_{τ=1..τmax} A(τ) x_{t−τ} + ε_t</div><div class="here"><span class="k">In this paper</span>The dynamics are modelled as a VAR on a handful of modes (5 NO2 components + 2 economic series).</div></div><div class="card concept"><h4>Long-run effect (long-run multiplier)</h4><p><span class="k">In plain words</span>If you permanently raise one input, the system eventually settles at a new average level; the long-run effect is the size of that shift per unit of the input.</p><p><span class="k">Intuition</span>Turn up a thermostat and wait: feedbacks add up over time, so the final temperature change can exceed the first-hour change.</p><div class="formula">VAR: Ψ∞ = (I_N − Σ A(τ))⁻¹; SAVAR grid level: Ψ∞ = (I_L − W⁺ Σ A(τ) W)⁻¹</div><div class="here"><span class="k">In this paper</span>The paper&#x27;s main object; entry (i, j) is the equilibrium change at grid point i from a unit forcing at grid point j.</div></div><div class="card concept"><h4>Aggregation weights and the SAVAR model</h4><p><span class="k">In plain words</span>Modes are weighted averages of grid points (x = Wy). SAVAR assumes the dynamics live at the mode level and are spread back to the grid with the pseudo-inverse W⁺, plus local noise.</p><p><span class="k">Intuition</span>Weather systems move as large blobs; each town&#x27;s weather follows its blob plus local quirks.</p><div class="formula">y_t = W⁺ Σ A(τ) W y_{t−τ} + ε_t</div><div class="here"><span class="k">In this paper</span>Lets the authors compute local effects from a small model.</div></div><div class="card concept"><h4>Sensitivity</h4><p><span class="k">In plain words</span>The average equilibrium change across a region of interest per unit of a sustained external forcing with a given spatial pattern.</p><p><span class="k">Intuition</span>Like climate sensitivity: how much the regional average shifts once the system has adjusted to a lasting push.</p><div class="formula">α = (⟨y⟩_after − ⟨y⟩_before) / f = mean over region of Ψ∞ b</div><div class="here"><span class="k">In this paper</span>0.04 for industry value added and 0.02 for household energy spending on Po Valley NO2.</div></div><div class="card concept"><h4>PCA and Varimax rotation</h4><p><span class="k">In plain words</span>PCA finds a few uncorrelated patterns that explain most of the variation in many series. Varimax rotates them so each pattern loads strongly on few locations.</p><p><span class="k">Intuition</span>PCA summarizes a crowd by a few &#x27;average movements&#x27;; Varimax re-groups them into neighbourhoods.</p><div class="here"><span class="k">In this paper</span>Five Varimax components capture close to 90% of NO2 variance; Varimax plus PCMCI-CCM was the most accurate pipeline.</div></div><div class="card concept"><h4>Delta method and asymptotic confidence intervals</h4><p><span class="k">In plain words</span>If estimated coefficients are approximately normal, a smooth function of them (like a long-run effect) is also approximately normal, with variance obtained from the function&#x27;s derivatives.</p><p><span class="k">Intuition</span>Small wobbles in the inputs pass through the formula like a lens; the slope of the formula tells you how much they are magnified.</p><div class="formula">√T(g(β̂) − g(β)) → N(0, ∂g/∂β&#x27; Σ_β̂ ∂g&#x27;/∂β)</div><div class="here"><span class="k">In this paper</span>Gives analytic CIs for every LRE; a 90% CI uses ±1.645 standard deviations.</div></div><div class="card concept"><h4>Residual bootstrap and coverage</h4><p><span class="k">In plain words</span>Re-create many artificial datasets by re-using the model&#x27;s residuals, re-estimate each time, and read the interval from the spread. Coverage is how often a 90% interval actually contains the truth.</p><p><span class="k">Intuition</span>A dress rehearsal of the estimation many times over; coverage checks whether the advertised 90% is honest.</p><div class="here"><span class="k">In this paper</span>Four bootstrap variants tested; at T = 100 with PCMCI-CCM their coverage is about 75%, i.e., overconfident.</div></div><div class="card concept"><h4>PCMCI / PCMCI+ causal discovery</h4><p><span class="k">In plain words</span>Algorithms that find which lagged (PCMCI) or also same-time (PCMCI+) variables are direct causes of each series, using conditional independence tests that account for autocorrelation.</p><p><span class="k">Intuition</span>A filter that removes coefficients that only look important because of common drivers or persistence.</p><div class="here"><span class="k">In this paper</span>Used to zero out non-causal VAR coefficients before computing long-run effects.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>The empirical question - how much does economic activity raise air pollution, and where - matters to regulators, utilities and energy-intensive industries. More broadly, the method applies whenever decisions depend on local responses but data are modelled in aggregate (general background): a miner or trader may model a few demand indices but care about specific regional prices; a risk manager may model sector factors but hold individual assets; an analyst may use a VAR for macro drivers of a commodity index but need effects on individual metals.</p><p>Two lessons carry over directly. First, long-run multipliers from VARs are fragile: small spurious coefficients are amplified by the matrix inverse, so pruning to causally supported links gives more accurate long-run effects. Second, uncertainty bands for long-run effects from short samples (tens of quarters, typical in economics and commodities) can be badly overconfident if computed with standard bootstraps - the paper finds 75% actual coverage for nominal 90% at T = 100. With only 88 quarters in the real application, that warning is directly relevant to quarterly commodity and macro studies.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">E</div><div><b>Environmental regulators and city planners</b><span>Locate where economic activity raises NO2 the most (urban hot spots) to target measures.</span></div></div><div class="stake"><div class="ico">U</div><div><b>Utilities and energy-intensive industry</b><span>Understand the pollution footprint of output in electricity, gas and water supply (VA-EG had the larger sensitivity).</span></div></div><div class="stake"><div class="ico">M</div><div><b>Macro and commodity analysts using VARs</b><span>Compute long-run effects on components of an aggregate and report honest uncertainty; prune non-causal coefficients first.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Treat long-run multipliers from short samples with wide, cross-checked intervals rather than point estimates.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Whether a local long-run effect is distinguishable from zero before acting on it (e.g., regional policy or investment).</li><li>Which estimation pipeline to use for long-run effects: full VAR vs causally pruned model.</li><li>Which confidence interval method to trust in short samples; use both and compare.</li><li>How to allocate pollution-control or hedging effort across locations given mapped sensitivities.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Aggregate the field into modes</h4><p class="what">Reduce the high-dimensional field (e.g., hundreds of NO2 grid cells) to a few modes with PCA, preferably Varimax-rotated, which gives the weight matrix W mapping grid points to modes.</p><p class="why"><b>Why:</b> A VAR on every grid point would have far too many highly correlated variables to estimate. Modes capture the coherent, large-scale behaviour; Varimax makes them regionally confined and easier to interpret.</p><div class="tools"><span class="chip">PCA</span><span class="chip">Varimax rotation</span></div><div class="out"><b>Output →</b> Mode time series and weights W (5 NO2 components, ~90% of variance)</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Prepare the time series</h4><p class="what">Detrend and standardize all series, check stationarity with an augmented Dickey-Fuller test, and add centered seasonal dummies.</p><p class="why"><b>Why:</b> The long-run effect formulas require a stable (stationary) VAR; trends and seasonality would otherwise be mistaken for dynamic links.</p><div class="tools"><span class="chip">Linear detrending</span><span class="chip">ADF test</span><span class="chip">Seasonal dummies</span></div><div class="out"><b>Output →</b> Seven stationary standardized series (5 NO2 modes + 2 economic)</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Discover causal links between modes</h4><p class="what">Run PCMCI (or PCMCI+ when same-quarter effects are plausible) to find each mode&#x27;s causal parents among lagged (and allowed contemporaneous) variables.</p><p class="why"><b>Why:</b> A full VAR estimates every coefficient, including many that are truly zero; their noise propagates into the long-run multiplier. Restricting to causal links reduces this error.</p><div class="tools"><span class="chip">PCMCI</span><span class="chip">PCMCI+</span><span class="chip">Partial correlation test</span><span class="chip">tigramite</span></div><div class="out"><b>Output →</b> Sparse causal graph among modes</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Estimate the coefficients (CCM)</h4><p class="what">Fit ordinary least squares regressions of each mode on its detected parents only, giving the causal coefficient matrix A.</p><p class="why"><b>Why:</b> OLS on the selected parents gives consistent, asymptotically normal coefficients, which the uncertainty formulas require.</p><div class="tools"><span class="chip">OLS</span></div><div class="out"><b>Output →</b> Coefficient matrix A (e.g., Table 4)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Compute long-run effects and sensitivity</h4><p class="what">Plug W and A into Ψ∞ = (I_L − W⁺(ΣA(τ))W)⁻¹ for grid-to-grid long-run effects, and α = Ψ∞b averaged over the region for the sensitivity to a forcing pattern b.</p><p class="why"><b>Why:</b> This translates mode-level dynamics into equilibrium responses at each grid point - the local answer decision makers need.</p><div class="tools"><span class="chip">Eqs. 2.3-2.6</span></div><div class="out"><b>Output →</b> Maps of long-run effects; scalar sensitivities</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Attach uncertainty</h4><p class="what">Build confidence intervals either analytically from the asymptotic normal distribution (delta method) or by bootstrapping residuals and re-estimating; mark grid points whose interval excludes zero.</p><p class="why"><b>Why:</b> A map of point estimates can look meaningful even if mostly noise; intervals and significance separate real local effects from estimation error. Comparing the two methods guards against each one&#x27;s small-sample biases.</p><div class="tools"><span class="chip">Delta method</span><span class="chip">Residual bootstrap</span><span class="chip">Hall&#x27;s percentile interval</span></div><div class="out"><b>Output →</b> Significance maps of local effects (Fig. 10)</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>SAVAR (VAR on modes mapped to grid)</td><td>A VAR on every grid point, or a VAR on aggregates only</td><td>A grid-level VAR is too high-dimensional and collinear; an aggregate-only VAR cannot say anything local. SAVAR keeps estimation small but maps results back to the grid.</td></tr><tr><td>PCMCI-CCM coefficients</td><td>Unrestricted least-squares VAR</td><td>Spurious non-zero coefficients in a full VAR are amplified by the matrix inverse in the long-run formula; causal pre-selection lowered error at every sample size tested (Fig. 3).</td></tr><tr><td>Varimax-rotated PCA</td><td>Plain PCA</td><td>Rotation gives regionally confined, non-orthogonal modes closer to the true localized structure; with PCMCI-CCM it consistently lowered error (Fig. 2).</td></tr><tr><td>Both asymptotic and bootstrap intervals</td><td>A single interval method</td><td>Bootstraps undercover in short samples (about 75% at T = 100) while asymptotic intervals become over-conservative in long ones; reporting both shows how robust a conclusion is. Asymptotic intervals are also much faster.</td></tr><tr><td>Restricting contemporaneous links to economy -&gt; NO2</td><td>Allowing any same-quarter links</td><td>Pollution cannot plausibly drive national value added within the quarter; using this domain knowledge with PCMCI+ avoids misoriented links.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>Setting the scene.</b> Suppose a field of many small-scale variables, such as NO2 in hundreds of satellite grid cells. Modelling each cell with its own autoregression is hopeless: too many variables, all strongly correlated. The common fix is to summarize the field into a few modes (e.g., principal components) and fit a vector autoregression (VAR) to them. Standard VAR tools then give impulse responses and long-run effects - but only for the modes. The paper asks: can we go back to the cells and say how each one responds, with error bars?</p><p><b>The SAVAR model.</b> The authors use the spatially aggregated VAR of Tibau et al. (2022). Modes are weighted averages of grid values, x = Wy. Dynamics happen at the mode level through coefficient matrices A(τ), and are spread back to the grid with the pseudo-inverse W⁺, plus local noise. The key idea is that coherent large-scale behaviour drives the grid; local quirks are noise.</p><p><b>What is a long-run effect?</b> Imagine a forcing switched on at time t0 and held constant, with spatial pattern b (which cells are pushed and how hard). Before t0 the system fluctuates around one average; long after, it settles around a new one. The paper takes time averages of the SAVAR equation before and after, uses stationarity (averages of lagged values equal current averages), and solves. The result is the long-run effect matrix Ψ∞ = (I_L − W⁺ΣA(τ)W)⁻¹, whose entry (i, j) is the equilibrium change at cell i from a unit forcing at cell j. Multiplying by b and averaging over a region gives the sensitivity. This generalizes the textbook VAR long-run multiplier (I − ΣA)⁻¹ by inserting the mapping W. Notably, the forcing intensity drops out: the sensitivity is a property of the system and the forcing pattern.</p><p><b>From formula to uncertainty.</b> In practice A is estimated. If the estimated coefficients are consistent and approximately normal (true for least squares in a stable VAR with known W), the delta method gives an approximately normal distribution for the estimated long-run effects, with a covariance that can be computed from the coefficients&#x27; covariance and the derivative of the formula. That yields an analytic confidence interval for every cell and a significance test. The alternative is the bootstrap: resample residuals (or draw from their covariance), rebuild data, re-estimate, repeat, and read intervals from percentiles (standard or Hall&#x27;s version).</p><p><b>Why causal pre-selection?</b> A full VAR estimates every coefficient. Those that are truly zero come out as small non-zero noise, and the matrix inverse in Ψ∞ can amplify them. PCMCI first identifies which lagged variables are genuine causal parents of each mode, using conditional independence tests that handle autocorrelation; least squares is then run only on those parents (called CCM here). This is a form of model selection grounded in causal discovery.</p><p><b>Testing on synthetic data.</b> Because the truth is known in SAVAR simulations, the authors can score pipelines. Experiment 1 estimates both W and A in four combinations (PCA or Varimax; VAR or PCMCI-CCM), varying one setting at a time over 250 realizations. Experiment 2 fixes W to the truth and checks whether 90% intervals really contain the true sensitivity 90% of the time.</p><p><b>Real application.</b> NO2 over the Po Valley is reduced to five Varimax components; together with two Italian economic series, all are detrended, standardized, checked for stationarity and given seasonal dummies. PCMCI+ allows same-quarter effects, but only from economy to pollution. Long-run effects are computed per cell and tested at a one-sided 10% level with both interval methods.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Which estimator?</b> In Experiment 1, Varimax-PCMCI-CCM has the lowest mean absolute error of the sensitivity in most sub-experiments (Fig. 2), and the same holds for the full long-run effect matrix (Fig. B1). With plain VAR, PCA and Varimax perform about the same, so the gain comes from combining localized modes with causal pruning. The trends are intuitive: more data, finer grids and stronger mode-level noise help; more modes (especially above 7), more cross-links and stronger autocorrelation hurt. In Experiment 2, PCMCI-CCM beats VAR at every sample size from 100 to 20,000, with errors dropping fast below T = 5000 (Fig. 3).</p><p><b>Can we trust the error bars?</b> Interval width alone is misleading, so the authors check coverage. With plain VAR, 90% intervals are about right only for T ≥ 1000; at T = 100 and 500 the residual-resampling bootstraps and the asymptotic interval are too narrow. With PCMCI-CCM, coverage is generally good, but at T = 100 all four bootstraps fall to around 75%, while the asymptotic interval stays near 90%; for larger samples the asymptotic intervals become over-conservative (wider than needed). The authors suggest this is because PCMCI sets many coefficients exactly to zero, which is known to make asymptotic VAR intervals conservative. Their recommendation: compute both and compare. The asymptotic route is also much faster.</p><p><b>What about pollution?</b> Table 4 shows NO2 components respond in the same quarter to industry value added (0.78 and 0.64 on components 1 and 3, t-statistics above 10) and to household energy spending (0.49 and 1.03 on components 4 and 5), with strong seasonal terms. Translated to the grid, the sensitivity of NO2 to a one-standard-deviation increase is 0.04 for VA-EG and 0.02 for FCE-HWE, with bootstrap one-sided lower bounds of 0.022 and 0.0026, both positive. Significant effects cluster over urban areas; a few small negative cells are artefacts of slightly negative component loadings. The bootstrap marks more cells significant than the asymptotic method, matching the synthetic finding that asymptotic intervals are more conservative. With only 88 quarters, both maps should be read as indicative, and the intervals ignore uncertainty in the weights W.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: confidence intervals only reflect uncertainty in the VAR coefficients, not in the estimated aggregation weights W, so real uncertainty is understated when W is estimated (as in the application).</li><li>Authors: assumes all relevant variables are observed (causal sufficiency) and representable as an SAVAR process.</li><li>Authors: post-selection inference - the same 88 quarters were used to select links (PCMCI+) and estimate effects; sample splitting was not possible.</li><li>Authors: no ground truth exists for the real application, so the best interval method there is unresolved.</li><li>Reviewer: the framework is linear and assumes a stable stationary system that reaches a new equilibrium under a constant forcing; regime changes, nonlinear responses or trending forcings are outside its scope.</li><li>Reviewer: the economic series are national aggregates for all of Italy while NO2 is regional; detrending removes long-run co-movement that may itself be the effect of interest.</li><li>Reviewer: synthetic noise is clean Gaussian, which may flatter the bootstraps&#x27; agreement; heavy-tailed data (typical of markets) were not tested.</li><li>Reviewer: effects are in standardized units, making the practical magnitude of &#x27;0.04&#x27; hard to translate into physical NO2 concentrations or euros.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>When you need local effects but can only model aggregates, map aggregate dynamics back with the weights: Ψ∞ = (I − W⁺ΣA W)⁻¹ generalizes the usual VAR long-run multiplier.</li><li>Prune VAR coefficients to causally supported links (e.g., PCMCI) before computing long-run effects; it reduced errors at every sample size tested.</li><li>In short samples (around 100 observations), standard bootstrap intervals for long-run effects can be overconfident (~75% coverage for nominal 90%); cross-check with the asymptotic interval.</li><li>Report significance maps, not just effect maps - many local effects vanish once uncertainty is accounted for.</li><li>Use domain knowledge to restrict implausible contemporaneous directions (e.g., pollution cannot drive national output within a quarter).</li><li>Remember that interval methods here ignore uncertainty in how the aggregates were built; treat bounds as lower limits on true uncertainty.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why does the forcing intensity f not appear in the sensitivity formula?</summary><div><p>The system is linear, so the equilibrium shift is proportional to f; dividing by f in the definition cancels it, leaving a property of the dynamics (A, W) and the forcing pattern b.</p></div></details><details class="qa"><summary>Why might a full VAR give worse long-run effects than PCMCI-CCM even with the same data?</summary><div><p>Truly zero coefficients are estimated as small noisy values; the matrix inverse in the long-run formula sums and amplifies them. Causal pruning sets them exactly to zero.</p></div></details><details class="qa"><summary>What does &#x27;75% empirical coverage&#x27; of a 90% interval mean, and why does it matter?</summary><div><p>Only 75% of intervals contained the true value: the intervals are too narrow, so you would declare effects significant too often.</p></div></details><details class="qa"><summary>Why are the asymptotic intervals wider with PCMCI-CCM at larger samples?</summary><div><p>PCMCI sets many coefficients to zero, creating zero entries in the variance matrix; such degeneracy is known to make asymptotic VAR intervals conservative.</p></div></details><details class="qa"><summary>Which source of uncertainty is missing from the reported confidence intervals?</summary><div><p>Uncertainty in the aggregation weights W (from PCA-Varimax), and also selection uncertainty from choosing links on the same data.</p></div></details><details class="qa"><summary>How could a commodity analyst use this framework?</summary><div><p>E.g., model a few aggregate demand or price factors with a causally pruned VAR, map long-run effects of a sustained shock back to individual markets via factor loadings, and report bootstrap and asymptotic intervals.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>SAVAR</b> - Spatially aggregated vector autoregression: a VAR on modes mapped to grid points through weights W (Tibau et al., 2022).</div><div><b>LRE</b> - Long-run effect: equilibrium change of one small-scale variable per unit sustained forcing of another.</div><div><b>Sensitivity (α)</b> - Regional mean equilibrium response per unit forcing with a given spatial pattern.</div><div><b>CCM (here)</b> - Causal coefficient matrix: OLS coefficients estimated only on PCMCI-selected parents (not convergent cross mapping).</div><div><b>W⁺</b> - Moore-Penrose pseudo-inverse of the weight matrix, mapping modes back to grid points.</div><div><b>VA-EG</b> - Value added by electricity, gas, steam, water supply and waste management (Italy, ISTAT).</div><div><b>FCE-HWE</b> - Household final consumption expenditure on housing, water, electricity, gas and other fuels (Italy, ISTAT).</div><div><b>CI</b> - Confidence interval.</div><div><b>MAE</b> - Mean absolute error between estimated and true sensitivity.</div><div><b>Hall&#x27;s percentile interval</b> - A bootstrap interval that reflects percentiles around the estimate to correct bias.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Introduces PCMCI, used here to prune VAR coefficients before computing long-run effects.</li><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - PCMCI+ is used in the NO2 application to allow same-quarter effects from the economy to pollution.</li><li><a href="../runge-etal-2019-syntheticbenchmarking/runge-etal-2019-syntheticbenchmarking.html">Runge_etal_2019_SyntheticBenchmarking</a> - That Perspective lists uncertainty estimation as an open challenge; this paper addresses it for long-run causal effects, using synthetic ground-truth benchmarking.</li><li><a href="../gerhardus-runge-2020-lpcmci/gerhardus-runge-2020-lpcmci.html">Gerhardus_Runge_2020_LPCMCI</a> - Co-author Gerhardus&#x27;s LPCMCI relaxes the causal sufficiency assumption that this paper names as a limitation.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Same research group; regime-dependent links would violate the stable-VAR assumption used here.</li></ul></div></section>
+<footer><div class="wrap">Source: DebeireRunge_2025_uncertaintyForlongtermcausaleffects.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Uncertainty of long-run causal effects", "children": [{"label": "Question", "children": [{"label": "Local effects of sustained forcing", "note": "Effect on each grid point, not just aggregates."}, {"label": "With uncertainty bounds", "note": "Confidence intervals and significance per point."}]}, {"label": "Data", "children": [{"label": "Synthetic SAVAR systems", "note": "5 modes, 600 grid points, T = 500 default.", "children": [{"label": "Exp. 1: 250 realizations each", "note": "Vary T, modes, links, autocorrelation, grid, noise."}, {"label": "Exp. 2: 100 models", "note": "T from 100 to 20,000; W known."}]}, {"label": "Po Valley NO2 satellite field", "note": "1996-2017, 0.25° grid, quarterly."}, {"label": "Italian economic series", "note": "VA-EG and FCE-HWE from ISTAT, 88 quarters."}]}, {"label": "Methods", "children": [{"label": "SAVAR model", "note": "VAR on modes mapped to grid via weights W."}, {"label": "Long-run effects formula", "note": "Ψ∞ = (I − W⁺ΣA W)⁻¹."}, {"label": "Sensitivity", "note": "Regional mean response per unit forcing."}, {"label": "Delta-method asymptotics", "note": "Normal limit for CIs."}, {"label": "Weights: PCA vs Varimax", "note": "Dimension reduction to modes."}, {"label": "Coefficients: VAR vs PCMCI-CCM", "note": "Full model vs causal links only."}, {"label": "Four bootstrap variants", "note": "Residual or covariance resampling; standard or Hall percentile."}]}, {"label": "Findings", "children": [{"label": "Varimax-PCMCI-CCM most accurate", "note": "Lowest MAE in most settings (Fig. 2)."}, {"label": "Bootstrap undercovers at T = 100", "note": "~75% vs 90% nominal (Fig. 5)."}, {"label": "Asymptotic CIs conservative at large T", "note": "Wider with PCMCI-CCM."}, {"label": "NO2 sensitivity 0.04 and 0.02", "note": "VA-EG and FCE-HWE, significant."}, {"label": "Effects concentrated in cities", "note": "Sparse significance maps (Fig. 10)."}]}, {"label": "Contributions", "children": [{"label": "Grid-level LREs and sensitivity", "note": "New explicit formulas."}, {"label": "Analytic uncertainty", "note": "Asymptotic distributions."}, {"label": "Benchmark of pipelines and CIs", "note": "Synthetic ground truth."}, {"label": "Open code and data", "note": "GitHub repository."}]}, {"label": "Limitations", "children": [{"label": "Weight uncertainty ignored", "note": "CIs cover only VAR coefficients."}, {"label": "No hidden variables allowed", "note": "Causal sufficiency assumed."}, {"label": "Linear, stable, stationary", "note": "Equilibrium after forcing assumed."}, {"label": "Short real sample", "note": "88 quarters; no sample splitting."}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Local effects follow from aggregate dynamics", "note": "Emergent mode-level links drive grid-level response."}, {"label": "Causal sparsity improves estimates", "note": "Removing spurious coefficients reduces error propagation."}, {"label": "Economic activity raises NO2", "note": "Prior evidence from crisis periods."}]}, {"label": "Research design", "children": [{"label": "Analytic derivation", "note": "Equilibrium mean before vs after forcing."}, {"label": "Simulation with known truth", "note": "SAVAR data, one parameter varied at a time."}, {"label": "Coverage study for CIs", "note": "Share of 90% CIs containing the truth."}, {"label": "Illustrative real application", "note": "No ground truth available."}]}, {"label": "Data preparation", "children": [{"label": "Quarterly averaging of NO2", "note": "Match economic data frequency."}, {"label": "Linear detrending and standardization", "note": "All seven series."}, {"label": "ADF stationarity tests", "note": "Before VAR modelling."}, {"label": "Seasonal dummies", "note": "Centered quarterly dummies."}]}, {"label": "Estimation / identification", "children": [{"label": "Estimate weights W", "note": "PCA-Varimax, 5 components ~90% variance."}, {"label": "Find causal parents", "note": "PCMCI (synthetic) / PCMCI+ (real)."}, {"label": "OLS on parents (CCM)", "note": "Coefficient matrix A."}, {"label": "Plug into formulas", "note": "LREs and sensitivity."}, {"label": "Contemporaneous links restricted", "note": "Only economy -> NO2 allowed."}]}, {"label": "Validation & robustness", "children": [{"label": "MAE vs true sensitivity", "note": "250 realizations per setting."}, {"label": "Empirical coverage of CIs", "note": "100 models, T = 100-20,000."}, {"label": "Asymptotic vs bootstrap maps", "note": "Compare significant cells."}, {"label": "Alternative component numbers", "note": "Qualitatively similar results."}]}, {"label": "Inference & interpretation", "children": [{"label": "One-sided 10% significance", "note": "Per grid point."}, {"label": "Use both CI types", "note": "Bootstrap and asymptotic side by side."}, {"label": "Map local effects", "note": "Urban hot spots, small negative artefacts."}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'debeirerunge-2025-uncertaintyforlongtermcausaleffects-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'debeirerunge-2025-uncertaintyforlongtermcausaleffects-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

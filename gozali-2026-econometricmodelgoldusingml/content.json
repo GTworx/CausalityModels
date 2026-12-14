@@ -1,0 +1,689 @@
+{
+ "meta": {
+  "title": "An Econometric Model for Gold: Prediction Using a Machine Learning Algorithm",
+  "short_title": "Gold Price via Econometrics + ML",
+  "authors": [
+   "Lina Gozali",
+   "Benfano Soewito",
+   "Bayu Kharisma"
+  ],
+  "year": 2026,
+  "venue": "2026 22nd IEEE International Colloquium on Signal Processing & Its Applications (CSPA), Kuala Lumpur, pp. 431-436",
+  "doi": "10.1109/CSPA68262.2026.11517624",
+  "source_file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+  "field": "Applied machine learning / commodity economics",
+  "method_tags": [
+   "Machine learning forecasting",
+   "Regression",
+   "Explainable AI",
+   "Forecast evaluation"
+  ],
+  "domain_tags": [
+   "Gold",
+   "Interest rates",
+   "Commodity prices",
+   "Indonesia"
+  ],
+  "paper_type": "Applied ML"
+ },
+ "tldr": "The authors model annual gold prices (1994-2023) from macroeconomic variables (interest rates, inflation, exchange rate, growth) and other commodity prices (silver, tin, nickel, aluminium, crude palm oil). They run 75+ regression and tree-based machine-learning models in a PyCaret-style comparison. A tuned Lasso Least Angle Regression comes out best, with R² = 0.990 and MAPE = 3.16% on the test split. SHAP and coefficient plots point to lending interest rates, silver and tin as the main drivers. With only 30 yearly observations, these headline numbers are best read as an in-sample-like illustration rather than proof of forecasting power.",
+ "research_question": "Can a combined econometric and machine-learning regression framework, using macroeconomic variables and other commodity prices, accurately explain and predict the annual gold price, and which drivers matter most?",
+ "why_it_matters": "Gold is priced by a mix of macro forces (interest rates, the dollar, inflation) and links to other metals and commodities. Investors, central banks and producers want both a forecast and an explanation of *why* the price moves. The paper tries to bridge two traditions: interpretable econometric regressions with diagnostic tests (normality, heteroskedasticity, autocorrelation, multicollinearity), and flexible machine-learning regressors with explainability tools (SHAP). For a learner it is a useful case study in what such a pipeline looks like, and in how small samples, multicollinearity and unclear test design can make very high accuracy numbers misleading. (source: Gozali_2026_EconometricModelGoldUsingML.pdf)",
+ "at_a_glance": [
+  {
+   "label": "Sample",
+   "value": "1994-2023",
+   "note": "30 annual rows x 15 columns (gold_1994-2023.xlsx, Sec. IV-a)"
+  },
+  {
+   "label": "Models compared",
+   "value": "75+ runs",
+   "note": "trees, boosting, linear/robust regressions x 3 feature sets, tuned and untuned (Fig. 5)"
+  },
+  {
+   "label": "Best model",
+   "value": "Lasso LARS (tuned)",
+   "note": "R² = 0.990, MAE = 42.25, MAPE = 3.16% (Fig. 5, Conclusion)"
+  },
+  {
+   "label": "Best tree model",
+   "value": "Gradient Boosting R² = 0.961",
+   "note": "tuned, MAE = 87.73 (Fig. 5)"
+  },
+  {
+   "label": "Train / test split",
+   "value": "80% / 20%",
+   "note": "about 6 test years out of 30 (Sec. III)"
+  },
+  {
+   "label": "Top drivers",
+   "value": "Lending rate, silver, tin",
+   "note": "SHAP (Fig. 7) and coefficients (Fig. 6)"
+  }
+ ],
+ "data": {
+  "description": "A small annual dataset assembled from public sources, combining macroeconomic indicators (apparently Indonesian, given the rupiah exchange rate) and commodity prices. Annual frequency means only 30 observations. That is enough to show long-run co-movement but very little for training dozens of flexible models or holding out a meaningful test set. The research-flow figure (Fig. 1) also lists the Fed rate, interest rate, IHSG (Jakarta Composite Index), commodity prices and inflation as data to collect. IHSG does not appear in the final data structure (Fig. 2). (source: Gozali_2026_EconometricModelGoldUsingML.pdf)",
+  "period": "1994 - 2023",
+  "frequency": "Annual (30 rows)",
+  "variables": [
+   {
+    "name": "gold_price",
+    "detail": "target; long upward trend from about 250-400 in the 1990s to about 1,900 by 2023 (Fig. 4)"
+   },
+   {
+    "name": "fed_rate, lend_int, real_int",
+    "detail": "US Fed rate, lending interest rate (%), real interest rate (%)"
+   },
+   {
+    "name": "inflation, gdp_def, ec_growth",
+    "detail": "inflation rate, GDP deflator, economic growth (%)"
+   },
+   {
+    "name": "exch_rate",
+    "detail": "Rupiah to USD exchange rate"
+   },
+   {
+    "name": "silver ('Perak'), platinum, tin, nickel, aluminum",
+    "detail": "metal prices (normalised names)"
+   },
+   {
+    "name": "cpo",
+    "detail": "crude palm oil price"
+   }
+  ],
+  "sources": [
+   "Publicly available sources (not itemised in the paper)"
+  ]
+ },
+ "key_findings": [
+  {
+   "headline": "Tuned Lasso LARS fits gold prices best",
+   "detail": "After hyperparameter tuning, Lasso Least Angle Regression on all variables reaches R² = 0.98997, MAE = 42.25 and MAPE = 3.16%. Plain Lasso is almost identical (R² = 0.98993).",
+   "evidence": "Fig. 5 rows 71-72; Conclusion"
+  },
+  {
+   "headline": "Tuning lifts Lasso LARS R² from 0.829 to 0.990",
+   "detail": "Untuned Lasso LARS had R² = 0.8287; the tuned version improves R² by about 19.4%. The authors credit regularisation for handling multicollinearity.",
+   "evidence": "Fig. 5 rows 24 vs 71; Conclusion"
+  },
+  {
+   "headline": "Linear regularised models beat tree ensembles here",
+   "detail": "Best tuned tree model: Gradient Boosting, R² = 0.961, MAE = 87.73. Some untuned boosters fail badly (LightGBM R² = -0.046, XGBoost R² = -0.271), and Kernel Ridge reaches R² = -29.9 with PCA features.",
+   "evidence": "Fig. 5"
+  },
+  {
+   "headline": "Residual diagnostics pass, but multicollinearity is severe",
+   "detail": "Jarque-Bera p = 0.125, Shapiro-Wilk p = 0.300, Breusch-Pagan p = 0.506, Durbin-Watson = 2.24, Ljung-Box p = 0.453. VIFs reach 408 (GDP deflator), 376 (lending rate) and 190 (aluminium) in the full set; after random-forest selection the lending rate still has VIF = 10.7.",
+   "evidence": "Sec. IV b-c, Table 1"
+  },
+  {
+   "headline": "Lending rate, silver and tin dominate predictions",
+   "detail": "SHAP ranks the lending interest rate as the most influential feature, followed by silver. CPO and tin have moderate effects, the exchange rate a limited one, and inflation and the Fed rate almost none. The regression coefficients are largest for tin (+544), lending rate (-318) and silver (+302).",
+   "evidence": "Figs. 6-7, equation in Sec. IV-e"
+  }
+ ],
+ "contributions": [
+  "Assembles an annual 1994-2023 dataset linking gold to macro variables and several commodity prices (tin, silver, nickel, aluminium, platinum, CPO), including an emerging-market (rupiah) context.",
+  "Describes a hybrid design in which an econometric regression captures linear structure and machine learning models the residual non-linearities. The results section, however, mainly reports a large model comparison.",
+  "Benchmarks about 75 regressor/feature-selection/tuning combinations (all variables, PCA, feature importance) on one table.",
+  "Combines classical diagnostic tests (normality, heteroskedasticity, autocorrelation, VIF) with SHAP explanations.",
+  "Provides a literature table of 15 recent gold studies and their gaps (Table 2)."
+ ],
+ "paper_mindmap": {
+  "label": "Gold Price via Econometrics + ML",
+  "children": [
+   {
+    "label": "Question",
+    "children": [
+     {
+      "label": "Forecast annual gold price",
+      "note": "Using macro variables and commodity prices."
+     },
+     {
+      "label": "Which drivers matter?",
+      "note": "Interest rates, FX, inflation, other metals, CPO."
+     },
+     {
+      "label": "Econometrics vs machine learning",
+      "note": "Can a hybrid beat traditional methods?"
+     }
+    ]
+   },
+   {
+    "label": "Data",
+    "children": [
+     {
+      "label": "30 annual rows, 1994-2023",
+      "note": "15 columns; gold_1994-2023.xlsx."
+     },
+     {
+      "label": "Macro variables",
+      "note": "Fed rate, lending rate, real rate, inflation, GDP deflator, growth, IDR/USD."
+     },
+     {
+      "label": "Commodity prices",
+      "note": "Silver, platinum, tin, nickel, aluminium, crude palm oil."
+     },
+     {
+      "label": "80/20 train-test split",
+      "note": "Roughly 24 training and 6 test years."
+     }
+    ]
+   },
+   {
+    "label": "Methods",
+    "children": [
+     {
+      "label": "Classical diagnostic tests",
+      "note": "JB, Shapiro-Wilk, Breusch-Pagan, Durbin-Watson, Ljung-Box, VIF."
+     },
+     {
+      "label": "Econometric regression equation",
+      "note": "Linear model with 11 regressors."
+     },
+     {
+      "label": "75+ ML regressors compared",
+      "note": "Linear, robust, Bayesian, trees, boosting."
+     },
+     {
+      "label": "Three feature sets",
+      "note": "All variables, PCA, random-forest importance."
+     },
+     {
+      "label": "Hyperparameter tuning + K-fold",
+      "note": "Tuned subset of models; K-fold CV mentioned."
+     },
+     {
+      "label": "SHAP explanations",
+      "note": "Direction and size of each feature's effect."
+     }
+    ]
+   },
+   {
+    "label": "Findings",
+    "children": [
+     {
+      "label": "Lasso LARS R² 0.990",
+      "note": "MAPE 3.16%, MAE 42.25 (tuned)."
+     },
+     {
+      "label": "Gradient Boosting R² 0.961",
+      "note": "Best tree-based model (tuned)."
+     },
+     {
+      "label": "Tuning gain about 19%",
+      "note": "Lasso LARS R² 0.829 -> 0.990."
+     },
+     {
+      "label": "Lending rate most influential",
+      "note": "SHAP top feature; silver second."
+     },
+     {
+      "label": "Severe multicollinearity",
+      "note": "VIF up to 408 (GDP deflator)."
+     }
+    ]
+   },
+   {
+    "label": "Contributions",
+    "children": [
+     {
+      "label": "Gold-macro-commodity dataset",
+      "note": "Includes emerging-market context."
+     },
+     {
+      "label": "Large model benchmark",
+      "note": "Single table of 75+ runs."
+     },
+     {
+      "label": "Diagnostics plus SHAP",
+      "note": "Interpretability alongside accuracy."
+     }
+    ]
+   },
+   {
+    "label": "Limitations",
+    "children": [
+     {
+      "label": "Tiny sample",
+      "note": "30 annual points; about 6 test years."
+     },
+     {
+      "label": "No formal forecast test",
+      "note": "No DM/GW test or naive benchmark."
+     },
+     {
+      "label": "Hybrid step not shown",
+      "note": "Residual-learning stage not reported."
+     },
+     {
+      "label": "Sign inconsistencies",
+      "note": "Lending-rate sign differs between SHAP and coefficients."
+     }
+    ]
+   }
+  ]
+ },
+ "methodology_mindmap": {
+  "label": "Methodology",
+  "children": [
+   {
+    "label": "Hypotheses",
+    "children": [
+     {
+      "label": "Macro drivers move gold",
+      "note": "Interest rates, FX, inflation, growth."
+     },
+     {
+      "label": "Commodity interlinkages",
+      "note": "Silver, tin, nickel, CPO co-move with gold."
+     },
+     {
+      "label": "Hybrid beats single method",
+      "note": "Econometrics + ML more accurate."
+     }
+    ]
+   },
+   {
+    "label": "Research design",
+    "children": [
+     {
+      "label": "Research-flow chart (Fig. 1)",
+      "note": "Literature -> data -> classic tests -> econometrics -> validation."
+     },
+     {
+      "label": "Hybrid residual concept",
+      "note": "ML learns econometric residuals (Sec. III)."
+     },
+     {
+      "label": "Model horse race",
+      "note": "PyCaret-style comparison table (Fig. 5)."
+     }
+    ]
+   },
+   {
+    "label": "Data preparation",
+    "children": [
+     {
+      "label": "Annual series 1994-2023",
+      "note": "Public sources; names normalised."
+     },
+     {
+      "label": "80/20 split",
+      "note": "Training set also used for tuning."
+     },
+     {
+      "label": "Feature selection variants",
+      "children": [
+       {
+        "label": "All variables",
+        "note": "Full 13 predictors."
+       },
+       {
+        "label": "PCA components",
+        "note": "Compresses collinear inputs."
+       },
+       {
+        "label": "Random-forest importance",
+        "note": "Keeps 7 variables (Table 1)."
+       }
+      ]
+     },
+     {
+      "label": "Multicollinearity handling",
+      "note": "Lasso regularisation; VIF check."
+     }
+    ]
+   },
+   {
+    "label": "Estimation / identification",
+    "children": [
+     {
+      "label": "OLS-type econometric equation",
+      "note": "Intercept 1007.6; tin +544, lending rate -318."
+     },
+     {
+      "label": "Regularised linear models",
+      "note": "Lasso, Lasso LARS, Elastic Net, Ridge, ARD."
+     },
+     {
+      "label": "Robust regressors",
+      "note": "Huber, RANSAC, Theil-Sen."
+     },
+     {
+      "label": "Tree ensembles",
+      "note": "Random forest, AdaBoost, GBR, XGBoost, LightGBM, CatBoost."
+     },
+     {
+      "label": "Hyperparameter tuning",
+      "note": "Improves top models; K-fold CV."
+     }
+    ]
+   },
+   {
+    "label": "Validation & robustness",
+    "children": [
+     {
+      "label": "Error metrics",
+      "note": "R², MAE, MSE, RMSE, MAPE."
+     },
+     {
+      "label": "Residual normality",
+      "note": "JB p = 0.125; SW p = 0.300."
+     },
+     {
+      "label": "Heteroskedasticity / autocorrelation",
+      "note": "BP p = 0.506; DW = 2.24; LB p = 0.453."
+     },
+     {
+      "label": "Variance inflation factors",
+      "note": "Up to 408 in full set."
+     }
+    ]
+   },
+   {
+    "label": "Inference & interpretation",
+    "children": [
+     {
+      "label": "SHAP summary plot",
+      "note": "Lending rate, silver dominate (Fig. 7)."
+     },
+     {
+      "label": "Coefficient bar chart",
+      "note": "Tin, lending rate, silver largest (Fig. 6)."
+     },
+     {
+      "label": "Safe-haven narrative",
+      "note": "Gold rises after 2008 and 2020 crises."
+     }
+    ]
+   }
+  ]
+ },
+ "approach_pipeline": [
+  {
+   "title": "Assemble the annual dataset",
+   "what": "Collect yearly gold prices for 1994-2023 with 13 candidate drivers: interest rates, inflation, GDP deflator, growth, IDR/USD, and silver, platinum, tin, nickel, aluminium and CPO prices.",
+   "why": "Gold responds both to the cost of holding a non-yielding asset (interest rates, inflation, currency) and to its links with other commodities. Leaving out either block would hide part of the story.",
+   "tools": [
+    "Excel dataset",
+    "Python/pandas"
+   ],
+   "output": "30 x 15 table (Fig. 2)"
+  },
+  {
+   "title": "Split into training and test sets",
+   "what": "Use 80% of the years to train and tune the models and keep 20% to test them.",
+   "why": "Accuracy must be judged on data the model has not seen; otherwise flexible models simply memorise. With 30 years, the test set has only about 6 points, so test metrics are very noisy.",
+   "tools": [
+    "80/20 split",
+    "K-fold cross-validation"
+   ],
+   "output": "About 24 training and 6 test years"
+  },
+  {
+   "title": "Run classical regression diagnostics",
+   "what": "Check residual normality (Jarque-Bera, Shapiro-Wilk, Q-Q plot), heteroskedasticity (Breusch-Pagan), autocorrelation (Durbin-Watson, Ljung-Box) and multicollinearity (VIF).",
+   "why": "OLS standard errors and t-tests assume these properties. Severe multicollinearity makes individual coefficients unstable and their signs unreliable.",
+   "tools": [
+    "JB",
+    "Shapiro-Wilk",
+    "Breusch-Pagan",
+    "DW",
+    "Ljung-Box",
+    "VIF"
+   ],
+   "output": "Residuals pass; VIFs up to 408 flag severe collinearity"
+  },
+  {
+   "title": "Estimate the econometric equation",
+   "what": "Fit a linear regression of gold price on 11 drivers, e.g. y = 1007.6 + 544.1·tin - 317.7·lend_int + 302.2·silver + 205.4·fed_rate + ...",
+   "why": "A linear equation is transparent: each coefficient says how much gold moves per unit change of a driver. Per the design, its residuals are what the ML stage should improve on.",
+   "tools": [
+    "OLS / linear regression"
+   ],
+   "output": "Econometric equation (Sec. IV-e, Fig. 6)"
+  },
+  {
+   "title": "Compare many ML regressors and feature sets",
+   "what": "Train linear, regularised, robust and tree-based models on three input sets (all variables, PCA components, random-forest-selected features) and rank them by R², MAE, MSE, RMSE and MAPE.",
+   "why": "No single algorithm is best for every dataset. A broad comparison shows whether non-linear models add anything over regularised linear ones.",
+   "tools": [
+    "Lasso / LARS",
+    "Huber",
+    "Gradient Boosting",
+    "Random Forest",
+    "XGBoost",
+    "PCA"
+   ],
+   "output": "Results table of 75+ runs (Fig. 5)"
+  },
+  {
+   "title": "Tune the most promising models",
+   "what": "Search hyperparameters (e.g. the Lasso penalty) for the top candidates and validate with K-fold cross-validation.",
+   "why": "Default settings can badly under- or over-fit. The Lasso penalty controls how strongly collinear predictors are shrunk or removed.",
+   "tools": [
+    "Hyperparameter search",
+    "K-fold CV"
+   ],
+   "output": "Tuned Lasso LARS: R² 0.990, MAPE 3.16%"
+  },
+  {
+   "title": "Explain the model with SHAP",
+   "what": "Compute SHAP values to see how much each driver pushes each predicted gold price up or down.",
+   "why": "Investors and policymakers need to know which drivers matter and in which direction, not only how accurate the model is.",
+   "tools": [
+    "SHAP"
+   ],
+   "output": "Lending rate and silver dominate; inflation and Fed rate negligible (Fig. 7)"
+  }
+ ],
+ "method_choices": [
+  {
+   "choice": "Lasso / Lasso LARS regularisation",
+   "instead_of": "Plain OLS with all regressors",
+   "why": "With VIFs in the hundreds, OLS coefficients are unstable. Lasso shrinks coefficients and can set some to zero, selecting features automatically and reducing over-fitting. LARS is an efficient algorithm for computing the Lasso path."
+  },
+  {
+   "choice": "Broad AutoML-style model comparison",
+   "instead_of": "A single pre-chosen model",
+   "why": "It reveals that, on this small annual dataset, regularised linear models beat complex tree ensembles, which tend to over-fit or fail with so few observations."
+  },
+  {
+   "choice": "Three feature-selection routes (all, PCA, RF importance)",
+   "instead_of": "One fixed input set",
+   "why": "It tests whether compressing collinear inputs (PCA) or keeping only important ones helps. In Fig. 5, PCA inputs generally performed worse."
+  },
+  {
+   "choice": "SHAP explanations",
+   "instead_of": "Relying only on coefficients or feature-importance ranks",
+   "why": "SHAP gives each feature's contribution and direction for each prediction, and it works for both linear and tree models."
+  }
+ ],
+ "background_technical": [
+  {
+   "concept": "Multiple linear regression",
+   "plain": "Explains a target (gold price) as a weighted sum of drivers plus an error term. Each weight (coefficient) is the change in the target for a one-unit change in that driver, holding the others fixed.",
+   "intuition": "Like a recipe card: price = base + 544 per unit of tin - 318 per point of lending rate + ...",
+   "formula": "Y = β0 + β1·X1 + ... + βn·Xn + ε",
+   "in_this_paper": "The 'econometric model' is such an equation with 11 drivers (Sec. IV-e); Lasso LARS is a regularised version of it."
+  },
+  {
+   "concept": "Multicollinearity and VIF",
+   "plain": "When predictors move together (e.g. lending rate and GDP deflator), the regression cannot tell their effects apart. Coefficients become unstable and can even flip sign. The variance inflation factor (VIF) measures this; values above 10 are a common warning sign.",
+   "intuition": "Two people always push a car together; you cannot tell who pushed harder.",
+   "formula": "VIF_j = 1 / (1 - R_j²), where R_j² comes from regressing X_j on the other predictors",
+   "in_this_paper": "VIFs reach 408 (GDP deflator), 376 (lending rate) and 190 (aluminium) in the full set. This is the main reason to treat individual coefficient signs with caution."
+  },
+  {
+   "concept": "Lasso and Least Angle Regression (LARS)",
+   "plain": "Lasso adds a penalty on the absolute size of coefficients, shrinking weak ones to exactly zero. LARS is a fast algorithm for tracing Lasso solutions as the penalty changes.",
+   "intuition": "A budget on total coefficient size forces the model to spend it only on the most useful predictors.",
+   "formula": "min Σ(y - Xβ)² + λ·Σ|β_j|",
+   "in_this_paper": "Tuned Lasso LARS is the winning model (R² = 0.990, MAPE = 3.16%)."
+  },
+  {
+   "concept": "Tree ensembles (random forest, gradient boosting)",
+   "plain": "Many decision trees combined. A random forest averages trees grown on resampled data; gradient boosting adds trees one at a time, each fixing the previous errors.",
+   "intuition": "Asking many rule-of-thumb experts and combining their answers.",
+   "formula": "ŷ = Σ_k η·tree_k(x)  (boosting)",
+   "in_this_paper": "The best tuned tree model (Gradient Boosting, R² = 0.961) loses to Lasso. With 24 training points, trees have little data to split on."
+  },
+  {
+   "concept": "Accuracy metrics: R², MAE, RMSE, MAPE",
+   "plain": "R² is the share of variance explained. MAE is the average absolute error. RMSE is the square root of the average squared error and penalises big misses. MAPE is the average percentage error.",
+   "intuition": "MAPE 3.16% means predictions are off by about 3% of the gold price on average.",
+   "formula": "MAPE = (100/n)·Σ|y - ŷ|/|y|;  R² = 1 - Σ(y-ŷ)²/Σ(y-ȳ)²",
+   "in_this_paper": "Used to rank all models (Fig. 5). Note that R² on a trending series is easy to make high, and with about 6 test points each metric rests on very few errors."
+  },
+  {
+   "concept": "Regression diagnostic tests",
+   "plain": "Checks of OLS assumptions: normal residuals (Jarque-Bera, Shapiro-Wilk), constant variance (Breusch-Pagan) and no autocorrelation (Durbin-Watson about 2, Ljung-Box). A p-value above 0.05 means the assumption is not rejected.",
+   "intuition": "A health check before trusting the regression's t-statistics.",
+   "formula": "DW = Σ(e_t - e_{t-1})² / Σe_t²  (≈ 2 means no first-order autocorrelation)",
+   "in_this_paper": "All pass (e.g. BP p = 0.506, DW = 2.24), but with 30 observations these tests have low power to detect problems."
+  },
+  {
+   "concept": "SHAP values",
+   "plain": "A method from game theory that splits each prediction into contributions from each feature, so they add up to the prediction minus the average prediction.",
+   "intuition": "Fairly sharing a team bonus according to how much each player's presence changes the result.",
+   "formula": "ŷ(x) = E[ŷ] + Σ_j φ_j(x)",
+   "in_this_paper": "Fig. 7 ranks the lending rate first and silver second. Inflation and the Fed rate contribute almost nothing."
+  },
+  {
+   "concept": "Spurious regression with trending series",
+   "plain": "Two series that both trend over time can show a high R² even with no real relationship. Econometricians test for unit roots and cointegration, or model changes rather than levels.",
+   "intuition": "Ice-cream sales and the number of smartphones both grew over 20 years; that does not make one cause the other.",
+   "formula": "Check: ADF test on levels; regress Δy on Δx or test cointegration",
+   "in_this_paper": "(general background) The paper regresses price levels without unit-root or cointegration tests, so part of the R² = 0.99 may come from shared trends."
+  }
+ ],
+ "background_business": {
+  "context": "Gold is held by central banks, investors and jewellery and industrial users. Its price is usually linked to real interest rates (the opportunity cost of holding a non-yielding asset), the US dollar, inflation expectations and risk aversion (general background). In emerging markets such as Indonesia, gold is also a popular household store of value, and local interest and exchange rates shape demand in local currency (general background). This paper adds links to other commodities - silver, tin, nickel, aluminium and crude palm oil, which matter for Indonesia's resource economy - and reports that lending rates, silver and tin are the strongest drivers in its model. For business users the realistic value is a structured view of which variables co-move with gold over the long run. It is not a trading-grade forecast: the data are annual and the test set is about 6 years.",
+  "stakeholders": [
+   {
+    "who": "Gold investors and wealth managers",
+    "use": "Use the driver ranking (lending rate, silver, tin) as a checklist of variables to monitor for long-horizon allocation, not as a timing signal."
+   },
+   {
+    "who": "Miners and producers (gold, tin, nickel)",
+    "use": "Understand long-run co-movement between gold and base/industrial metals when planning budgets and hedges."
+   },
+   {
+    "who": "Central banks and policymakers in emerging markets",
+    "use": "See how domestic lending rates and the exchange rate relate to gold prices, which matter for reserve and inflation policy."
+   },
+   {
+    "who": "Risk managers and model validators",
+    "use": "Treat the paper as a cautionary example: check sample size, test design, multicollinearity and benchmarks before accepting R² of 0.99."
+   }
+  ],
+  "decisions": [
+   "Which macro and commodity indicators to include in a gold-monitoring dashboard.",
+   "Whether a simple regularised linear model is enough for long-horizon gold scenario analysis (here it beat complex ML).",
+   "How much weight to give model-based gold forecasts in annual budgeting, given small-sample uncertainty.",
+   "Whether to invest in higher-frequency (monthly/daily) data and formal out-of-sample testing before operational use."
+  ]
+ },
+ "walkthrough": "**1. The idea: let econometrics and machine learning work together.** Traditional econometric models are transparent, but they assume linear relationships and can miss sudden jumps. Machine-learning models capture non-linear patterns but are harder to interpret. The authors propose a sequential hybrid (Sec. III): first fit an econometric regression that captures theory-based linear links, then let machine learning model what is left (the residuals). The results section mainly reports a large comparison of regression and ML models plus an explanation step, and does not show the residual stage separately.\n\n**2. Data and split.** The dataset has 30 annual observations (1994-2023) of the gold price and 13 drivers: interest rates (Fed rate, lending rate, real rate), inflation and GDP deflator, growth, the rupiah-dollar rate, and silver, platinum, tin, nickel, aluminium and CPO prices. It is split 80/20, so about 24 years are used to train and tune and about 6 to test. *Why it matters:* every reported accuracy number on the test set comes from roughly six predictions, so one lucky or unlucky year can move MAPE a lot.\n\n**3. Diagnostic tests.** Before trusting a regression, econometricians check its assumptions. Residuals look normal (Jarque-Bera p = 0.125, Shapiro-Wilk p = 0.300). Variance looks constant (Breusch-Pagan p = 0.506). There is no first-order autocorrelation (Durbin-Watson = 2.24, Ljung-Box p = 0.453). The serious problem is **multicollinearity**: in the full set, VIFs reach 408 for the GDP deflator and 376 for the lending rate. When predictors move together, the model can trade one off against another, and individual coefficients - including their signs - become unreliable. This motivates Lasso.\n\n**4. The econometric equation.** The fitted linear model is y = 1007.62 + 544.06·tin - 317.74·lend_int + 302.18·silver + 205.42·fed_rate + 136.21·cpo + 126.40·real_int - 123.06·nickel - 64.81·ec_growth - 55.57·exch_rate + 22.90·inflation - 6.14·aluminium. The coefficients are in raw units, so their sizes are not directly comparable across variables with different scales.\n\n**5. The model horse race.** Using a PyCaret-style library, the authors train dozens of regressors - linear (OLS, Ridge, Lasso, Lasso LARS, Elastic Net, Bayesian Ridge, ARD), robust (Huber, RANSAC, Theil-Sen) and tree ensembles (Random Forest, Extra Trees, AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost). Each is tried on three input sets: all variables, PCA components, or variables picked by random-forest importance. Fig. 5 lists 75+ runs with R², MAE, MAPE, MSE and RMSE, flagged as tuned/untuned and linear/non-linear.\n\n**6. Tuning.** The best candidates get hyperparameter tuning, validated with K-fold cross-validation. For Lasso, the key hyperparameter is the penalty λ, which sets how hard coefficients are shrunk toward zero. Tuned Lasso LARS improves from R² = 0.829 to 0.990.\n\n**7. Explanation.** SHAP values decompose each prediction into contributions from each driver. They show the lending rate as most influential, then silver, with CPO and tin moderate and inflation and the Fed rate negligible.",
+ "results_explained": "**Headline.** Tuned Lasso LARS reaches R² = 0.990, MAE = 42.25 (price units, roughly USD/oz given the scale of Fig. 4) and MAPE = 3.16%. Plain Lasso is practically identical (R² = 0.9899, MAE = 42.18). Tuned ARD (0.983) and Huber (0.977) follow. The best tuned tree model is Gradient Boosting (R² = 0.961, MAE = 87.73). Untuned LightGBM and XGBoost have negative R², i.e. worse than predicting the average. *Interpretation:* with about 24 training points and strongly trending, collinear inputs, a shrunken linear model generalises better than trees, which need many observations to learn splits.\n\n**What the 0.99 does and does not mean.** Gold rose from about 250-400 to about 1,900 over the sample, and many drivers (other metal prices, deflator) trend too. On trending levels, a high R² is easy to achieve and is not evidence of forecasting skill. Accuracy on about 6 test years cannot separate a good model from a lucky one. The paper does not test against a naive benchmark (e.g. last year's price) or apply a predictive-ability test. MAPE is also reported inconsistently: as fractions for untuned models (e.g. 0.1490) and as percentages for tuned ones (3.16).\n\n**Drivers.** The SHAP text says higher lending rates *raise* predicted gold and that silver acts *inversely*. Yet the regression equation gives the lending rate a negative coefficient (-317.7) and silver a positive one (+302.2). Such sign conflicts are typical under VIFs in the hundreds, so the driver story should be read as 'these variables carry signal' rather than as reliable causal directions.",
+ "limitations": [
+  "Authors: methodological fragmentation in the literature (different data frequencies, samples, metrics) limits comparability; ML models lack interpretability; long-horizon/climate risks and emerging-market contexts are under-studied (Sec. IV Research Limitation, Table 2).",
+  "Reviewer: only 30 annual observations; an 80/20 split leaves about 6 test points, so R², MAE and MAPE are extremely noisy and ranking 75 models on them invites selection by luck (multiple-testing / data-snooping risk).",
+  "Reviewer: no naive benchmark (random walk / last year's price) and no Diebold-Mariano or Giacomini-White test, so 'better than traditional methods' is not statistically established.",
+  "Reviewer: price levels are regressed on trending variables without unit-root or cointegration tests - risk of spurious R².",
+  "Reviewer: the split is not described as chronological, and contemporaneous (same-year) drivers are used. The model therefore explains rather than forecasts unless future drivers are known.",
+  "Reviewer: the hybrid residual-learning stage described in Sec. III is not shown in the results. The Lasso LARS winner is a standard regularised linear model.",
+  "Reviewer: sign inconsistencies between coefficients (lending rate -317.7, silver +302.2) and the SHAP narrative (lending rate positive, silver inverse) - consistent with severe multicollinearity.",
+  "Reviewer: data sources are not itemised ('publicly available sources'), which limits reproducibility; the IHSG index appears in Fig. 1 but not in the dataset."
+ ],
+ "practical_takeaways": [
+  "With small, trending, collinear macro datasets, start with regularised linear models (Lasso / Elastic Net); complex ensembles rarely help.",
+  "Check VIFs before interpreting coefficients or SHAP directions. With VIFs in the hundreds, signs can flip.",
+  "Always compare against a naive benchmark and use a time-ordered out-of-sample design with enough test points; add a DM/GW test before claiming superiority.",
+  "Treat R² on price levels with suspicion: model returns or changes, or test for cointegration.",
+  "Monitor lending/real interest rates and silver alongside gold - they carry the most signal in this dataset - but validate on higher-frequency data before using them for decisions."
+ ],
+ "study_questions": [
+  {
+   "q": "Why might Lasso beat gradient boosting on this dataset?",
+   "a": "With about 24 training points, trees cannot learn reliable splits and over-fit. Lasso's penalty handles collinearity and keeps a simple linear structure that suits long-run trends."
+  },
+  {
+   "q": "The lending rate has a coefficient of -317.7 but SHAP says higher lending rates raise predicted gold. How can both be shown?",
+   "a": "They may come from different models, and with VIFs above 300 the effect of the lending rate is entangled with correlated variables (GDP deflator, real rate). Individual signs are therefore unstable and should not be read causally."
+  },
+  {
+   "q": "What does a MAPE of 3.16% on a 20% test split of 30 annual observations really tell you?",
+   "a": "The average percentage error over about 6 predictions. It is a very noisy estimate, and picking the best of 75 models on it overstates true accuracy."
+  },
+  {
+   "q": "How would you redesign the evaluation to make the forecasting claim credible?",
+   "a": "Use monthly data, a chronological rolling-origin split, lagged drivers, a random-walk benchmark and a DM/Giacomini-White test, and report results for the pre-chosen model rather than the best of many."
+  },
+  {
+   "q": "Why is a high R² on gold price levels not strong evidence?",
+   "a": "Gold and many drivers trend upward; regressions of trending levels can produce a high R² spuriously unless the series are cointegrated."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "LARS",
+   "definition": "Least Angle Regression: an efficient algorithm for computing Lasso solutions."
+  },
+  {
+   "term": "Lasso",
+   "definition": "Least Absolute Shrinkage and Selection Operator: regression with an L1 penalty."
+  },
+  {
+   "term": "ARD",
+   "definition": "Automatic Relevance Determination: Bayesian regression that learns a separate shrinkage for each feature."
+  },
+  {
+   "term": "VIF",
+   "definition": "Variance Inflation Factor: a measure of multicollinearity (above 10 is a common warning)."
+  },
+  {
+   "term": "SHAP",
+   "definition": "SHapley Additive exPlanations: feature-contribution decomposition of predictions."
+  },
+  {
+   "term": "MAPE",
+   "definition": "Mean Absolute Percentage Error."
+  },
+  {
+   "term": "CPO",
+   "definition": "Crude palm oil."
+  },
+  {
+   "term": "IHSG",
+   "definition": "Indeks Harga Saham Gabungan: the Jakarta Composite stock index."
+  },
+  {
+   "term": "Perak",
+   "definition": "Indonesian for silver (variable name in the SHAP plot)."
+  }
+ ],
+ "related_in_collection": [
+  {
+   "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+   "relation": "Provides the formal test of predictive ability that this paper's model ranking lacks."
+  },
+  {
+   "file": "Luo_2026_forecasting.pdf",
+   "relation": "Same theme - commodity price forecasting with many macro/market drivers and SHAP-style importance - but with deep learning on monthly coal data."
+  },
+  {
+   "file": "Andreani_2025_TVGC_gold.pdf",
+   "relation": "TVP-VAR-SV and time-varying Granger causality between gold and the Euro-area long-term real interest rate under geopolitical shocks - a dynamic, causal view of the interest-rate driver this paper ranks first."
+  },
+  {
+   "file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+   "relation": "Long-run relationship and causality between the USD gold price and the AUD/USD exchange rate (weekly 1996-2014) - a properly time-series treatment of the gold-exchange-rate link that this paper finds weak."
+  },
+  {
+   "file": "Qin_2020_ShouldGoldBeStored.pdf",
+   "relation": "Causality between geopolitical risk and the gold price - context for the safe-haven narrative this paper invokes for the 2008 and 2020 price jumps."
+  }
+ ]
+}

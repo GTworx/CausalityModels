@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal graph of Chinese steel prices - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Commodity price econometrics</div>
+  <h1>Contemporaneous causality among price indices of ten major steel products</h1>
+  <div class="by">Bingzi Jin, Xiaojie Xu · Ironmaking &amp; Steelmaking, 51(6), 515-526 · 2024 · <a href="https://doi.org/10.1177/03019233241249361" style="color:#fff">doi:10.1177/03019233241249361</a></div>
+  <div class="tags"><span class="tag m">VECM</span><span class="tag m">Cointegration</span><span class="tag m">Constraint-based causal discovery</span><span class="tag m">Functional causal models</span><span class="tag m">Impulse response analysis</span><span class="tag">Steel</span><span class="tag">China</span><span class="tag">Price transmission</span><span class="tag">Empirical</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Using 2425 daily observations (July 2011 - April 2021) of Chinese price indices for 10 steel products, the authors fit a cointegrated VECM and then learn a causal graph of same-day price shocks. The PC algorithm cannot produce an acyclic graph, so they use LiNGAM, which exploits the non-normal residuals. Impulse responses built on that graph show that plate, seamless tube and narrow (thin) strip prices have the largest effects on the other products.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">What are the contemporaneous (same-day) causal relationships among the price indices of 10 major Chinese steel products, and which products dominate price adjustment after shocks?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Products</div><div class="v">10</div><div class=nt>rebar, wire, plate, HRC, CRP, galvannealed, seamless &amp; welded tube, section, narrow strip</div></div><div class="stat"><div class="l">Sample</div><div class="v">2425 daily obs</div><div class=nt>20 Jul 2011 - 15 Apr 2021; index base July 2000 = 100</div></div><div class="stat"><div class="l">Cointegration rank</div><div class="v">r = 4</div><div class=nt>Trace test, r &lt;= 4: 92.1 vs 95.5 critical value, p = 0.085 (Table 2)</div></div><div class="stat"><div class="l">VAR lag</div><div class="v">4</div><div class=nt>AIC, BIC and Hannan-Quinn</div></div><div class="stat"><div class="l">Causal graph</div><div class="v">17 edges (LiNGAM)</div><div class=nt>PC gave a cyclic graph; LiNGAM prune factor 0.9 (Fig. 3)</div></div><div class="stat"><div class="l">Dominant products</div><div class="v">Plate, seamless tube, narrow strip</div><div class=nt>500-day impulse responses (Fig. 4)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Daily price indices for 10 major steel products in the Chinese market (base: average daily price of July 2000 = 100). All series are non-normal (Jarque-Bera p &lt; 0.001), non-stationary in levels and treated as stationary in first differences; a BDS test also detects nonlinearity. The data source is not named in the paper (data &#x27;available upon request&#x27;).</p><div class="var"><b>Period</b><span>20 July 2011 - 15 April 2021 (2425 observations per series)</span></div><div class="var"><b>Frequency</b><span>Daily</span></div><div class="var"><b>Long products</b><span>Rebar (mean 142.7), steel wire (149.0), section (154.0)</span></div><div class="var"><b>Flat products</b><span>Plate (133.3), hot rolled coil (128.7), cold rolled plate (99.9), galvannealed sheet (91.1), narrow/thin strip (107.1)</span></div><div class="var"><b>Tubes</b><span>Seamless tube (110.4), welded tube (138.9)</span></div><div class="var"><b>Volatility</b><span>Std. dev. of levels from 13.6 (galvannealed) to 31.2 (wire), Table 1</span></div><div class="var"><b>Sources</b><span>Chinese steel price indices (source not specified in the paper)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Ten steel prices share four long-run equilibria</div><div class="dt">The trace test rejects r &lt;= 3 (145.7 vs 125.4, p = 0.001) but not r &lt;= 4 (92.1 vs 95.5, p = 0.085), so r = 4. Recursive tests from observation 101 show at least four and almost never more than four cointegrating vectors.</div><div class=ev>Evidence: Table 2; Fig. 2</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Steel wire outside the long run; narrow strip weakly exogenous</div><div class="dt">Steel wire can be excluded from the cointegrating space (chi2(4) = 7.89, p = 9.6%); narrow strip does not adjust to long-run disequilibrium (chi2(4) = 7.30, p = 12.1%). All other products are in the long-run relations and adjust (p &lt;= 2.3%). The joint restriction has p = 4.9% but is imposed.</div><div class=ev>Evidence: Table 3</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">PC algorithm fails; LiNGAM yields an acyclic graph</div><div class="dt">At all significance levels tried (0.01% to 10%) PC produces two extra edges (cold rolled plate -&gt; galvannealed sheet, hot rolled coil -&gt; plate) that create a cycle. LiNGAM, using the non-Gaussian VECM residuals, gives a 17-edge DAG with seamless tube as the root (no parents).</div><div class=ev>Evidence: Fig. 3; notes d-e; eq. (8)</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Plate, seamless tube and narrow strip dominate</div><div class="dt">In 500-day impulse responses standardised by each series&#x27; innovation standard deviation, shocks to plate, seamless tube and narrow strip prices have the largest and most persistent effects on the other nine products.</div><div class=ev>Evidence: Fig. 4</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>First study of contemporaneous causality covering all 10 key steel products in the Chinese market (per the authors).</li><li>Combines a cointegrated VECM with data-driven DAGs, comparing the PC (constraint-based) and LiNGAM (non-Gaussian functional) algorithms on the same residuals.</li><li>Shows a practical case where PC cannot orient a consistent graph but LiNGAM can, because residuals are non-normal.</li><li>Uses the learned graph to identify structural shocks for impulse responses instead of an arbitrary Cholesky ordering, and identifies the most influential products.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Watch plate, seamless tube and narrow strip prices: shocks there spread most to other steel products.</li><li>Narrow strip does not adjust to long-run disequilibrium; treat it as a long-run price anchor rather than a follower.</li><li>Steel wire is a pure receiver of same-day shocks and outside the long-run relations; it is a poor signal for the rest of the complex.</li><li>When residuals are non-normal, LiNGAM can resolve causal directions that PC leaves ambiguous - but check its assumptions (linearity, no hidden confounders).</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>China is the world&#x27;s largest producer and consumer of steel, so its product prices matter to mills, buyers, investors and policymakers worldwide. Granger causality only tells whether yesterday&#x27;s price of one product helps forecast another; with daily data, much information spreads within the same day, which Granger tests ignore. To know where a shock enters and how it spreads, one needs the direction of the contemporaneous links, which standard VAR shock decompositions assume rather than estimate. Directed acyclic graphs (DAGs) learned from data replace that assumption (source: Jin_Xu_2024_CausalityOfTenMajorSteels.pdf, Introduction and Method).</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Cointegration and the vector error correction model (VECM)</h4><p><span class="k">In plain words</span>Non-stationary prices are cointegrated if some weighted combination of them stays stable. A VECM models daily changes as a reaction to yesterday&#x27;s deviation from those long-run relations (error correction) plus short-run dynamics.</p><p><span class="k">Intuition</span>Prices of rebar and wire may drift with the market, but if one gets too expensive relative to the other, buyers switch and pull them back together.</p><div class="formula">ΔX_t = μ + Π X_t-1 + Σ_{i=1..k-1} Γ_i ΔX_t-i + e_t,  Π = α β&#x27;</div><div class="here"><span class="k">In this paper</span>The 10 steel prices have r = 4 cointegrating vectors (β) with adjustment speeds α; this VECM supplies the residuals e_t used for causal discovery.</div></div><div class="card concept"><h4>Weak exogeneity and exclusion tests</h4><p><span class="k">In plain words</span>An exclusion test asks whether a variable has zero weight in every long-run relation (zero column of β). A weak exogeneity test asks whether a variable does not adjust when the system is out of equilibrium (zero row of α).</p><p><span class="k">Intuition</span>A weakly exogenous price is a &#x27;leader&#x27; in the long run: others move to restore balance, it does not.</p><div class="formula">Exclusion: R&#x27;β = 0 ; weak exogeneity: B&#x27;α = 0 ; both chi-square with r degrees of freedom</div><div class="here"><span class="k">In this paper</span>Steel wire is excluded from the long run (p = 9.6%); narrow strip is weakly exogenous (p = 12.1%), consistent with its dominant role later.</div></div><div class="card concept"><h4>Contemporaneous causality versus Granger causality</h4><p><span class="k">In plain words</span>Granger causality is about lags: does yesterday&#x27;s X help predict today&#x27;s Y? Contemporaneous causality is about the same period: when today&#x27;s surprise in X happens, does it cause today&#x27;s surprise in Y? In a VAR, same-day effects show up only as correlated residuals.</p><p><span class="k">Intuition</span>If a news shock hits the plate market in the morning and tube prices react by the afternoon, daily data show both moving &#x27;at once&#x27;; only contemporaneous analysis can say which moved first.</p><div class="formula">A e_t = v_t, with v_t mutually uncorrelated structural shocks</div><div class="here"><span class="k">In this paper</span>The paper&#x27;s whole focus: learn the matrix A (who causes whom within the day) from the VECM residual correlations.</div></div><div class="card concept"><h4>Directed acyclic graph (DAG)</h4><p><span class="k">In plain words</span>A DAG is a set of variables connected by arrows (causes -&gt; effects) with no loops. It encodes which variables are conditionally independent of each other.</p><p><span class="k">Intuition</span>A family tree of shocks: each price can have parents (causes) and children (effects), but you can never follow arrows back to where you started.</p><div class="formula">Acyclic: for no i ≠ j are both A_ij ≠ 0 and A_ji ≠ 0 (and no longer loops)</div><div class="here"><span class="k">In this paper</span>The DAG (Fig. 3) gives A in eq. (8): e.g. seamless tube -&gt; plate, plate -&gt; cold rolled plate, narrow strip -&gt; hot rolled coil -&gt; rebar -&gt; steel wire.</div></div><div class="card concept"><h4>PC algorithm (constraint-based causal discovery)</h4><p><span class="k">In plain words</span>PC starts with every pair connected, deletes an edge whenever two variables are independent given some set of others (tested here with Fisher&#x27;s z on partial correlations), then orients arrows using &#x27;collider&#x27; patterns.</p><p><span class="k">Intuition</span>Like a detective eliminating suspects: if knowing plate and tube prices makes rebar and section uncorrelated, there is no direct link between rebar and section.</p><div class="formula">Fisher z = 0.5 √(n - |S| - 3) ln[(1 + r)/(1 - r)] for partial correlation r given set S</div><div class="here"><span class="k">In this paper</span>PC could not produce an acyclic graph at any significance level from 0.01% to 10%; it added cold rolled plate -&gt; galvannealed sheet and hot rolled coil -&gt; plate, creating a loop.</div></div><div class="card concept"><h4>LiNGAM (linear non-Gaussian acyclic model)</h4><p><span class="k">In plain words</span>If relationships are linear and the shocks are non-Gaussian, the causal direction becomes identifiable: the cause and the residual of the effect are independent only in the true direction. LiNGAM estimates a full causal ordering using independent component analysis.</p><p><span class="k">Intuition</span>With bell-shaped noise, &#x27;X causes Y&#x27; and &#x27;Y causes X&#x27; look identical; with skewed or fat-tailed noise, only one direction leaves a clean, independent residual.</p><div class="formula">e_t = B e_t + v_t, B strictly lower triangular after permutation, v_t non-Gaussian and independent</div><div class="here"><span class="k">In this paper</span>VECM residuals fail the Jarque-Bera normality test at 1%, so LiNGAM applies. With prune factor 0.9 it yields a 17-edge DAG with seamless tube at the root.</div></div><div class="card concept"><h4>Impulse response functions (innovation accounting)</h4><p><span class="k">In plain words</span>An impulse response shows how every variable reacts, day by day, to a one-time shock in one variable, holding all else equal. It requires identifying uncorrelated structural shocks.</p><p><span class="k">Intuition</span>Dropping a stone into one product&#x27;s price and watching the ripples spread across the other nine over the next two years.</p><div class="formula">X_t = A⁻¹A_1 X_t-1 + ... + A⁻¹A_k X_t-k + A⁻¹ v_t ; response of X_t+h to v_j,t</div><div class="here"><span class="k">In this paper</span>Responses over 500 days, standardised by each series&#x27; innovation standard deviation, show plate, seamless tube and narrow strip as the most influential (Fig. 4).</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Steel products sit at different points of the value chain: flat products (plate, hot and cold rolled coil, galvannealed sheet, strip) feed manufacturing and autos, long products (rebar, wire, sections) feed construction, and tubes feed energy and engineering. When one product&#x27;s price jumps, mills, distributors and buyers want to know which others will follow and how quickly. In China, the world&#x27;s largest steel market, these links also concern regulators worried about overheating (source: Jin_Xu_2024_CausalityOfTenMajorSteels.pdf, Introduction and Results).</p><p>The paper&#x27;s message is that price adjustment is dominated by three products - plate, seamless tube and narrow strip - so their price paths are the most informative signals for the whole complex. Narrow strip is also weakly exogenous: it does not adjust back toward long-run equilibrium, behaving like a long-run price leader.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">S</div><div><b>Steel buyers and procurement managers</b><span>Track plate, seamless tube and narrow strip prices as leading signals before committing to purchases of other products.</span></div></div><div class="stake"><div class="ico">S</div><div><b>Steel mills and distributors</b><span>Anticipate how shocks in one product line feed into others when setting price lists and inventory levels.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity investors and portfolio managers</b><span>The authors suggest using price information on the three dominant products to guide allocation in steel-related assets, even if not trading those products directly.</span></div></div><div class="stake"><div class="ico">P</div><div><b>Policymakers and regulators</b><span>Monitor the three dominant products and their price transmission to detect and prevent market overheating.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers in steel-consuming industries (construction, autos, energy)</b><span>Use the causal graph to map exposure: a shock to seamless tube, the graph&#x27;s root, propagates to plate, galvannealed sheet and welded tube the same day.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which steel product prices to monitor as early-warning indicators</li><li>Timing of purchases and contract pricing across steel product lines</li><li>Hedging cross-product exposure (e.g. using rebar or HRC futures against other products)</li><li>Targeting of price-stabilisation or anti-overheating measures</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Describe and test the data</h4><p class="what">Compute summary statistics for 10 daily price indices and their first differences; run Jarque-Bera, ADF, Phillips-Perron, KPSS and BDS tests.</p><p class="why"><b>Why:</b> Integration order decides the model (levels VAR vs VECM), and non-normality decides which causal-discovery algorithm can work.</p><div class="tools"><span class="chip">Jarque-Bera</span><span class="chip">ADF</span><span class="chip">PP</span><span class="chip">KPSS</span><span class="chip">BDS</span></div><div class="out"><b>Output →</b> Prices are non-normal and I(1) (Table 1)</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Select the lag and the cointegration rank</h4><p class="what">Choose a VAR lag of 4 with AIC, BIC and Hannan-Quinn; apply the Johansen trace test and a recursive version from observation 101 onwards.</p><p class="why"><b>Why:</b> With I(1) prices tied together in the long run, a VECM is needed; the recursive test checks that the number of long-run relations does not break over the decade.</p><div class="tools"><span class="chip">Johansen trace</span><span class="chip">Hansen-Johansen recursive test</span></div><div class="out"><b>Output →</b> r = 4, stable over time (Table 2, Fig. 2)</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Test which products belong to and react to the long run</h4><p class="what">Test exclusion of each product from the cointegrating vectors (beta) and weak exogeneity (zero adjustment, alpha); then test the two exceptions jointly.</p><p class="why"><b>Why:</b> Simplifies the VECM and shows which prices are anchored by long-run relations and which do not correct deviations.</p><div class="tools"><span class="chip">Likelihood-ratio chi-square tests</span></div><div class="out"><b>Output →</b> Steel wire excluded, narrow strip weakly exogenous; joint p = 4.9% (Table 3)</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Estimate the restricted VECM and take its residuals</h4><p class="what">Estimate the VECM with the restrictions (eq. 6) and compute the correlation matrix V of contemporaneous innovations (eq. 7).</p><p class="why"><b>Why:</b> The residuals are the day&#x27;s &#x27;surprises&#x27;; their correlations contain the same-day links that the DAG must orient.</p><div class="tools"><span class="chip">VECM</span></div><div class="out"><b>Output →</b> Innovation correlation matrix V</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Search for a causal graph with PC</h4><p class="what">Run the PC algorithm, using Fisher&#x27;s z test of partial correlations at 0.01%, 0.1%, 1%, 5% and 10% significance.</p><p class="why"><b>Why:</b> PC is the standard constraint-based method: remove edges between conditionally independent variables, then orient edges with collider rules.</p><div class="tools"><span class="chip">PC algorithm</span><span class="chip">Fisher z</span></div><div class="out"><b>Output →</b> No acyclic graph: two extra edges form a cycle</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Search for a causal graph with LiNGAM</h4><p class="what">Apply LiNGAM to the non-Gaussian residuals with a prune factor of 0.9 to estimate the lower-triangular-after-permutation matrix A.</p><p class="why"><b>Why:</b> With Gaussian errors many graphs fit equally well; non-Gaussian errors make the causal direction identifiable, solving PC&#x27;s ambiguity.</p><div class="tools"><span class="chip">LiNGAM</span><span class="chip">Pruning with Wald / chi-square tests</span></div><div class="out"><b>Output →</b> 17-edge DAG, seamless tube as root (Fig. 3, eq. 8)</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Innovation accounting with impulse responses</h4><p class="what">Convert the VECM into a levels VAR, use A to define orthogonal structural shocks, and trace responses of all 10 prices over 500 trading days.</p><p class="why"><b>Why:</b> Individual VECM coefficients are hard to interpret; impulse responses show the size and persistence of each product&#x27;s influence on the others.</p><div class="tools"><span class="chip">Structural VAR</span><span class="chip">Impulse response functions</span></div><div class="out"><b>Output →</b> Plate, seamless tube and narrow strip dominate (Fig. 4)</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>VECM</td><td>VAR in differences</td><td>The prices are I(1) and cointegrated (r = 4); differencing would discard the long-run relations, while the VECM keeps both long-run equilibrium and short-run dynamics.</td></tr><tr><td>DAG-based identification of shocks</td><td>Cholesky ordering chosen by the researcher</td><td>Impulse responses depend on the assumed ordering of same-day effects; a DAG learned from the data avoids arbitrary judgement or theory that may not exist for 10 steel products.</td></tr><tr><td>LiNGAM</td><td>PC algorithm</td><td>PC only identifies graphs up to observational equivalence and here produced a cycle. LiNGAM uses non-Gaussianity of the residuals (Jarque-Bera rejects normality at 1%) to orient every edge uniquely.</td></tr><tr><td>Prune factor 0.9</td><td>Lower factor (e.g. 0.5 used for 158 observations elsewhere)</td><td>With 2425 observations the authors argue a higher factor, pruning more weak edges, is appropriate; they acknowledge there is no clear guidance in the literature.</td></tr><tr><td>Daily data</td><td>Monthly averages</td><td>Higher frequency captures fast information flows and gives 2425 observations, enough to estimate a 10-variable VECM without dimensionality problems.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>The problem.</b> Ten steel price indices move together every day. A VAR or VECM can describe how they react to yesterday&#x27;s prices, but the same-day reactions hide in the correlation of the model&#x27;s residuals. To trace how a shock to one product spreads, you must decide which product&#x27;s same-day surprise causes which. Researchers usually impose an ordering (Cholesky); this paper learns it from data.</p><p><b>Step 1 - understand the series.</b> Table 1 shows that all 10 indices (2425 daily observations, July 2011 - April 2021) are non-normal (Jarque-Bera p &lt; 0.001), non-stationary in levels (ADF and PP p-values above 0.5) and stationary after differencing. A BDS test also finds nonlinearity. Non-stationarity calls for a cointegration model; non-normality will matter later for LiNGAM.</p><p><b>Step 2 - long-run structure.</b> Information criteria give a lag of 4. The Johansen trace test finds four cointegrating vectors: the 10 prices are tied by four independent long-run relations, which the authors relate to products being imperfect substitutes. A recursive version of the test, re-estimated as the sample grows from observation 101, shows the rank stays at four, so the long run is stable.</p><p><b>Step 3 - simplify the VECM.</b> Two hypothesis tests are run per product. The exclusion test asks whether a product has zero weight in all long-run relations; steel wire does (p = 9.6%). The weak exogeneity test asks whether a product ignores long-run disequilibrium; narrow strip does (p = 12.1%). The joint restriction gives p = 4.9%, which the authors still impose. The restricted VECM (eq. 6) is estimated and its residual correlation matrix V is kept.</p><p><b>Step 4 - try the PC algorithm.</b> PC removes an edge between two residuals whenever they are uncorrelated given some other residuals (Fisher&#x27;s z test), then uses &#x27;collider&#x27; patterns to orient the remaining edges. Here PC fails to deliver a valid graph at any significance level: two extra arrows (cold rolled plate -&gt; galvannealed sheet, hot rolled coil -&gt; plate) create a loop. This is the known weakness of PC with Gaussian-type information: several graphs fit the data equally well.</p><p><b>Step 5 - switch to LiNGAM.</b> LiNGAM assumes linear links and non-Gaussian independent shocks. Under that assumption only the true causal direction leaves the cause independent of the effect&#x27;s residual, so every edge can be oriented. Since the residuals are clearly non-normal, LiNGAM applies. With pruning factor 0.9 it produces a 17-edge DAG (Fig. 3, eq. 8). Seamless tube is the root; it causes plate, galvannealed sheet and welded tube; plate causes cold rolled plate, galvannealed sheet, welded tube and section; welded tube and section cause narrow strip, which causes hot rolled coil, which causes rebar and cold rolled plate; steel wire is a pure receiver.</p><p><b>Step 6 - innovation accounting.</b> The VECM is rewritten as a levels VAR, the matrix A turns correlated residuals into independent structural shocks, and impulse responses are traced for 500 days (about two years), standardised so panels are comparable. The products whose shocks move the others most are the dominant ones.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Long run.</b> Four cointegrating relations among 10 prices (Table 2, trace 92.1 vs 95.5 at r &lt;= 4) mean the market is integrated but not perfectly: there are six common stochastic trends, consistent with products not being perfect substitutes. Steel wire sits outside the long-run relations, and narrow strip does not correct toward them, so narrow strip behaves as a long-run anchor rather than a follower (Table 3).</p><p><b>Same-day structure.</b> The LiNGAM graph (Fig. 3) puts seamless tube at the top of the same-day causal chain and steel wire at the bottom (it receives from rebar, welded tube and section and sends nothing). Plate is a hub with four outgoing links. Narrow strip both receives (from welded tube and section) and sends (to hot rolled coil). The PC result is instructive: its cycle arises from just two additional edges, showing how fragile orientation is when relying only on conditional independence.</p><p><b>Dynamics.</b> In the 500-day impulse responses (Fig. 4), shocks to plate, seamless tube and narrow strip prices produce the largest and most persistent responses across other products, which is why the authors recommend these three as monitoring priorities for buyers, investors and policymakers. Combining the long-run tests and the graph, narrow strip is influential both in the long run (weakly exogenous) and through the short-run shock structure, while seamless tube&#x27;s influence comes mainly through being the root of same-day shocks.</p><p><b>Caveats in reading the results.</b> Dominance is judged visually from standardised impulse responses without confidence bands, the joint restriction is imposed despite p = 4.9%, and the graph depends on a pruning factor with no clear guidance in the literature. The broad conclusion - a few products drive the rest - is plausible, but the exact ranking should be treated as indicative.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Author: the VECM is time-invariant; price relationships may change over time, and a time-varying VECM combined with LiNGAM is suggested for future work.</li><li>Author: the paper studies only contemporaneous causality; lead-lag (Granger-type) relations are left for future research.</li><li>Reviewer: the joint exclusion/weak-exogeneity restriction has p = 4.9%, i.e. it is rejected at 5%, yet it is imposed; results conditional on this restriction may be slightly misspecified.</li><li>Reviewer: first-difference KPSS p-values in Table 1 are between 0.0115 and 0.0477, which would reject stationarity at 5% (not at 1%); the &#x27;stationary in differences&#x27; conclusion leans on the ADF/PP tests.</li><li>Reviewer: LiNGAM assumes linear, acyclic relations, no hidden common causes and independent non-Gaussian shocks. The BDS test indicates nonlinearity, and daily price residuals likely have volatility clustering, which can create non-Gaussianity without satisfying LiNGAM&#x27;s independence assumption.</li><li>Reviewer: impulse responses are shown without confidence intervals and dominance is assessed visually; bootstrap bands or variance decompositions would make the ranking more convincing.</li><li>Reviewer: the data source is not named and data are only available on request; some indices may be survey-based or smoothed, which affects daily dynamics. The prune factor 0.9 is chosen without formal justification.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Watch plate, seamless tube and narrow strip prices: shocks there spread most to other steel products.</li><li>Narrow strip does not adjust to long-run disequilibrium; treat it as a long-run price anchor rather than a follower.</li><li>Steel wire is a pure receiver of same-day shocks and outside the long-run relations; it is a poor signal for the rest of the complex.</li><li>When residuals are non-normal, LiNGAM can resolve causal directions that PC leaves ambiguous - but check its assumptions (linearity, no hidden confounders).</li><li>For impulse-response analysis, prefer data-driven identification (DAGs) over an arbitrary Cholesky ordering, and report confidence bands.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why can&#x27;t Granger causality answer the question this paper asks?</summary><div><p>Granger causality concerns lagged predictive power. The paper asks about same-day causal effects, which appear only as correlated VECM residuals and require orienting contemporaneous links.</p></div></details><details class="qa"><summary>Why does LiNGAM succeed where PC fails?</summary><div><p>PC relies on conditional independence, which cannot distinguish observationally equivalent graphs and here led to a cycle. LiNGAM uses the non-Gaussian shape of residuals, which makes the causal direction identifiable.</p></div></details><details class="qa"><summary>What does weak exogeneity of narrow strip mean economically?</summary><div><p>When the long-run relations are disturbed, the narrow strip price does not move to restore them; other prices do the adjusting. Narrow strip acts as a long-run leader.</p></div></details><details class="qa"><summary>Why use a VECM rather than a VAR in differences?</summary><div><p>The prices are I(1) and cointegrated (r = 4); a differenced VAR would drop the error-correction terms and misrepresent long-run adjustment.</p></div></details><details class="qa"><summary>If the true price relationships changed after a policy reform in 2016, which result would be most at risk?</summary><div><p>The time-invariant VECM and the single DAG, which average over the whole period. The recursive cointegration test supports a stable rank, but the graph and impulse responses could still differ between sub-periods.</p></div></details><details class="qa"><summary>Why are the impulse responses standardised by each series&#x27; innovation standard deviation?</summary><div><p>So that shocks of &#x27;typical&#x27; size are compared across products with different volatilities, making the panels comparable when judging which products dominate.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>VECM</b> - Vector error correction model: VAR in differences plus error-correction terms for cointegrated series.</div><div><b>DAG</b> - Directed acyclic graph: causal arrows with no loops.</div><div><b>PC</b> - Peter-Clark algorithm: constraint-based causal discovery using conditional independence tests.</div><div><b>LiNGAM</b> - Linear non-Gaussian acyclic model: causal discovery that exploits non-Gaussian errors.</div><div><b>Weak exogeneity</b> - A variable does not respond to deviations from long-run equilibrium (zero adjustment coefficient).</div><div><b>Innovation accounting</b> - Impulse response and variance decomposition analysis of structural shocks.</div><div><b>HRC / CRP</b> - Hot rolled coil / cold rolled plate.</div><div><b>BDS test</b> - Brock-Dechert-Scheinkman test for independence, used to detect nonlinear dependence.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../esposti-2024-whomovefirstresourceprice/esposti-2024-whomovefirstresourceprice.html">Esposti_2024_WhoMoveFirstResourcePrice</a> - Same question - which commodity price moves first - for energy, metals and food, answered with time-varying Granger causality instead of contemporaneous DAGs.</li><li><a href="../magzumov-2025-cointegrationandcausality/magzumov-2025-cointegrationandcausality.html">Magzumov_2025_CointegrationandCausality</a> - Also combines cointegration with causality tests for metals (nickel), but uses Granger-type lagged tests rather than causal graphs.</li><li><a href="../runge-2020-pcmci/runge-2020-pcmci.html">Runge_2020_PCMCI+</a> - PCMCI+ extends PC-style causal discovery to time series with both lagged and contemporaneous links, addressing the lead-lag gap the authors list as future work.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - Constraint-based time-series causal discovery (PCMCI); a multivariate alternative to the VECM-residual PC approach used here.</li><li><a href="../huang-etal-2020-causaldiscovery/huang-etal-2020-causaldiscovery.html">HUang_etal_2020_CausalDiscovery</a> - Causal discovery methods (including non-Gaussian and changing-mechanism settings) relevant to the authors&#x27; wish for time-varying causal structure.</li><li><a href="../kim-topal-2022-relationshipironwithothers/kim-topal-2022-relationshipironwithothers.html">Kim_Topal_2022_RelationshipIronWithOthers</a> - Iron ore, the key steel input; complementary study of price relationships along the steel value chain.</li><li><a href="../saggiaro-2020-regime-pcmci/saggiaro-2020-regime-pcmci.html">Saggiaro_2020_Regime-PCMCI</a> - Regime-dependent causal graphs; one way to relax the time-invariant structure the authors identify as a limitation.</li></ul></div></section>
+<footer><div class="wrap">Source: Jin_Xu_2024_CausalityOfTenMajorSteels.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Causal graph of steel prices", "children": [{"label": "Question", "children": [{"label": "Same-day causal links?", "note": "Contemporaneous, not lead-lag"}, {"label": "Which products dominate shocks?", "note": "Innovation accounting"}, {"label": "Why not Granger?", "note": "Predictive, misses same-day flows"}]}, {"label": "Data", "children": [{"label": "10 Chinese steel price indices", "note": "Long, flat and tube products"}, {"label": "Daily, 2011-2021", "note": "2425 observations each"}, {"label": "Non-normal, I(1)", "note": "Jarque-Bera, ADF, PP, KPSS (Table 1)"}, {"label": "Nonlinear patterns", "note": "BDS test p-values near zero"}]}, {"label": "Methods", "children": [{"label": "VECM, lag 4", "note": "Long run + short run"}, {"label": "Johansen trace + recursive", "note": "Rank r = 4, stable"}, {"label": "Exclusion and weak exogeneity tests", "note": "Restrictions on beta and alpha"}, {"label": "DAG on VECM residuals", "children": [{"label": "PC algorithm", "note": "Fisher z conditional independence"}, {"label": "LiNGAM", "note": "Non-Gaussianity orients edges"}]}, {"label": "Impulse responses, 500 days", "note": "Shocks identified by the DAG"}]}, {"label": "Findings", "children": [{"label": "Cointegration rank 4", "note": "Products imperfect substitutes"}, {"label": "Wire excluded from long run", "note": "p = 9.6%"}, {"label": "Narrow strip weakly exogenous", "note": "p = 12.1%"}, {"label": "PC: cyclic graph", "note": "Two extra edges create a loop"}, {"label": "LiNGAM: 17-edge DAG", "note": "Seamless tube is root"}, {"label": "Plate, seamless tube, strip dominate", "note": "Largest impulse responses"}]}, {"label": "Contributions", "children": [{"label": "All 10 key products covered", "note": "No product-dimension omission"}, {"label": "PC vs LiNGAM comparison", "note": "Non-Gaussian identification"}, {"label": "Data-driven shock identification", "note": "Replaces Cholesky ordering"}]}, {"label": "Limitations", "children": [{"label": "Time-invariant VECM", "note": "Authors suggest time-varying VECM"}, {"label": "No lead-lag analysis", "note": "Authors suggest future work"}, {"label": "Joint test p = 4.9% imposed", "note": "Borderline restriction"}, {"label": "No IRF confidence bands", "note": "Dominance judged visually"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Prices are cointegrated", "note": "Shared long-run equilibria"}, {"label": "Some products lead same-day", "note": "Directed contemporaneous links"}, {"label": "Few products dominate shocks", "note": "Tested via impulse responses"}]}, {"label": "Research design", "children": [{"label": "VECM + DAG framework", "note": "Bessler-style innovation accounting"}, {"label": "Two DAG algorithms", "note": "PC and LiNGAM compared"}, {"label": "Daily data, 10 products", "note": "Full product coverage"}]}, {"label": "Data preparation", "children": [{"label": "Summary statistics", "note": "Table 1"}, {"label": "Unit-root tests", "note": "ADF, PP (null unit root), KPSS"}, {"label": "Normality tests", "note": "Jarque-Bera rejects normality"}, {"label": "BDS nonlinearity test", "note": "Dimensions 2-10"}]}, {"label": "Estimation / identification", "children": [{"label": "Lag 4 by AIC/BIC/HQ", "note": "VAR-in-levels lag"}, {"label": "Trace test r = 4", "note": "Table 2"}, {"label": "Restrictions on beta, alpha", "children": [{"label": "Exclusion test", "note": "Is variable in long run?"}, {"label": "Weak exogeneity test", "note": "Does variable adjust?"}]}, {"label": "Residual correlation matrix V", "note": "Input to DAG search"}, {"label": "LiNGAM, prune factor 0.9", "note": "Gives A matrix, eq. (8)"}, {"label": "Structural VAR from A", "note": "A X_t = Σ A_i X_t-i + v_t"}]}, {"label": "Validation & robustness", "children": [{"label": "Recursive cointegration", "note": "Rank stable over sample (Fig. 2)"}, {"label": "PC at 5 significance levels", "note": "0.01% to 10%, same result"}, {"label": "Non-normal residuals check", "note": "Justifies LiNGAM"}]}, {"label": "Inference & interpretation", "children": [{"label": "500-day impulse responses", "note": "Standardised by innovation s.d."}, {"label": "Dominant products identified", "note": "Plate, seamless tube, narrow strip"}, {"label": "Policy and portfolio advice", "note": "Monitor the three products"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'jin-xu-2024-causalityoftenmajorsteels-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'jin-xu-2024-causalityoftenmajorsteels-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

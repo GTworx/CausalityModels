@@ -1,0 +1,700 @@
+{
+  "meta": {
+    "title": "Relationship of iron ore price with other major commodity prices",
+    "short_title": "Iron ore vs 12 commodities",
+    "authors": [
+      "Yoochan Kim",
+      "Apurna Ghosh",
+      "Erkan Topal",
+      "Ping Chang"
+    ],
+    "year": 2022,
+    "venue": "Mineral Economics 35:295-307",
+    "doi": "10.1007/s13563-022-00301-x",
+    "source_file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+    "field": "Mineral economics / commodity econometrics",
+    "method_tags": [
+      "Cointegration",
+      "VECM",
+      "Granger causality",
+      "VAR",
+      "Unit root testing"
+    ],
+    "domain_tags": [
+      "Iron ore",
+      "Base metals",
+      "Energy (oil, coal, LNG)",
+      "Precious metals",
+      "Mining"
+    ],
+    "paper_type": "Empirical"
+  },
+  "tldr": "Using about 30 years of monthly prices (1990-2020), the authors ask which of 12 commodity prices move together with the iron ore price in the long run. Unit-root tests, Johansen co-integration (pairwise and all 13 series together), a vector error correction model (VECM) and Granger causality tests point to oil, Australian coal and copper as the commodities most tightly linked to iron ore, with influence running in both directions.",
+  "research_question": "Do monthly iron ore prices share long-run equilibrium relationships (co-integration) and short-run predictive links (error correction, Granger causality) with 12 other major commodity prices and a metals price index, and in which direction does influence run?",
+  "why_it_matters": "Iron ore is the raw material for steel and one of the most important seaborne commodities; Australia and Brazil supply most exports and China buys about two-thirds of world imports (source paper, citing OEC). Since the mid-2000s iron ore moved from long-term contracts to annual negotiation and then to spot/index pricing, and the price has swung between roughly US$40 and almost US$190 per tonne. For a miner, the price drives the ultimate pit limit and the net present value of a mine; for diversified miners and investors holding several commodities, knowing which prices move together determines how much diversification a portfolio really has. If other, more liquid commodity prices carry information about iron ore, they can feed into short- and long-term iron ore price forecasting tools.",
+  "at_a_glance": [
+    {
+      "label": "Sample",
+      "value": "1990-2020",
+      "note": "monthly prices, Indexmundi; ~30 years"
+    },
+    {
+      "label": "Series",
+      "value": "13",
+      "note": "iron ore + 11 commodities + IMF-style metals price index (CPI)"
+    },
+    {
+      "label": "Lags scanned",
+      "value": "0-45 months",
+      "note": "co-integration re-tested at every lag (Table 3, Fig. 1)"
+    },
+    {
+      "label": "Significant VECMs",
+      "value": "3 of 12",
+      "note": "oil, Australian coal, copper (p < 0.05, Table 6)"
+    },
+    {
+      "label": "Oil elasticity",
+      "value": "≈1.34",
+      "note": "β1 = -1.3415: +1% oil ↔ +1.34% iron ore (authors' reading)"
+    },
+    {
+      "label": "Multivariate rank",
+      "value": "2 → 10",
+      "note": "number of co-integrating vectors cycles with lag (Fig. 1)"
+    }
+  ],
+  "data": {
+    "description": "Monthly price series for iron ore and 12 comparison series, all downloaded from Indexmundi (accessed April 2020). The comparison set was chosen to cover the portfolio of a typical diversified miner: energy (oil, Australian thermal coal, LNG) because it fuels industry and steelmaking; base metals (aluminium, copper, nickel, zinc, tin, lead) because they serve end uses similar to steel; precious metals (gold, silver) as gauges of the economic climate and market risk; and a Commodity Price Index for metals (called CPI in the paper - not the consumer price index). Prices are used in natural logarithms for the VECM. The authors give the period as 1990-2020 (their price chart starts at US$37.50/t in March 1990 and discusses prices up to April 2020); the exact number of observations is not reported.",
+    "period": "c. March 1990 - April 2020",
+    "frequency": "Monthly",
+    "variables": [
+      {
+        "name": "Iron ore",
+        "detail": "US$/tonne, the target series"
+      },
+      {
+        "name": "Energy",
+        "detail": "crude oil, Australian (thermal) coal, LNG"
+      },
+      {
+        "name": "Base metals",
+        "detail": "aluminium, copper, nickel, zinc, tin, lead"
+      },
+      {
+        "name": "Precious metals",
+        "detail": "gold, silver"
+      },
+      {
+        "name": "CPI (metals)",
+        "detail": "Commodity Price Index for metals, a basket index"
+      }
+    ],
+    "sources": [
+      "Indexmundi commodity prices",
+      "MATLAB Econometrics Toolbox (jcitest, VEC estimation)",
+      "Microsoft Excel Data Analysis (ADF)"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "All 13 price series are non-stationary in levels",
+      "detail": "ADF p-values stay far above 0.05 at every lag from 0 to 6 months (e.g. iron ore 0.25-0.43, gold 0.95-0.99, LNG 0.12-0.18), so every series has a unit root and co-integration methods are applicable.",
+      "evidence": "Table 2"
+    },
+    {
+      "headline": "Pairwise co-integration with iron ore is strongest for aluminium and LNG",
+      "detail": "Counting the 46 lag settings (0-45 months), aluminium is co-integrated with iron ore at 45 and LNG at 41; nickel at 22, Australian coal at 11, zinc 9, CPI 6, oil 5, silver 4; copper, tin, lead and gold never reach a full co-integrating relation. Co-integration is most common at lags of 1-10 months.",
+      "evidence": "Table 3, Appendix Fig. 2"
+    },
+    {
+      "headline": "System-wide co-integration rises and falls in a cycle",
+      "detail": "In the 13-variable Johansen test the co-integration rank is 4 at lag 0, 6 at lag 1, falls to 2 by 8-11 months, climbs to 10 between 20 and 27 months, then drops to 1-2 out to 45 months. The authors fit N = 8·sin[π/15·(L−10)] + 2 and read it as a 20-27 month market-wide adjustment cycle.",
+      "evidence": "Fig. 1, Eq. 14"
+    },
+    {
+      "headline": "Only oil, Australian coal and copper give significant VECMs",
+      "detail": "Adjustment coefficients α = (α1, α2): oil (−0.0360, 0.0374; p = 0.031, 0.009), coal (−0.0133, 0.0479; p = 0.035, 0.023), copper (−0.0653, 0.3122; p = 0.041, 0.029). The other nine have p > 0.05.",
+      "evidence": "Table 6"
+    },
+    {
+      "headline": "Long-run elasticities: oil ≈1.34, coal ≈1.29, copper ≈0.017",
+      "detail": "The normalised co-integrating coefficients β1 are −1.3415 (oil), −1.2858 (coal) and −0.0168 (copper), which the authors interpret as a 1% rise in the other price being associated with a 1.34%, 1.29% and 0.017% rise in iron ore.",
+      "evidence": "Table 6, Conclusions"
+    },
+    {
+      "headline": "Granger causality: iron ore and coal/oil lead each other",
+      "detail": "Iron ore Granger-causes coal and oil from a 1-month lag (statistics 22.2 and 13.8 vs critical 3.84) and copper at 12 and 18 months. Copper Granger-causes iron ore from lag 1 (10.8 vs 3.84), coal from lag 2 (14.3 vs 5.99) and oil from lag 2 (9.9 vs 5.99). Several of these lag details differ from the paper's text summary (see limitations).",
+      "evidence": "Tables 4-5"
+    }
+  ],
+  "contributions": [
+    "First study (per the authors) to examine iron ore against a broad set of 12 commodity prices relevant to diversified mining portfolios, rather than against exchange rates or macro variables only.",
+    "Combines bivariate and multivariate Johansen co-integration and scans the lag length from 0 to 45 months to show how co-integration evidence changes with the lag chosen.",
+    "Uses VECM adjustment speeds and Granger causality to identify oil, Australian coal and copper as the commodities with two-way links to iron ore over 1990-2020.",
+    "Proposes an empirical sine-curve description of the system-wide co-integration rank, interpreted as a 20-27 month adjustment cycle in the commodity pricing system."
+  ],
+  "paper_mindmap": {
+    "label": "Iron ore vs 12 commodities",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Long-run links with iron ore?",
+            "note": "Is iron ore co-integrated with each of 12 commodity prices / index?"
+          },
+          {
+            "label": "Short-run responses and direction",
+            "note": "Which prices adjust to disequilibrium and who Granger-causes whom?"
+          },
+          {
+            "label": "Motivation: mining NPV and portfolios",
+            "note": "Price drives pit limits, NPV and portfolio mix of diversified miners"
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Monthly 1990-2020, Indexmundi",
+            "note": "About 30 years; exact observation count not reported"
+          },
+          {
+            "label": "Energy: oil, coal, LNG",
+            "note": "Fuels for industry and steelmaking"
+          },
+          {
+            "label": "Base metals: Al, Cu, Ni, Zn, Sn, Pb",
+            "note": "Industrial metals with end uses similar to steel"
+          },
+          {
+            "label": "Precious: gold, silver",
+            "note": "Indicators of economic climate and risk appetite"
+          },
+          {
+            "label": "Metals price index (CPI)",
+            "note": "Commodity Price Index for metals - not consumer prices"
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "ADF unit-root test",
+            "note": "Null: unit root. Lags 0-6; three test models (AR, AR with drift, trend-stationary)"
+          },
+          {
+            "label": "Johansen co-integration",
+            "children": [
+              {
+                "label": "Bivariate: iron ore vs each",
+                "note": "Repeated for lags 0-45 months; h = 1 means co-integrated"
+              },
+              {
+                "label": "Multivariate: all 13 series",
+                "note": "Rank r = number of co-integrating vectors, for each lag"
+              }
+            ]
+          },
+          {
+            "label": "VECM estimation",
+            "note": "Log prices; α = speed of adjustment, β = long-run vector"
+          },
+          {
+            "label": "Granger causality",
+            "note": "2x2 VARs in levels, lags 0, 1, 2, 12, 18"
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "All series non-stationary",
+            "note": "ADF p from 0.12 to 0.99 (Table 2)"
+          },
+          {
+            "label": "Al and LNG co-integrate at most lags",
+            "note": "45/46 and 41/46 lag settings (Table 3)"
+          },
+          {
+            "label": "System rank cycles 2 to 10",
+            "note": "Peak of 10 at 20-27 months; sine fit (Fig. 1)"
+          },
+          {
+            "label": "Oil, coal, copper: significant VECMs",
+            "note": "p < 0.05 for both α (Table 6)"
+          },
+          {
+            "label": "Elasticities 1.34, 1.29, 0.017",
+            "note": "β1 for oil, coal, copper"
+          },
+          {
+            "label": "Two-way Granger links",
+            "note": "Iron ore ↔ coal, oil, copper at lags ≥ 1-12 (Tables 4-5)"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Broad commodity cross-section",
+            "note": "12 series covering a miner's portfolio"
+          },
+          {
+            "label": "Lag-scan of co-integration",
+            "note": "Shows sensitivity of conclusions to lag choice"
+          },
+          {
+            "label": "Energy-lifecycle interpretation",
+            "note": "Coal powers, copper wires, oil runs steel products"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Text and tables disagree",
+            "note": "e.g. Granger lags, sign of α2, which 3 commodities persist"
+          },
+          {
+            "label": "Long lags overfit a 13-variable VAR",
+            "note": "Parameters per equation can exceed observations"
+          },
+          {
+            "label": "Granger in levels, no breaks",
+            "note": "Non-standard inference; pricing regime change not modelled"
+          },
+          {
+            "label": "Economic mechanism untested",
+            "note": "Authors call for future economic analysis"
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "H1: series are I(1)",
+            "note": "Prerequisite for co-integration"
+          },
+          {
+            "label": "H2: iron ore co-integrated with others",
+            "note": "A stationary linear combination exists"
+          },
+          {
+            "label": "H3: short-run adjustment to equilibrium",
+            "note": "Non-zero α in the VECM"
+          },
+          {
+            "label": "H4: mutual predictive causality",
+            "note": "Lags of one price improve prediction of the other"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Observational time-series study",
+            "note": "No experiment; associations over 1990-2020"
+          },
+          {
+            "label": "Bivariate and multivariate views",
+            "note": "Pairwise detail vs whole-market picture"
+          },
+          {
+            "label": "Sensitivity over 46 lag settings",
+            "note": "Lag 0 to 45 months"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Single source: Indexmundi",
+            "note": "Consistent monthly nominal US$ prices"
+          },
+          {
+            "label": "Natural logs for VECM",
+            "note": "β becomes an elasticity"
+          },
+          {
+            "label": "No deflation or break dummies",
+            "note": "Nominal prices; 2005-2010 pricing shift not modelled"
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "ADF in Excel",
+            "note": "p > 0.05 → keep unit-root null"
+          },
+          {
+            "label": "Johansen trace / max-eigenvalue",
+            "note": "MATLAB jcitest; h-values read via Table 1 rules"
+          },
+          {
+            "label": "VECM (Engle-Granger style)",
+            "children": [
+              {
+                "label": "α1 < 0, α2 > 0 required",
+                "note": "Error correction pulls prices back to equilibrium"
+              },
+              {
+                "label": "β normalised on iron ore",
+                "note": "β = (1, −β1)"
+              }
+            ]
+          },
+          {
+            "label": "Granger Wald tests",
+            "note": "Statistic vs χ² critical value, e.g. 3.84 at 1 lag"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "Two methods must agree",
+            "note": "Granger used to confirm VECM picks"
+          },
+          {
+            "label": "Lag-by-lag consistency",
+            "note": "Pattern of co-integration across lags"
+          },
+          {
+            "label": "No out-of-sample test",
+            "note": "No forecast evaluation or sub-sample stability check"
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Oil, coal, copper interlinked with iron ore",
+            "note": "Energy lifecycle of steel production"
+          },
+          {
+            "label": "20-27 month market adjustment",
+            "note": "Read from peak of multivariate rank"
+          },
+          {
+            "label": "Use for portfolio mix and NPV risk",
+            "note": "Miners and commodity investors"
+          },
+          {
+            "label": "Causality = predictive, not structural",
+            "note": "Granger ≠ economic causation"
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Collect and log-transform prices",
+      "what": "Download ~30 years of monthly prices for iron ore and 12 comparison series from one source (Indexmundi); use natural logs where elasticities are needed.",
+      "why": "One source gives consistent units and timing. Logs turn level differences into percentage differences, so a long-run coefficient reads as an elasticity and exponential growth becomes linear.",
+      "tools": [
+        "Indexmundi",
+        "MATLAB"
+      ],
+      "output": "13 aligned monthly series, 1990-2020"
+    },
+    {
+      "title": "Unit-root testing (ADF)",
+      "what": "Run augmented Dickey-Fuller tests with 0-6 lags under three specifications (pure AR, AR with drift, trend-stationary) on every series.",
+      "why": "Co-integration only makes sense for series that wander (have a unit root). Regressing one wandering series on another can produce a 'spurious regression' with high R² and no real link; the test tells us which toolbox is valid.",
+      "tools": [
+        "ADF test",
+        "Excel Data Analysis"
+      ],
+      "output": "All 13 series I(1): p-values 0.12-0.99 (Table 2)"
+    },
+    {
+      "title": "Bivariate Johansen co-integration",
+      "what": "For iron ore paired with each commodity, test whether a stationary combination exists, repeating the test for every lag length from 0 to 45 months.",
+      "why": "Pairwise tests show exactly which commodity shares a long-run equilibrium with iron ore; scanning lags shows how fragile that conclusion is to the lag setting.",
+      "tools": [
+        "Johansen test",
+        "MATLAB jcitest"
+      ],
+      "output": "Co-integration counts per commodity (Table 3): aluminium 45, LNG 41, nickel 22 of 46 settings"
+    },
+    {
+      "title": "Multivariate Johansen co-integration",
+      "what": "Put all 13 series in one system and estimate the co-integration rank (number of independent long-run relations) at each lag 0-45.",
+      "why": "Commodities move as a system; a multivariate test captures common trends shared by many prices at once and shows how the whole pricing system's linkage changes with horizon.",
+      "tools": [
+        "Johansen trace test"
+      ],
+      "output": "Rank cycles from 2 to 10, peak at 20-27 months; sine-curve fit (Fig. 1, Eq. 14)"
+    },
+    {
+      "title": "Estimate pairwise VECMs",
+      "what": "For each pair, estimate a vector error correction model in log prices, reading α (speed of adjustment) and β (long-run co-integrating vector) and their p-values.",
+      "why": "Co-integration says a long-run link exists; the VECM says how fast and in which direction each price corrects when the pair drifts away from equilibrium, which is what a trader or planner actually uses.",
+      "tools": [
+        "VECM",
+        "MATLAB estimate"
+      ],
+      "output": "Significant only for oil, Australian coal and copper (Table 6)"
+    },
+    {
+      "title": "Granger causality check",
+      "what": "Estimate 2x2 VARs between iron ore and each of oil, coal and copper at lags 0, 1, 2, 12 and 18 months and test whether lags of one price help predict the other, in both directions.",
+      "why": "Provides a second, simpler line of evidence on direction of predictive influence to cross-check the VECM selection.",
+      "tools": [
+        "Granger causality (Wald / χ²)"
+      ],
+      "output": "Two-way predictive links from lag 1-12 onward (Tables 4-5)"
+    },
+    {
+      "title": "Economic interpretation",
+      "what": "Explain the links through the steel 'energy lifecycle': thermal coal generates power, copper carries it, iron ore becomes steel, and oil runs steel products (cars, ships, aircraft).",
+      "why": "Statistical links are only useful for decisions if they make economic sense and are likely to persist.",
+      "tools": [
+        "Domain reasoning"
+      ],
+      "output": "Oil, coal and copper flagged as key co-movers for iron ore portfolios"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Johansen co-integration test",
+      "instead_of": "Engle-Granger two-step test",
+      "why": "Johansen works in a full system and can find several co-integrating relationships at once, and it does not force the analyst to pick one variable as the 'dependent' one. Engle-Granger only finds a single relation and its result can depend on which variable is put on the left-hand side."
+    },
+    {
+      "choice": "Testing every lag from 0 to 45 months",
+      "instead_of": "One lag chosen by an information criterion (AIC/BIC)",
+      "why": "The authors want to see how the co-integration picture changes with horizon and found it cyclical. The trade-off: results at long lags are much less reliable (many parameters), and picking patterns across 46 tests invites over-reading noise."
+    },
+    {
+      "choice": "VECM",
+      "instead_of": "VAR in first differences",
+      "why": "Differencing I(1) data makes it stationary but throws away the long-run level relationship. A VECM keeps the differenced dynamics and adds the error-correction term, so both short-run moves and pull back to equilibrium are modelled."
+    },
+    {
+      "choice": "Granger causality as a confirmation step",
+      "instead_of": "Impulse responses or structural identification",
+      "why": "Granger tests are simple and widely understood for 'does X help predict Y'. They do not identify economic causation; the paper uses them only to confirm direction of predictive links."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Stationarity and unit roots",
+      "plain": "A stationary series fluctuates around a stable mean with stable variance. A series with a unit root has no anchor: shocks are permanent and the series wanders (a random walk, possibly with drift).",
+      "intuition": "A dog on a short leash (stationary) keeps coming back to its owner; a dog off the leash (unit root) can end up anywhere and stays where it wandered.",
+      "formula": "x_t = ρ·x_{t−1} + ε_t ; unit root when ρ = 1. ADF: Δx_t = α + γ·x_{t−1} + Σ φ_i Δx_{t−i} + ε_t, H0: γ = 0",
+      "in_this_paper": "All 13 prices fail to reject the unit-root null (Table 2), which is the entry ticket for co-integration analysis and a warning against running ordinary regressions on price levels."
+    },
+    {
+      "concept": "Co-integration",
+      "plain": "Two or more wandering (I(1)) series are co-integrated if some weighted combination of them is stationary - they can drift, but not apart from each other for long.",
+      "intuition": "A drunk walking his dog: each path wanders unpredictably, but the leash keeps the distance between them bounded.",
+      "formula": "x_t, y_t ~ I(1); co-integrated if z_t = y_t − β·x_t ~ I(0)",
+      "in_this_paper": "Iron ore is tested for such a 'leash' with each commodity and with all of them together. Aluminium and LNG show it at almost every lag; gold and lead almost never."
+    },
+    {
+      "concept": "Johansen test and co-integration rank",
+      "plain": "A likelihood-based test on a VAR system that counts how many independent stationary combinations (rank r) exist among n series. The trace test checks 'at most r' against more; the maximum-eigenvalue test checks r against r+1.",
+      "intuition": "Among 13 prices, the rank counts how many separate 'leashes' tie them together. Rank 0 = no leash; rank 12 = everything tied to everything.",
+      "formula": "ΔX_t = Π·X_{t−1} + Σ Γ_i ΔX_{t−i} + ε_t ; r = rank(Π), Π = α·β′",
+      "in_this_paper": "The multivariate rank moves from 2 to 10 as the lag changes (Fig. 1). Note that rank counts relations in the system, not specifically 'commodities co-integrated with iron ore'."
+    },
+    {
+      "concept": "Vector error correction model (VECM)",
+      "plain": "A model for co-integrated series in which each price's monthly change depends on its recent changes and on yesterday's gap from the long-run equilibrium. α (speed of adjustment) says how much of the gap is closed per period.",
+      "intuition": "A thermostat: when the room (price pair) is away from the set point (equilibrium), the heater pushes it back; α is how hard it pushes each month.",
+      "formula": "ΔFe_t = α1·(Fe_{t−1} − β1·Y_{t−1}) + … ; ΔY_t = α2·(Fe_{t−1} − β1·Y_{t−1}) + …",
+      "in_this_paper": "For copper α1 = −0.0653 means about 6.5% of the disequilibrium is corrected per month through iron ore; α2 = 0.3122 means copper also moves strongly to restore the relation (Table 6)."
+    },
+    {
+      "concept": "Granger causality",
+      "plain": "X Granger-causes Y if past values of X improve the prediction of Y beyond what Y's own past provides. It is about predictive content, not physical cause.",
+      "intuition": "Dark clouds Granger-cause rain; they do not cause it, but they help you forecast it.",
+      "formula": "Y_t = c + Σ a_k·Y_{t−k} + Σ b_k·X_{t−k} + e_t ; H0: all b_k = 0 (Wald / χ² test)",
+      "in_this_paper": "Used to confirm two-way predictive links between iron ore and oil, coal, copper. The statistic is compared with χ² critical values (3.84 for 1 lag, 5.99 for 2, 21.03 for 12, 28.87 for 18)."
+    },
+    {
+      "concept": "Spurious regression",
+      "plain": "Regressing one non-stationary series on another unrelated one often gives significant coefficients and high R² purely by chance, because both trend.",
+      "intuition": "Ice-cream sales and the number of smartphones both rose over 30 years - a regression would 'link' them.",
+      "formula": "",
+      "in_this_paper": "The reason for starting with unit-root tests and using co-integration/VECM instead of plain regressions on price levels. Also why Granger tests run on levels of I(1) prices need care (see limitations)."
+    },
+    {
+      "concept": "Elasticity in log-log relations",
+      "plain": "When both prices are in logs, a coefficient tells the percentage change in one associated with a 1% change in the other.",
+      "intuition": "An elasticity of 1.34 means iron ore tends to move 1.34% for each 1% oil move in the long run.",
+      "formula": "ln Fe_t = β1·ln Oil_t + u_t → β1 = %ΔFe / %ΔOil",
+      "in_this_paper": "Used to read β1 for oil (1.34), coal (1.29) and copper (0.017). The sign convention of β = (1, −β1) is not fully explained, so the direction of the long-run relation should be checked before use."
+    }
+  ],
+  "background_business": {
+    "context": "Iron ore is mined mainly in Australia and Brazil (56% of production, 74% of exports) and bought overwhelmingly by China (66% of imports), so supply and demand are concentrated and politically sensitive (source paper, citing OEC 2021 and Wilson 2017). Since 2006 the market has moved from long-term contracts to annual negotiations and then to spot trades at index prices, which raised volatility: the price ran from US$37.90 in Dec 2004 to US$197.12 by early 2008, fell to US$59.78 in April 2009, recovered to US$187.18 in Feb 2011 and dropped to US$40.50 by Dec 2015 (Discussion, Fig. 3).\n\nLarge miners (general background: e.g. companies producing iron ore alongside copper, coal and aluminium) manage a portfolio of commodities. Whether those prices move together determines how much a downturn in one is cushioned by others, how mine plans (pit limits, cut-off grades) should respond, and how investors hedge.",
+    "stakeholders": [
+      {
+        "who": "Diversified mining companies",
+        "use": "Judge how much diversification an iron ore + coal + copper portfolio really gives, and stress-test NPV against joint price moves."
+      },
+      {
+        "who": "Mine planners",
+        "use": "Feed related commodity prices into iron ore price scenarios used for pit limits and production targets."
+      },
+      {
+        "who": "Commodity traders",
+        "use": "Look for relative-value (pairs) opportunities where a co-integrated pair has drifted from equilibrium and is expected to revert at the estimated speed α."
+      },
+      {
+        "who": "Investors and portfolio managers",
+        "use": "Avoid double exposure by recognising that iron ore, coal and oil exposures share common drivers."
+      },
+      {
+        "who": "Risk managers",
+        "use": "Use co-movement estimates to set correlation assumptions in Value-at-Risk and scenario analysis."
+      }
+    ],
+    "decisions": [
+      "How to weight iron ore versus coal, copper and oil in a mining or investment portfolio.",
+      "Whether oil, coal or copper prices should be inputs to iron ore price forecasts and budgets.",
+      "Whether a cross-commodity hedge (e.g. using a more liquid market) is plausible for iron ore exposure - noting that this paper alone does not establish hedge effectiveness.",
+      "How long to expect a shock in one commodity to take to spread through the wider commodity complex (the 20-27 month window suggested by the authors)."
+    ]
+  },
+  "walkthrough": "**Step 1 - Are the prices wandering or anchored?** Everything starts with the augmented Dickey-Fuller (ADF) test. The test asks whether a price behaves like a random walk (a unit root) or keeps returning to a stable mean. The null hypothesis is 'unit root'; a p-value above 0.05 means we cannot reject it. The authors run it with 0 to 6 lags and three variants (no constant, with drift, with trend). Every series fails to reject: iron ore p = 0.25-0.43, gold 0.95-0.99, LNG 0.12-0.18 (Table 2). Why this matters: if prices wander, regressing one on another can show a strong 'relationship' that is pure coincidence (spurious regression). The right tool for wandering series is co-integration.\n\n**Step 2 - Is there a leash between iron ore and each commodity?** Two wandering prices are co-integrated if some mix of them (for example ln iron ore − β·ln oil) stays stationary. The Johansen test checks this by estimating the matrix Π in ΔX_t = Π·X_{t−1} + … and asking how many independent stationary combinations it contains (its rank). In the bivariate version iron ore is paired with each commodity. MATLAB returns h-values for rank 0 and rank 1, which Table 1 translates into 'none', 'between zero and one' or 'one' co-integration. Because results depend on the lag length of the underlying VAR, the authors repeat the test for every lag from 0 to 45 months and simply count outcomes (Table 3).\n\n**Step 3 - The whole market at once.** The multivariate Johansen test puts all 13 series together. With 13 series the rank can range from 0 to 12. The authors plot the rank against lag (Fig. 1) and see a wave: 4 at lag 0, 6 at lag 1, down to 2 by 8-11 months, up to 10 between 20 and 27 months, back to 1-2 after that. They fit a sine curve N = 8·sin[π/15·(L−10)] + 2. This is a descriptive curve fit, not a model with economic content.\n\n**Step 4 - How do prices correct when they drift apart?** For each pair, a vector error correction model (VECM) is estimated in log prices. It has two key parts. β is the long-run relation (normalised so iron ore has coefficient 1: β = (1, −β1)). α = (α1, α2) are the speeds at which iron ore and the other price respond to yesterday's gap from that relation. For the model to be a stable error-correcting system the authors require α1 < 0 and α2 > 0 (the two prices move towards each other). They then keep only the pairs whose α coefficients are statistically significant. That leaves oil, Australian coal and copper.\n\n**Step 5 - Who helps predict whom?** Finally, Granger causality tests are run between iron ore and these three commodities in both directions. For each lag p, a two-equation VAR is estimated and a Wald statistic tests whether the lags of one price can be dropped from the other's equation. The statistic is compared with a χ² critical value (3.84 for 1 lag, 5.99 for 2, 21.03 for 12, 28.87 for 18). 'Lag 0' is a degenerate case with no lags, so it always gives p = 1.\n\n**Why this sequence?** Each step only makes sense if the previous one holds. Unit roots justify co-integration. Co-integration justifies the error-correction model. The VECM and Granger tests then give two complementary views of short-run dynamics and direction. The weak points are in the details: how lags are chosen, how many tests are run, and whether causality tests on price levels give valid p-values. These are discussed under limitations.",
+  "results_explained": "**What is solid.** All 13 prices clearly have unit roots (Table 2). This is not surprising for commodity prices, but it confirms the toolset. At the pairwise level, aluminium (co-integrated at 45 of 46 lag settings) and LNG (41) form the most persistent long-run pairs with iron ore, while gold (0, plus 4 'between' outcomes) and lead (0) behave independently (Table 3). That fits intuition: gold is driven by monetary and safe-haven demand, not by steel.\n\n**The VECM picks a different trio.** Only oil, Australian coal and copper have statistically significant adjustment coefficients. Copper adjusts fastest: α2 = 0.3122, so copper closes a large part of any gap with iron ore. Oil (α1 = −0.036) and coal (α1 = −0.0133) adjust slowly, at a few percent of the gap per month. The long-run coefficients imply elasticities of about 1.34 (oil), 1.29 (coal) and only 0.017 (copper) (Table 6). In other words, copper corrects quickly but moves iron ore very little in the long run.\n\n**Granger tests broadly support two-way links, but read the tables, not the summary.** In Table 4, iron ore predicts coal and oil from a 1-month lag. For copper, it is insignificant at lags 1-2 (p = 0.72, 0.51) and significant only at 12 and 18 months. In Table 5, copper predicts iron ore from lag 1. Coal predicts iron ore only from lag 2 (p = 0.18 at lag 1). Oil is significant at lag 2 (p = 0.007), although the text says oil only matters from 12 months. So the conclusion of 'bi-directional causality from lag 1' is stronger than the numbers support.\n\n**Interpretation and caution.** The authors tie the trio together through an energy lifecycle of steel: coal for power, copper for cables, oil for running steel products. This is plausible, but it was not tested. Their claim that 'three commodities co-integrate with iron ore at all lags' and that these are oil, copper and coal does not match Table 3, where those three are fully co-integrated at only 5, 0 and 11 of the 46 lag settings. The 20-27 month 'market adjustment cycle' comes from a curve fitted to 46 rank estimates. It is better treated as a hypothesis than a finding.",
+  "limitations": [
+    "Authors: relationships may change as reliance on thermal coal and oil declines; the economic reasons for the two-way Granger links are not established and need future economic analysis.",
+    "Authors: results depend on using a long (30-year) sample; shorter windows lose information.",
+    "Reviewer: inconsistencies between text and tables. The text says all VECMs have α1 < 0 and α2 > 0, but Table 6 shows negative α2 for CPI, lead, nickel and zinc. The text says Granger causality runs both ways from lag 1, but Tables 4-5 show iron ore → copper and coal → iron ore insignificant at lag 1. The claim that oil, copper and coal are 'the three commodities co-integrated at all lags' conflicts with Table 3.",
+    "Reviewer: in a 13-variable VAR, each equation has 13 × L lagged regressors. At long lags this approaches or exceeds the roughly 360 monthly observations, so multivariate ranks at long lags (and the sine-curve 'cycle') are unreliable. The paper does not define precisely what 'lag' means in each test.",
+    "Reviewer: Granger tests are run on price levels of I(1) series, where standard χ² critical values are generally invalid. A Toda-Yamamoto (lag-augmented) test or testing within the VECM would be safer.",
+    "Reviewer: running many tests (12 commodities × 46 lags, plus multiple Granger lags) without any multiple-testing correction makes some 'significant' results likely to be false positives.",
+    "Reviewer: no structural-break treatment, even though the paper itself describes the 2005-2010 move from contract to spot pricing; relationships may differ across regimes.",
+    "Reviewer: prices are nominal US$ from a secondary aggregator (Indexmundi). There is no deflation, no out-of-sample test and no economic (trading or hedging) evaluation of the links.",
+    "Reviewer: the sign convention for β = (1, −β1) with β1 negative implies a long-run vector (1, +1.34). Depending on how MATLAB normalises the vector, this could describe an inverse rather than a positive relation, so the reported elasticities should be re-derived before use."
+  ],
+  "practical_takeaways": [
+    "Treat iron ore, Australian thermal coal and oil as a linked block when assessing diversification: a portfolio holding all three is less diversified than it looks.",
+    "Gold and lead show almost no long-run link with iron ore in this sample, so they offer more genuine diversification against iron ore price risk.",
+    "Copper may be a useful short-run signal, since it adjusts quickly (α2 ≈ 0.31) and Granger-predicts iron ore from a 1-month lag. Its long-run elasticity is tiny, so do not use it as a level hedge.",
+    "Before relying on any pairwise co-integration result, check that it holds across lag choices and sub-periods. This paper shows the answer can flip with the lag.",
+    "For researchers: report the information-criterion lag, adjust for multiple tests, and use lag-augmented Granger tests when variables are I(1)."
+  ],
+  "study_questions": [
+    {
+      "q": "Why do the authors run ADF tests before anything else?",
+      "a": "Co-integration methods need non-stationary (I(1)) series. Ordinary regressions on such series can produce spurious relationships. All series failing to reject the unit-root null (Table 2) justifies the Johansen/VECM route."
+    },
+    {
+      "q": "What does α1 = −0.0653 for the iron ore-copper VECM mean in words?",
+      "a": "If last month iron ore was above its long-run relation with copper, iron ore tends to fall to close about 6.5% of that gap this month. The negative sign means it moves back toward equilibrium."
+    },
+    {
+      "q": "Why is a co-integration rank of 10 in the 13-variable system not the same as '10 commodities are co-integrated with iron ore'?",
+      "a": "The rank counts independent stationary linear combinations among all 13 series. A combination may involve any subset of the series, and need not include iron ore at all."
+    },
+    {
+      "q": "What would happen to the Granger test results if you used differenced prices instead of levels?",
+      "a": "With differences, the standard χ² distribution would be valid. However, the long-run (co-integration) information would be lost unless you add the error-correction term. Results could change, especially at long lags. A Toda-Yamamoto test on levels is a common compromise."
+    },
+    {
+      "q": "Why is scanning 46 lag lengths and reading a pattern from them risky?",
+      "a": "Each lag is a separate test, so some results will be 'significant' by chance. At long lags the model has many parameters relative to observations, so estimates become noisy. A smooth-looking pattern can therefore be partly artefact."
+    },
+    {
+      "q": "A trader sees the iron ore/oil spread far from its long-run level. What does the paper suggest and what would you check first?",
+      "a": "The VECM suggests slow reversion, a few percent of the gap per month (α ≈ −0.036, 0.037). First check that the relation is stable in recent data and confirm the sign of β. Also consider whether a structural change (such as energy transition or China demand) has moved the equilibrium."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "ADF",
+      "definition": "Augmented Dickey-Fuller test for a unit root (null: non-stationary)."
+    },
+    {
+      "term": "I(1)",
+      "definition": "Integrated of order one: non-stationary in levels, stationary after one difference."
+    },
+    {
+      "term": "VAR",
+      "definition": "Vector autoregression: each variable regressed on lags of itself and all others."
+    },
+    {
+      "term": "VECM",
+      "definition": "Vector error correction model: a VAR in differences plus an error-correction term for co-integrated series."
+    },
+    {
+      "term": "α (alpha)",
+      "definition": "Speed-of-adjustment coefficients in a VECM."
+    },
+    {
+      "term": "β (beta)",
+      "definition": "Co-integrating vector defining the long-run equilibrium relation."
+    },
+    {
+      "term": "Rank (r)",
+      "definition": "Number of independent co-integrating relations in a Johansen test."
+    },
+    {
+      "term": "CPI (in this paper)",
+      "definition": "Commodity Price Index for metals, not the consumer price index."
+    },
+    {
+      "term": "UPL / NPV",
+      "definition": "Ultimate pit limit / net present value of a mining project."
+    },
+    {
+      "term": "LNG",
+      "definition": "Liquefied natural gas."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+      "relation": "Same Curtin research group (Topal); applies the same unit-root / co-integration / causality toolkit to a commodity-currency relationship."
+    },
+    {
+      "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+      "relation": "Downstream counterpart: causality among steel product prices, the end use of iron ore."
+    },
+    {
+      "file": "Magzumov_2025_CointegrationandCausality.pdf",
+      "relation": "Uses the same co-integration + causality toolkit; useful for comparing test choices and how carefully they are applied."
+    },
+    {
+      "file": "Esposti_2024_WhoMoveFirstResourcePrice.pdf",
+      "relation": "Also asks which resource prices lead and which follow; compare its lead-lag methodology with pairwise Granger tests."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Time-varying Granger causality relaxes the constant-relationship assumption that this paper keeps over 30 years."
+    },
+    {
+      "file": "Runge_etal_2019_PCMCI_org.pdf",
+      "relation": "PCMCI causal discovery tests links conditional on all other series, addressing the confounding that pairwise Granger tests among 13 co-moving commodities cannot rule out."
+    },
+    {
+      "file": "Oikonomou_2025_GlobalitymetalMarkets.pdf",
+      "relation": "Forecasts copper and aluminium, two of the metals studied here, using related series. A forecasting rather than co-integration view of cross-market information."
+    }
+  ]
+}

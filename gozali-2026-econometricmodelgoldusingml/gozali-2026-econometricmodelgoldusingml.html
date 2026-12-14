@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Price via Econometrics + ML - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Applied machine learning / commodity economics</div>
+  <h1>An Econometric Model for Gold: Prediction Using a Machine Learning Algorithm</h1>
+  <div class="by">Lina Gozali, Benfano Soewito, Bayu Kharisma · 2026 22nd IEEE International Colloquium on Signal Processing &amp; Its Applications (CSPA), Kuala Lumpur, pp. 431-436 · 2026 · <a href="https://doi.org/10.1109/CSPA68262.2026.11517624" style="color:#fff">doi:10.1109/CSPA68262.2026.11517624</a></div>
+  <div class="tags"><span class="tag m">Machine learning forecasting</span><span class="tag m">Regression</span><span class="tag m">Explainable AI</span><span class="tag m">Forecast evaluation</span><span class="tag">Gold</span><span class="tag">Interest rates</span><span class="tag">Commodity prices</span><span class="tag">Indonesia</span><span class="tag">Applied ML</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">The authors model annual gold prices (1994-2023) from macroeconomic variables (interest rates, inflation, exchange rate, growth) and other commodity prices (silver, tin, nickel, aluminium, crude palm oil). They run 75+ regression and tree-based machine-learning models in a PyCaret-style comparison. A tuned Lasso Least Angle Regression comes out best, with R² = 0.990 and MAPE = 3.16% on the test split. SHAP and coefficient plots point to lending interest rates, silver and tin as the main drivers. With only 30 yearly observations, these headline numbers are best read as an in-sample-like illustration rather than proof of forecasting power.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Can a combined econometric and machine-learning regression framework, using macroeconomic variables and other commodity prices, accurately explain and predict the annual gold price, and which drivers matter most?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Sample</div><div class="v">1994-2023</div><div class=nt>30 annual rows x 15 columns (gold_1994-2023.xlsx, Sec. IV-a)</div></div><div class="stat"><div class="l">Models compared</div><div class="v">75+ runs</div><div class=nt>trees, boosting, linear/robust regressions x 3 feature sets, tuned and untuned (Fig. 5)</div></div><div class="stat"><div class="l">Best model</div><div class="v">Lasso LARS (tuned)</div><div class=nt>R² = 0.990, MAE = 42.25, MAPE = 3.16% (Fig. 5, Conclusion)</div></div><div class="stat"><div class="l">Best tree model</div><div class="v">Gradient Boosting R² = 0.961</div><div class=nt>tuned, MAE = 87.73 (Fig. 5)</div></div><div class="stat"><div class="l">Train / test split</div><div class="v">80% / 20%</div><div class=nt>about 6 test years out of 30 (Sec. III)</div></div><div class="stat"><div class="l">Top drivers</div><div class="v">Lending rate, silver, tin</div><div class=nt>SHAP (Fig. 7) and coefficients (Fig. 6)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">A small annual dataset assembled from public sources, combining macroeconomic indicators (apparently Indonesian, given the rupiah exchange rate) and commodity prices. Annual frequency means only 30 observations. That is enough to show long-run co-movement but very little for training dozens of flexible models or holding out a meaningful test set. The research-flow figure (Fig. 1) also lists the Fed rate, interest rate, IHSG (Jakarta Composite Index), commodity prices and inflation as data to collect. IHSG does not appear in the final data structure (Fig. 2). (source: Gozali_2026_EconometricModelGoldUsingML.pdf)</p><div class="var"><b>Period</b><span>1994 - 2023</span></div><div class="var"><b>Frequency</b><span>Annual (30 rows)</span></div><div class="var"><b>gold_price</b><span>target; long upward trend from about 250-400 in the 1990s to about 1,900 by 2023 (Fig. 4)</span></div><div class="var"><b>fed_rate, lend_int, real_int</b><span>US Fed rate, lending interest rate (%), real interest rate (%)</span></div><div class="var"><b>inflation, gdp_def, ec_growth</b><span>inflation rate, GDP deflator, economic growth (%)</span></div><div class="var"><b>exch_rate</b><span>Rupiah to USD exchange rate</span></div><div class="var"><b>silver (&#x27;Perak&#x27;), platinum, tin, nickel, aluminum</b><span>metal prices (normalised names)</span></div><div class="var"><b>cpo</b><span>crude palm oil price</span></div><div class="var"><b>Sources</b><span>Publicly available sources (not itemised in the paper)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">Tuned Lasso LARS fits gold prices best</div><div class="dt">After hyperparameter tuning, Lasso Least Angle Regression on all variables reaches R² = 0.98997, MAE = 42.25 and MAPE = 3.16%. Plain Lasso is almost identical (R² = 0.98993).</div><div class=ev>Evidence: Fig. 5 rows 71-72; Conclusion</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Tuning lifts Lasso LARS R² from 0.829 to 0.990</div><div class="dt">Untuned Lasso LARS had R² = 0.8287; the tuned version improves R² by about 19.4%. The authors credit regularisation for handling multicollinearity.</div><div class=ev>Evidence: Fig. 5 rows 24 vs 71; Conclusion</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">Linear regularised models beat tree ensembles here</div><div class="dt">Best tuned tree model: Gradient Boosting, R² = 0.961, MAE = 87.73. Some untuned boosters fail badly (LightGBM R² = -0.046, XGBoost R² = -0.271), and Kernel Ridge reaches R² = -29.9 with PCA features.</div><div class=ev>Evidence: Fig. 5</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Residual diagnostics pass, but multicollinearity is severe</div><div class="dt">Jarque-Bera p = 0.125, Shapiro-Wilk p = 0.300, Breusch-Pagan p = 0.506, Durbin-Watson = 2.24, Ljung-Box p = 0.453. VIFs reach 408 (GDP deflator), 376 (lending rate) and 190 (aluminium) in the full set; after random-forest selection the lending rate still has VIF = 10.7.</div><div class=ev>Evidence: Sec. IV b-c, Table 1</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Lending rate, silver and tin dominate predictions</div><div class="dt">SHAP ranks the lending interest rate as the most influential feature, followed by silver. CPO and tin have moderate effects, the exchange rate a limited one, and inflation and the Fed rate almost none. The regression coefficients are largest for tin (+544), lending rate (-318) and silver (+302).</div><div class=ev>Evidence: Figs. 6-7, equation in Sec. IV-e</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>Assembles an annual 1994-2023 dataset linking gold to macro variables and several commodity prices (tin, silver, nickel, aluminium, platinum, CPO), including an emerging-market (rupiah) context.</li><li>Describes a hybrid design in which an econometric regression captures linear structure and machine learning models the residual non-linearities. The results section, however, mainly reports a large model comparison.</li><li>Benchmarks about 75 regressor/feature-selection/tuning combinations (all variables, PCA, feature importance) on one table.</li><li>Combines classical diagnostic tests (normality, heteroskedasticity, autocorrelation, VIF) with SHAP explanations.</li><li>Provides a literature table of 15 recent gold studies and their gaps (Table 2).</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>With small, trending, collinear macro datasets, start with regularised linear models (Lasso / Elastic Net); complex ensembles rarely help.</li><li>Check VIFs before interpreting coefficients or SHAP directions. With VIFs in the hundreds, signs can flip.</li><li>Always compare against a naive benchmark and use a time-ordered out-of-sample design with enough test points; add a DM/GW test before claiming superiority.</li><li>Treat R² on price levels with suspicion: model returns or changes, or test for cointegration.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Gold is priced by a mix of macro forces (interest rates, the dollar, inflation) and links to other metals and commodities. Investors, central banks and producers want both a forecast and an explanation of <i>why</i> the price moves. The paper tries to bridge two traditions: interpretable econometric regressions with diagnostic tests (normality, heteroskedasticity, autocorrelation, multicollinearity), and flexible machine-learning regressors with explainability tools (SHAP). For a learner it is a useful case study in what such a pipeline looks like, and in how small samples, multicollinearity and unclear test design can make very high accuracy numbers misleading. (source: Gozali_2026_EconometricModelGoldUsingML.pdf)</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Multiple linear regression</h4><p><span class="k">In plain words</span>Explains a target (gold price) as a weighted sum of drivers plus an error term. Each weight (coefficient) is the change in the target for a one-unit change in that driver, holding the others fixed.</p><p><span class="k">Intuition</span>Like a recipe card: price = base + 544 per unit of tin - 318 per point of lending rate + ...</p><div class="formula">Y = β0 + β1·X1 + ... + βn·Xn + ε</div><div class="here"><span class="k">In this paper</span>The &#x27;econometric model&#x27; is such an equation with 11 drivers (Sec. IV-e); Lasso LARS is a regularised version of it.</div></div><div class="card concept"><h4>Multicollinearity and VIF</h4><p><span class="k">In plain words</span>When predictors move together (e.g. lending rate and GDP deflator), the regression cannot tell their effects apart. Coefficients become unstable and can even flip sign. The variance inflation factor (VIF) measures this; values above 10 are a common warning sign.</p><p><span class="k">Intuition</span>Two people always push a car together; you cannot tell who pushed harder.</p><div class="formula">VIF_j = 1 / (1 - R_j²), where R_j² comes from regressing X_j on the other predictors</div><div class="here"><span class="k">In this paper</span>VIFs reach 408 (GDP deflator), 376 (lending rate) and 190 (aluminium) in the full set. This is the main reason to treat individual coefficient signs with caution.</div></div><div class="card concept"><h4>Lasso and Least Angle Regression (LARS)</h4><p><span class="k">In plain words</span>Lasso adds a penalty on the absolute size of coefficients, shrinking weak ones to exactly zero. LARS is a fast algorithm for tracing Lasso solutions as the penalty changes.</p><p><span class="k">Intuition</span>A budget on total coefficient size forces the model to spend it only on the most useful predictors.</p><div class="formula">min Σ(y - Xβ)² + λ·Σ|β_j|</div><div class="here"><span class="k">In this paper</span>Tuned Lasso LARS is the winning model (R² = 0.990, MAPE = 3.16%).</div></div><div class="card concept"><h4>Tree ensembles (random forest, gradient boosting)</h4><p><span class="k">In plain words</span>Many decision trees combined. A random forest averages trees grown on resampled data; gradient boosting adds trees one at a time, each fixing the previous errors.</p><p><span class="k">Intuition</span>Asking many rule-of-thumb experts and combining their answers.</p><div class="formula">ŷ = Σ_k η·tree_k(x)  (boosting)</div><div class="here"><span class="k">In this paper</span>The best tuned tree model (Gradient Boosting, R² = 0.961) loses to Lasso. With 24 training points, trees have little data to split on.</div></div><div class="card concept"><h4>Accuracy metrics: R², MAE, RMSE, MAPE</h4><p><span class="k">In plain words</span>R² is the share of variance explained. MAE is the average absolute error. RMSE is the square root of the average squared error and penalises big misses. MAPE is the average percentage error.</p><p><span class="k">Intuition</span>MAPE 3.16% means predictions are off by about 3% of the gold price on average.</p><div class="formula">MAPE = (100/n)·Σ|y - ŷ|/|y|;  R² = 1 - Σ(y-ŷ)²/Σ(y-ȳ)²</div><div class="here"><span class="k">In this paper</span>Used to rank all models (Fig. 5). Note that R² on a trending series is easy to make high, and with about 6 test points each metric rests on very few errors.</div></div><div class="card concept"><h4>Regression diagnostic tests</h4><p><span class="k">In plain words</span>Checks of OLS assumptions: normal residuals (Jarque-Bera, Shapiro-Wilk), constant variance (Breusch-Pagan) and no autocorrelation (Durbin-Watson about 2, Ljung-Box). A p-value above 0.05 means the assumption is not rejected.</p><p><span class="k">Intuition</span>A health check before trusting the regression&#x27;s t-statistics.</p><div class="formula">DW = Σ(e_t - e_{t-1})² / Σe_t²  (≈ 2 means no first-order autocorrelation)</div><div class="here"><span class="k">In this paper</span>All pass (e.g. BP p = 0.506, DW = 2.24), but with 30 observations these tests have low power to detect problems.</div></div><div class="card concept"><h4>SHAP values</h4><p><span class="k">In plain words</span>A method from game theory that splits each prediction into contributions from each feature, so they add up to the prediction minus the average prediction.</p><p><span class="k">Intuition</span>Fairly sharing a team bonus according to how much each player&#x27;s presence changes the result.</p><div class="formula">ŷ(x) = E[ŷ] + Σ_j φ_j(x)</div><div class="here"><span class="k">In this paper</span>Fig. 7 ranks the lending rate first and silver second. Inflation and the Fed rate contribute almost nothing.</div></div><div class="card concept"><h4>Spurious regression with trending series</h4><p><span class="k">In plain words</span>Two series that both trend over time can show a high R² even with no real relationship. Econometricians test for unit roots and cointegration, or model changes rather than levels.</p><p><span class="k">Intuition</span>Ice-cream sales and the number of smartphones both grew over 20 years; that does not make one cause the other.</p><div class="formula">Check: ADF test on levels; regress Δy on Δx or test cointegration</div><div class="here"><span class="k">In this paper</span>(general background) The paper regresses price levels without unit-root or cointegration tests, so part of the R² = 0.99 may come from shared trends.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Gold is held by central banks, investors and jewellery and industrial users. Its price is usually linked to real interest rates (the opportunity cost of holding a non-yielding asset), the US dollar, inflation expectations and risk aversion (general background). In emerging markets such as Indonesia, gold is also a popular household store of value, and local interest and exchange rates shape demand in local currency (general background). This paper adds links to other commodities - silver, tin, nickel, aluminium and crude palm oil, which matter for Indonesia&#x27;s resource economy - and reports that lending rates, silver and tin are the strongest drivers in its model. For business users the realistic value is a structured view of which variables co-move with gold over the long run. It is not a trading-grade forecast: the data are annual and the test set is about 6 years.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">G</div><div><b>Gold investors and wealth managers</b><span>Use the driver ranking (lending rate, silver, tin) as a checklist of variables to monitor for long-horizon allocation, not as a timing signal.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Miners and producers (gold, tin, nickel)</b><span>Understand long-run co-movement between gold and base/industrial metals when planning budgets and hedges.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Central banks and policymakers in emerging markets</b><span>See how domestic lending rates and the exchange rate relate to gold prices, which matter for reserve and inflation policy.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers and model validators</b><span>Treat the paper as a cautionary example: check sample size, test design, multicollinearity and benchmarks before accepting R² of 0.99.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>Which macro and commodity indicators to include in a gold-monitoring dashboard.</li><li>Whether a simple regularised linear model is enough for long-horizon gold scenario analysis (here it beat complex ML).</li><li>How much weight to give model-based gold forecasts in annual budgeting, given small-sample uncertainty.</li><li>Whether to invest in higher-frequency (monthly/daily) data and formal out-of-sample testing before operational use.</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Assemble the annual dataset</h4><p class="what">Collect yearly gold prices for 1994-2023 with 13 candidate drivers: interest rates, inflation, GDP deflator, growth, IDR/USD, and silver, platinum, tin, nickel, aluminium and CPO prices.</p><p class="why"><b>Why:</b> Gold responds both to the cost of holding a non-yielding asset (interest rates, inflation, currency) and to its links with other commodities. Leaving out either block would hide part of the story.</p><div class="tools"><span class="chip">Excel dataset</span><span class="chip">Python/pandas</span></div><div class="out"><b>Output →</b> 30 x 15 table (Fig. 2)</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Split into training and test sets</h4><p class="what">Use 80% of the years to train and tune the models and keep 20% to test them.</p><p class="why"><b>Why:</b> Accuracy must be judged on data the model has not seen; otherwise flexible models simply memorise. With 30 years, the test set has only about 6 points, so test metrics are very noisy.</p><div class="tools"><span class="chip">80/20 split</span><span class="chip">K-fold cross-validation</span></div><div class="out"><b>Output →</b> About 24 training and 6 test years</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Run classical regression diagnostics</h4><p class="what">Check residual normality (Jarque-Bera, Shapiro-Wilk, Q-Q plot), heteroskedasticity (Breusch-Pagan), autocorrelation (Durbin-Watson, Ljung-Box) and multicollinearity (VIF).</p><p class="why"><b>Why:</b> OLS standard errors and t-tests assume these properties. Severe multicollinearity makes individual coefficients unstable and their signs unreliable.</p><div class="tools"><span class="chip">JB</span><span class="chip">Shapiro-Wilk</span><span class="chip">Breusch-Pagan</span><span class="chip">DW</span><span class="chip">Ljung-Box</span><span class="chip">VIF</span></div><div class="out"><b>Output →</b> Residuals pass; VIFs up to 408 flag severe collinearity</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Estimate the econometric equation</h4><p class="what">Fit a linear regression of gold price on 11 drivers, e.g. y = 1007.6 + 544.1·tin - 317.7·lend_int + 302.2·silver + 205.4·fed_rate + ...</p><p class="why"><b>Why:</b> A linear equation is transparent: each coefficient says how much gold moves per unit change of a driver. Per the design, its residuals are what the ML stage should improve on.</p><div class="tools"><span class="chip">OLS / linear regression</span></div><div class="out"><b>Output →</b> Econometric equation (Sec. IV-e, Fig. 6)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Compare many ML regressors and feature sets</h4><p class="what">Train linear, regularised, robust and tree-based models on three input sets (all variables, PCA components, random-forest-selected features) and rank them by R², MAE, MSE, RMSE and MAPE.</p><p class="why"><b>Why:</b> No single algorithm is best for every dataset. A broad comparison shows whether non-linear models add anything over regularised linear ones.</p><div class="tools"><span class="chip">Lasso / LARS</span><span class="chip">Huber</span><span class="chip">Gradient Boosting</span><span class="chip">Random Forest</span><span class="chip">XGBoost</span><span class="chip">PCA</span></div><div class="out"><b>Output →</b> Results table of 75+ runs (Fig. 5)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Tune the most promising models</h4><p class="what">Search hyperparameters (e.g. the Lasso penalty) for the top candidates and validate with K-fold cross-validation.</p><p class="why"><b>Why:</b> Default settings can badly under- or over-fit. The Lasso penalty controls how strongly collinear predictors are shrunk or removed.</p><div class="tools"><span class="chip">Hyperparameter search</span><span class="chip">K-fold CV</span></div><div class="out"><b>Output →</b> Tuned Lasso LARS: R² 0.990, MAPE 3.16%</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Explain the model with SHAP</h4><p class="what">Compute SHAP values to see how much each driver pushes each predicted gold price up or down.</p><p class="why"><b>Why:</b> Investors and policymakers need to know which drivers matter and in which direction, not only how accurate the model is.</p><div class="tools"><span class="chip">SHAP</span></div><div class="out"><b>Output →</b> Lending rate and silver dominate; inflation and Fed rate negligible (Fig. 7)</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Lasso / Lasso LARS regularisation</td><td>Plain OLS with all regressors</td><td>With VIFs in the hundreds, OLS coefficients are unstable. Lasso shrinks coefficients and can set some to zero, selecting features automatically and reducing over-fitting. LARS is an efficient algorithm for computing the Lasso path.</td></tr><tr><td>Broad AutoML-style model comparison</td><td>A single pre-chosen model</td><td>It reveals that, on this small annual dataset, regularised linear models beat complex tree ensembles, which tend to over-fit or fail with so few observations.</td></tr><tr><td>Three feature-selection routes (all, PCA, RF importance)</td><td>One fixed input set</td><td>It tests whether compressing collinear inputs (PCA) or keeping only important ones helps. In Fig. 5, PCA inputs generally performed worse.</td></tr><tr><td>SHAP explanations</td><td>Relying only on coefficients or feature-importance ranks</td><td>SHAP gives each feature&#x27;s contribution and direction for each prediction, and it works for both linear and tree models.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>1. The idea: let econometrics and machine learning work together.</b> Traditional econometric models are transparent, but they assume linear relationships and can miss sudden jumps. Machine-learning models capture non-linear patterns but are harder to interpret. The authors propose a sequential hybrid (Sec. III): first fit an econometric regression that captures theory-based linear links, then let machine learning model what is left (the residuals). The results section mainly reports a large comparison of regression and ML models plus an explanation step, and does not show the residual stage separately.</p><p><b>2. Data and split.</b> The dataset has 30 annual observations (1994-2023) of the gold price and 13 drivers: interest rates (Fed rate, lending rate, real rate), inflation and GDP deflator, growth, the rupiah-dollar rate, and silver, platinum, tin, nickel, aluminium and CPO prices. It is split 80/20, so about 24 years are used to train and tune and about 6 to test. <i>Why it matters:</i> every reported accuracy number on the test set comes from roughly six predictions, so one lucky or unlucky year can move MAPE a lot.</p><p><b>3. Diagnostic tests.</b> Before trusting a regression, econometricians check its assumptions. Residuals look normal (Jarque-Bera p = 0.125, Shapiro-Wilk p = 0.300). Variance looks constant (Breusch-Pagan p = 0.506). There is no first-order autocorrelation (Durbin-Watson = 2.24, Ljung-Box p = 0.453). The serious problem is <b>multicollinearity</b>: in the full set, VIFs reach 408 for the GDP deflator and 376 for the lending rate. When predictors move together, the model can trade one off against another, and individual coefficients - including their signs - become unreliable. This motivates Lasso.</p><p><b>4. The econometric equation.</b> The fitted linear model is y = 1007.62 + 544.06·tin - 317.74·lend_int + 302.18·silver + 205.42·fed_rate + 136.21·cpo + 126.40·real_int - 123.06·nickel - 64.81·ec_growth - 55.57·exch_rate + 22.90·inflation - 6.14·aluminium. The coefficients are in raw units, so their sizes are not directly comparable across variables with different scales.</p><p><b>5. The model horse race.</b> Using a PyCaret-style library, the authors train dozens of regressors - linear (OLS, Ridge, Lasso, Lasso LARS, Elastic Net, Bayesian Ridge, ARD), robust (Huber, RANSAC, Theil-Sen) and tree ensembles (Random Forest, Extra Trees, AdaBoost, Gradient Boosting, XGBoost, LightGBM, CatBoost). Each is tried on three input sets: all variables, PCA components, or variables picked by random-forest importance. Fig. 5 lists 75+ runs with R², MAE, MAPE, MSE and RMSE, flagged as tuned/untuned and linear/non-linear.</p><p><b>6. Tuning.</b> The best candidates get hyperparameter tuning, validated with K-fold cross-validation. For Lasso, the key hyperparameter is the penalty λ, which sets how hard coefficients are shrunk toward zero. Tuned Lasso LARS improves from R² = 0.829 to 0.990.</p><p><b>7. Explanation.</b> SHAP values decompose each prediction into contributions from each driver. They show the lending rate as most influential, then silver, with CPO and tin moderate and inflation and the Fed rate negligible.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>Headline.</b> Tuned Lasso LARS reaches R² = 0.990, MAE = 42.25 (price units, roughly USD/oz given the scale of Fig. 4) and MAPE = 3.16%. Plain Lasso is practically identical (R² = 0.9899, MAE = 42.18). Tuned ARD (0.983) and Huber (0.977) follow. The best tuned tree model is Gradient Boosting (R² = 0.961, MAE = 87.73). Untuned LightGBM and XGBoost have negative R², i.e. worse than predicting the average. <i>Interpretation:</i> with about 24 training points and strongly trending, collinear inputs, a shrunken linear model generalises better than trees, which need many observations to learn splits.</p><p><b>What the 0.99 does and does not mean.</b> Gold rose from about 250-400 to about 1,900 over the sample, and many drivers (other metal prices, deflator) trend too. On trending levels, a high R² is easy to achieve and is not evidence of forecasting skill. Accuracy on about 6 test years cannot separate a good model from a lucky one. The paper does not test against a naive benchmark (e.g. last year&#x27;s price) or apply a predictive-ability test. MAPE is also reported inconsistently: as fractions for untuned models (e.g. 0.1490) and as percentages for tuned ones (3.16).</p><p><b>Drivers.</b> The SHAP text says higher lending rates <i>raise</i> predicted gold and that silver acts <i>inversely</i>. Yet the regression equation gives the lending rate a negative coefficient (-317.7) and silver a positive one (+302.2). Such sign conflicts are typical under VIFs in the hundreds, so the driver story should be read as &#x27;these variables carry signal&#x27; rather than as reliable causal directions.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: methodological fragmentation in the literature (different data frequencies, samples, metrics) limits comparability; ML models lack interpretability; long-horizon/climate risks and emerging-market contexts are under-studied (Sec. IV Research Limitation, Table 2).</li><li>Reviewer: only 30 annual observations; an 80/20 split leaves about 6 test points, so R², MAE and MAPE are extremely noisy and ranking 75 models on them invites selection by luck (multiple-testing / data-snooping risk).</li><li>Reviewer: no naive benchmark (random walk / last year&#x27;s price) and no Diebold-Mariano or Giacomini-White test, so &#x27;better than traditional methods&#x27; is not statistically established.</li><li>Reviewer: price levels are regressed on trending variables without unit-root or cointegration tests - risk of spurious R².</li><li>Reviewer: the split is not described as chronological, and contemporaneous (same-year) drivers are used. The model therefore explains rather than forecasts unless future drivers are known.</li><li>Reviewer: the hybrid residual-learning stage described in Sec. III is not shown in the results. The Lasso LARS winner is a standard regularised linear model.</li><li>Reviewer: sign inconsistencies between coefficients (lending rate -317.7, silver +302.2) and the SHAP narrative (lending rate positive, silver inverse) - consistent with severe multicollinearity.</li><li>Reviewer: data sources are not itemised (&#x27;publicly available sources&#x27;), which limits reproducibility; the IHSG index appears in Fig. 1 but not in the dataset.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>With small, trending, collinear macro datasets, start with regularised linear models (Lasso / Elastic Net); complex ensembles rarely help.</li><li>Check VIFs before interpreting coefficients or SHAP directions. With VIFs in the hundreds, signs can flip.</li><li>Always compare against a naive benchmark and use a time-ordered out-of-sample design with enough test points; add a DM/GW test before claiming superiority.</li><li>Treat R² on price levels with suspicion: model returns or changes, or test for cointegration.</li><li>Monitor lending/real interest rates and silver alongside gold - they carry the most signal in this dataset - but validate on higher-frequency data before using them for decisions.</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why might Lasso beat gradient boosting on this dataset?</summary><div><p>With about 24 training points, trees cannot learn reliable splits and over-fit. Lasso&#x27;s penalty handles collinearity and keeps a simple linear structure that suits long-run trends.</p></div></details><details class="qa"><summary>The lending rate has a coefficient of -317.7 but SHAP says higher lending rates raise predicted gold. How can both be shown?</summary><div><p>They may come from different models, and with VIFs above 300 the effect of the lending rate is entangled with correlated variables (GDP deflator, real rate). Individual signs are therefore unstable and should not be read causally.</p></div></details><details class="qa"><summary>What does a MAPE of 3.16% on a 20% test split of 30 annual observations really tell you?</summary><div><p>The average percentage error over about 6 predictions. It is a very noisy estimate, and picking the best of 75 models on it overstates true accuracy.</p></div></details><details class="qa"><summary>How would you redesign the evaluation to make the forecasting claim credible?</summary><div><p>Use monthly data, a chronological rolling-origin split, lagged drivers, a random-walk benchmark and a DM/Giacomini-White test, and report results for the pre-chosen model rather than the best of many.</p></div></details><details class="qa"><summary>Why is a high R² on gold price levels not strong evidence?</summary><div><p>Gold and many drivers trend upward; regressions of trending levels can produce a high R² spuriously unless the series are cointegrated.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>LARS</b> - Least Angle Regression: an efficient algorithm for computing Lasso solutions.</div><div><b>Lasso</b> - Least Absolute Shrinkage and Selection Operator: regression with an L1 penalty.</div><div><b>ARD</b> - Automatic Relevance Determination: Bayesian regression that learns a separate shrinkage for each feature.</div><div><b>VIF</b> - Variance Inflation Factor: a measure of multicollinearity (above 10 is a common warning).</div><div><b>SHAP</b> - SHapley Additive exPlanations: feature-contribution decomposition of predictions.</div><div><b>MAPE</b> - Mean Absolute Percentage Error.</div><div><b>CPO</b> - Crude palm oil.</div><div><b>IHSG</b> - Indeks Harga Saham Gabungan: the Jakarta Composite stock index.</div><div><b>Perak</b> - Indonesian for silver (variable name in the SHAP plot).</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../giacomini-2006-testsofconditionalpredictive/giacomini-2006-testsofconditionalpredictive.html">Giacomini_2006_TestsofConditionalPredictive</a> - Provides the formal test of predictive ability that this paper&#x27;s model ranking lacks.</li><li><a href="../luo-2026-forecasting/luo-2026-forecasting.html">Luo_2026_forecasting</a> - Same theme - commodity price forecasting with many macro/market drivers and SHAP-style importance - but with deep learning on monthly coal data.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - TVP-VAR-SV and time-varying Granger causality between gold and the Euro-area long-term real interest rate under geopolitical shocks - a dynamic, causal view of the interest-rate driver this paper ranks first.</li><li><a href="../haquetopal-2015-relationshipgoldandau/haquetopal-2015-relationshipgoldandau.html">HaqueTopal_2015_RelationshipGoldandAU</a> - Long-run relationship and causality between the USD gold price and the AUD/USD exchange rate (weekly 1996-2014) - a properly time-series treatment of the gold-exchange-rate link that this paper finds weak.</li><li><a href="../qin-2020-shouldgoldbestored/qin-2020-shouldgoldbestored.html">Qin_2020_ShouldGoldBeStored</a> - Causality between geopolitical risk and the gold price - context for the safe-haven narrative this paper invokes for the 2008 and 2020 price jumps.</li></ul></div></section>
+<footer><div class="wrap">Source: Gozali_2026_EconometricModelGoldUsingML.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Gold Price via Econometrics + ML", "children": [{"label": "Question", "children": [{"label": "Forecast annual gold price", "note": "Using macro variables and commodity prices."}, {"label": "Which drivers matter?", "note": "Interest rates, FX, inflation, other metals, CPO."}, {"label": "Econometrics vs machine learning", "note": "Can a hybrid beat traditional methods?"}]}, {"label": "Data", "children": [{"label": "30 annual rows, 1994-2023", "note": "15 columns; gold_1994-2023.xlsx."}, {"label": "Macro variables", "note": "Fed rate, lending rate, real rate, inflation, GDP deflator, growth, IDR/USD."}, {"label": "Commodity prices", "note": "Silver, platinum, tin, nickel, aluminium, crude palm oil."}, {"label": "80/20 train-test split", "note": "Roughly 24 training and 6 test years."}]}, {"label": "Methods", "children": [{"label": "Classical diagnostic tests", "note": "JB, Shapiro-Wilk, Breusch-Pagan, Durbin-Watson, Ljung-Box, VIF."}, {"label": "Econometric regression equation", "note": "Linear model with 11 regressors."}, {"label": "75+ ML regressors compared", "note": "Linear, robust, Bayesian, trees, boosting."}, {"label": "Three feature sets", "note": "All variables, PCA, random-forest importance."}, {"label": "Hyperparameter tuning + K-fold", "note": "Tuned subset of models; K-fold CV mentioned."}, {"label": "SHAP explanations", "note": "Direction and size of each feature's effect."}]}, {"label": "Findings", "children": [{"label": "Lasso LARS R² 0.990", "note": "MAPE 3.16%, MAE 42.25 (tuned)."}, {"label": "Gradient Boosting R² 0.961", "note": "Best tree-based model (tuned)."}, {"label": "Tuning gain about 19%", "note": "Lasso LARS R² 0.829 -> 0.990."}, {"label": "Lending rate most influential", "note": "SHAP top feature; silver second."}, {"label": "Severe multicollinearity", "note": "VIF up to 408 (GDP deflator)."}]}, {"label": "Contributions", "children": [{"label": "Gold-macro-commodity dataset", "note": "Includes emerging-market context."}, {"label": "Large model benchmark", "note": "Single table of 75+ runs."}, {"label": "Diagnostics plus SHAP", "note": "Interpretability alongside accuracy."}]}, {"label": "Limitations", "children": [{"label": "Tiny sample", "note": "30 annual points; about 6 test years."}, {"label": "No formal forecast test", "note": "No DM/GW test or naive benchmark."}, {"label": "Hybrid step not shown", "note": "Residual-learning stage not reported."}, {"label": "Sign inconsistencies", "note": "Lending-rate sign differs between SHAP and coefficients."}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "Macro drivers move gold", "note": "Interest rates, FX, inflation, growth."}, {"label": "Commodity interlinkages", "note": "Silver, tin, nickel, CPO co-move with gold."}, {"label": "Hybrid beats single method", "note": "Econometrics + ML more accurate."}]}, {"label": "Research design", "children": [{"label": "Research-flow chart (Fig. 1)", "note": "Literature -> data -> classic tests -> econometrics -> validation."}, {"label": "Hybrid residual concept", "note": "ML learns econometric residuals (Sec. III)."}, {"label": "Model horse race", "note": "PyCaret-style comparison table (Fig. 5)."}]}, {"label": "Data preparation", "children": [{"label": "Annual series 1994-2023", "note": "Public sources; names normalised."}, {"label": "80/20 split", "note": "Training set also used for tuning."}, {"label": "Feature selection variants", "children": [{"label": "All variables", "note": "Full 13 predictors."}, {"label": "PCA components", "note": "Compresses collinear inputs."}, {"label": "Random-forest importance", "note": "Keeps 7 variables (Table 1)."}]}, {"label": "Multicollinearity handling", "note": "Lasso regularisation; VIF check."}]}, {"label": "Estimation / identification", "children": [{"label": "OLS-type econometric equation", "note": "Intercept 1007.6; tin +544, lending rate -318."}, {"label": "Regularised linear models", "note": "Lasso, Lasso LARS, Elastic Net, Ridge, ARD."}, {"label": "Robust regressors", "note": "Huber, RANSAC, Theil-Sen."}, {"label": "Tree ensembles", "note": "Random forest, AdaBoost, GBR, XGBoost, LightGBM, CatBoost."}, {"label": "Hyperparameter tuning", "note": "Improves top models; K-fold CV."}]}, {"label": "Validation & robustness", "children": [{"label": "Error metrics", "note": "R², MAE, MSE, RMSE, MAPE."}, {"label": "Residual normality", "note": "JB p = 0.125; SW p = 0.300."}, {"label": "Heteroskedasticity / autocorrelation", "note": "BP p = 0.506; DW = 2.24; LB p = 0.453."}, {"label": "Variance inflation factors", "note": "Up to 408 in full set."}]}, {"label": "Inference & interpretation", "children": [{"label": "SHAP summary plot", "note": "Lending rate, silver dominate (Fig. 7)."}, {"label": "Coefficient bar chart", "note": "Tin, lending rate, silver largest (Fig. 6)."}, {"label": "Safe-haven narrative", "note": "Gold rises after 2008 and 2020 crises."}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'gozali-2026-econometricmodelgoldusingml-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'gozali-2026-econometricmodelgoldusingml-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

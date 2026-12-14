@@ -1,0 +1,696 @@
+{
+  "meta": {
+    "title": "Relationship between the gold price and the Australian dollar - US dollar exchange rate",
+    "short_title": "Gold price and AUD/USD",
+    "authors": [
+      "Md. Aminul Haque",
+      "Erkan Topal",
+      "Eric Lilford"
+    ],
+    "year": 2015,
+    "venue": "Mineral Economics 28:65-78",
+    "doi": "10.1007/s13563-015-0067-y",
+    "source_file": "HaqueTopal_2015_RelationshipGoldandAU.pdf",
+    "field": "Mineral economics / applied econometrics",
+    "method_tags": [
+      "Cointegration",
+      "VECM",
+      "VAR",
+      "Granger causality",
+      "Unit root testing"
+    ],
+    "domain_tags": [
+      "Gold",
+      "Exchange rates",
+      "Australian dollar",
+      "Mining project valuation"
+    ],
+    "paper_type": "Empirical"
+  },
+  "tldr": "Australia is a big gold exporter and its currency is a 'commodity currency', so gold miners need to know how the USD gold price and the AUD/USD exchange rate move together. Using weekly averages from 1996 to 2014, the authors find both series are non-stationary but tied by a long-run (cointegrating) relationship in which a 1% rise in the gold price goes with about a 0.5% appreciation of the AUD against the USD. Granger tests show causality in both directions, for prices and for returns, and the Spearman rank correlation between the two price levels is about 0.91.",
+  "research_question": "Is there a long-run relationship and causal (predictive) link between the USD gold price and the AUD/USD exchange rate, and how strong is their correlation, for use in valuing Australian gold mining projects?",
+  "why_it_matters": "An Australian gold mine sells gold priced in US dollars but pays most of its costs (labour, local services) in Australian dollars. Its margin therefore depends on *both* the gold price and AUD/USD, and on how they co-move: if the AUD tends to strengthen when gold rises, part of the gold windfall is lost on conversion. Valuation methods that model several uncertainties at once (e.g. real-option valuation with stochastic gold price and exchange rate) need a correlation parameter between them, and hedging programmes need to know whether the two risks offset or compound. The paper aims to supply that empirical relationship, which the authors say had limited prior literature (Han et al. 2012; Apergis & Papoulakos 2013).",
+  "at_a_glance": [
+    {
+      "label": "Sample",
+      "value": "1996 - 2014",
+      "note": "weekly averages, nominal, natural logs; number of observations not reported"
+    },
+    {
+      "label": "Integration order",
+      "value": "I(1) both",
+      "note": "ADF and DF-GLS: non-stationary in levels, stationary in first differences (Tables 1-6)"
+    },
+    {
+      "label": "Cointegration",
+      "value": "1 vector",
+      "note": "Johansen trace r=0: 18.87 > 18.17 (5% cv); r=1: 3.52 < 3.74 (Table 7)"
+    },
+    {
+      "label": "Long-run elasticity",
+      "value": "≈ 0.5",
+      "note": "1% higher gold -> ~0.5% AUD appreciation; beta = (1, -0.50), p = 0.000"
+    },
+    {
+      "label": "Granger causality",
+      "value": "Both directions",
+      "note": "gold -> AUD/USD chi2 26.77 (p 0.000); AUD/USD -> gold chi2 10.47 (p 0.015) (Table 9)"
+    },
+    {
+      "label": "Spearman rho",
+      "value": "0.91",
+      "note": "price levels, stable at lags 0, 3, 5 (Table 13)"
+    }
+  ],
+  "data": {
+    "description": "Spot gold price (USD/oz) from Kitco and the spot AUD/USD exchange rate from the Reserve Bank of Australia, 1996-2014. Weekly averages are computed for both series, kept in nominal terms, and converted to natural logarithms; percentage log returns (log differences x 100) are also computed. Spot rather than forward prices are used because the headline spot rate is what is commonly reported. Over the period AUD/USD ranged from 0.4857 (2 April 2001) to 1.0939 (2 May 2011). All estimation was done in Stata 13. The paper describes the span as 'almost 17 years', although 1996-2014 is closer to 19 years, and does not report the exact start/end weeks or sample size.",
+    "period": "1996 - 2014",
+    "frequency": "Weekly (weekly averages)",
+    "variables": [
+      {
+        "name": "LNGP",
+        "detail": "Natural log of the weekly-average spot gold price, USD/oz (Kitco), nominal"
+      },
+      {
+        "name": "LNER",
+        "detail": "Natural log of the weekly-average AUD/USD spot exchange rate (US dollars per AUD, RBA), nominal"
+      },
+      {
+        "name": "LNRGP / LNRER",
+        "detail": "Percentage log returns of gold and AUD/USD (100 x log difference)"
+      }
+    ],
+    "sources": [
+      "Kitco (kitcogold.com)",
+      "Reserve Bank of Australia"
+    ]
+  },
+  "key_findings": [
+    {
+      "headline": "Both series are I(1): trending in levels, stationary in changes",
+      "detail": "ADF with trend: gold -2.745 (p 0.218), AUD/USD -2.722 (p 0.227) in levels; -15.939 and -13.281 (p 0.000) in first differences. DF-GLS agrees for lags 1-20.",
+      "evidence": "Tables 1-6"
+    },
+    {
+      "headline": "One long-run cointegrating relationship links gold and AUD/USD",
+      "detail": "Johansen trace test (3 lags) rejects 'no cointegration' (18.87 vs 5% critical value 18.17) but not 'at most one' (3.52 vs 3.74).",
+      "evidence": "Table 7"
+    },
+    {
+      "headline": "1% higher gold price -> about 0.5% stronger AUD",
+      "detail": "Normalised cointegrating vector beta = (1, -0.50), p = 0.000, close to the ~0.6% found by Apergis & Papoulakos (2013). Adjustment coefficients alpha = -0.0196 (p 0.001) and 0.0042 (p 0.026): about 1.9% of a deviation from equilibrium is corrected per week through the exchange rate.",
+      "evidence": "VECM estimates, Sect. 'Estimation of the VECM parameters'"
+    },
+    {
+      "headline": "Causality runs both ways, in prices and in returns",
+      "detail": "Levels VAR: gold -> AUD/USD chi2 = 26.769 (df 3, p 0.000); AUD/USD -> gold chi2 = 10.471 (p 0.015). Returns VAR: chi2 = 23.71 (p 0.000) and 11.895 (p 0.008). Structural IRFs show responses dying out after about 5-6 weeks.",
+      "evidence": "Tables 9 and 11, Figs. 3-4"
+    },
+    {
+      "headline": "Strong positive rank correlation of about 0.91",
+      "detail": "Spearman rho between gold and AUD/USD levels is 0.9117 at lag 0, 0.9109 at lag 3 and 0.9104 at lag 5.",
+      "evidence": "Table 13"
+    }
+  ],
+  "contributions": [
+    "Provides a long-sample (1996-2014, weekly) estimate of the gold - AUD/USD long-run elasticity (~0.5) for mining project valuation.",
+    "Combines unit-root, Johansen cointegration, VECM, VAR Granger causality, SVAR impulse responses and rank correlation in one applied workflow.",
+    "Documents bi-directional causality, including for return series, where earlier work focused on levels or on one direction.",
+    "Frames the results explicitly for mine managers: correlation input for multi-factor real-option valuation and hedging decisions."
+  ],
+  "paper_mindmap": {
+    "label": "Gold price and AUD/USD",
+    "children": [
+      {
+        "label": "Question",
+        "children": [
+          {
+            "label": "Long-run gold-AUD link?",
+            "note": "Cointegration between USD gold and AUD/USD."
+          },
+          {
+            "label": "Direction of causality",
+            "note": "Does gold drive AUD, AUD drive gold, or both?"
+          },
+          {
+            "label": "Correlation for valuation",
+            "note": "Input for multi-uncertainty mine valuation."
+          }
+        ]
+      },
+      {
+        "label": "Context",
+        "children": [
+          {
+            "label": "AUD is a commodity currency",
+            "note": "Minerals exports ~AU$151 bn in 2013-14."
+          },
+          {
+            "label": "USD revenue, AUD costs",
+            "note": "Weak AUD cushions miners' margins."
+          },
+          {
+            "label": "Dutch disease discussion",
+            "note": "Booming mining sector crowds out others."
+          }
+        ]
+      },
+      {
+        "label": "Data",
+        "children": [
+          {
+            "label": "Weekly averages 1996-2014"
+          },
+          {
+            "label": "Kitco spot gold, USD/oz"
+          },
+          {
+            "label": "RBA spot AUD/USD"
+          },
+          {
+            "label": "Nominal, natural logs",
+            "note": "Also percentage log returns."
+          }
+        ]
+      },
+      {
+        "label": "Methods",
+        "children": [
+          {
+            "label": "Unit-root tests",
+            "children": [
+              {
+                "label": "ADF",
+                "note": "Levels non-stationary; differences stationary."
+              },
+              {
+                "label": "DF-GLS (ERS)",
+                "note": "Lags 1-20 confirm I(1)."
+              }
+            ]
+          },
+          {
+            "label": "Johansen trace test",
+            "note": "3 lags, one cointegrating vector."
+          },
+          {
+            "label": "VECM",
+            "note": "Long-run beta and adjustment speeds alpha."
+          },
+          {
+            "label": "VAR Granger causality",
+            "note": "Levels and returns, Wald chi-square."
+          },
+          {
+            "label": "SVAR impulse responses",
+            "note": "On first differences of logs."
+          },
+          {
+            "label": "Spearman rank correlation",
+            "note": "Lags 0, 3, 5."
+          }
+        ]
+      },
+      {
+        "label": "Findings",
+        "children": [
+          {
+            "label": "Both series I(1)"
+          },
+          {
+            "label": "One cointegrating vector",
+            "note": "Trace 18.87 > 18.17."
+          },
+          {
+            "label": "Elasticity ≈ 0.5",
+            "note": "1% gold -> 0.5% AUD rise."
+          },
+          {
+            "label": "1.9% weekly error correction",
+            "note": "Through the exchange rate."
+          },
+          {
+            "label": "Bi-directional Granger causality",
+            "note": "Prices and returns."
+          },
+          {
+            "label": "Spearman rho ≈ 0.91"
+          }
+        ]
+      },
+      {
+        "label": "Contributions",
+        "children": [
+          {
+            "label": "Long-sample weekly evidence"
+          },
+          {
+            "label": "Valuation-ready correlation input"
+          }
+        ]
+      },
+      {
+        "label": "Limitations",
+        "children": [
+          {
+            "label": "Bivariate, nominal only",
+            "note": "Other commodities, rates, inflation omitted."
+          },
+          {
+            "label": "Correlation on trending levels",
+            "note": "Inflated; returns correlation not reported."
+          },
+          {
+            "label": "No structural-break tests",
+            "note": "GFC and mining boom inside sample."
+          }
+        ]
+      }
+    ]
+  },
+  "methodology_mindmap": {
+    "label": "Methodology",
+    "children": [
+      {
+        "label": "Hypotheses",
+        "children": [
+          {
+            "label": "Gold and AUD/USD cointegrated"
+          },
+          {
+            "label": "Gold Granger-causes AUD/USD",
+            "note": "Higher gold -> more exports -> stronger AUD."
+          },
+          {
+            "label": "AUD/USD Granger-causes gold"
+          },
+          {
+            "label": "Strong positive correlation"
+          }
+        ]
+      },
+      {
+        "label": "Research design",
+        "children": [
+          {
+            "label": "Bivariate time-series design"
+          },
+          {
+            "label": "Long sample for accuracy",
+            "note": "Authors argue longer data improves estimates."
+          },
+          {
+            "label": "Standard Engle-Granger / Johansen workflow"
+          }
+        ]
+      },
+      {
+        "label": "Data preparation",
+        "children": [
+          {
+            "label": "Weekly averages of spot data"
+          },
+          {
+            "label": "Natural logs, nominal terms"
+          },
+          {
+            "label": "Log returns x 100",
+            "note": "For the returns VAR."
+          }
+        ]
+      },
+      {
+        "label": "Estimation / identification",
+        "children": [
+          {
+            "label": "ADF and DF-GLS unit roots",
+            "children": [
+              {
+                "label": "Three ADF specifications",
+                "note": "Trend, drift, no constant."
+              },
+              {
+                "label": "DF-GLS lags 1-20",
+                "note": "No trend and ERS specs."
+              }
+            ]
+          },
+          {
+            "label": "Johansen trace, lag 3"
+          },
+          {
+            "label": "VECM: alpha and beta",
+            "note": "Beta normalised on exchange rate."
+          },
+          {
+            "label": "Levels VAR per Sims",
+            "note": "No differencing to keep cointegration info."
+          },
+          {
+            "label": "SVAR for structural IRFs"
+          }
+        ]
+      },
+      {
+        "label": "Validation & robustness",
+        "children": [
+          {
+            "label": "VECM eigenvalue stability",
+            "note": "One unit root imposed, rest inside circle (Table 8)."
+          },
+          {
+            "label": "VAR eigenvalue stability",
+            "note": "Largest modulus 0.9998 (Table 10)."
+          },
+          {
+            "label": "Returns VAR replicates causality",
+            "note": "Tables 11-12."
+          },
+          {
+            "label": "Correlation at lags 0, 3, 5",
+            "note": "Unchanged ~0.91."
+          }
+        ]
+      },
+      {
+        "label": "Inference & interpretation",
+        "children": [
+          {
+            "label": "Beta as elasticity",
+            "note": "-0.50 -> 0.5% AUD per 1% gold."
+          },
+          {
+            "label": "Alpha as correction speed",
+            "note": "~1.9% per week."
+          },
+          {
+            "label": "Wald chi-square for causality"
+          },
+          {
+            "label": "Mining valuation implications",
+            "note": "Correlation for ROV models, hedging."
+          }
+        ]
+      }
+    ]
+  },
+  "approach_pipeline": [
+    {
+      "title": "Collect and transform the data",
+      "what": "Weekly averages of Kitco spot gold (USD/oz) and RBA spot AUD/USD, 1996-2014, nominal; take natural logs; compute percentage log returns.",
+      "why": "Logs make coefficients interpretable as elasticities (percentage responses) and stabilise variance; weekly averaging smooths daily noise. Returns are needed for a stationary second analysis.",
+      "tools": [
+        "Kitco",
+        "RBA",
+        "Stata 13"
+      ],
+      "output": "LNGP, LNER and their returns"
+    },
+    {
+      "title": "Test for unit roots",
+      "what": "ADF (with trend, with drift, without constant) and DF-GLS (no-trend and ERS, lags 1-20) on levels and first differences.",
+      "why": "Regressing one trending series on another can produce spurious regressions with meaningless t-statistics. Knowing both are I(1) determines the right next step (cointegration) and rules out ARDL-type alternatives needed for mixed orders.",
+      "tools": [
+        "ADF",
+        "DF-GLS"
+      ],
+      "output": "Both series I(1) at 1% (Tables 1-6)"
+    },
+    {
+      "title": "Test for cointegration",
+      "what": "Johansen trace test with 3 lags for the number of cointegrating vectors r.",
+      "why": "Two I(1) series can still share a common long-run path. If they do, a model in differences alone would throw away that equilibrium information.",
+      "tools": [
+        "Johansen trace test"
+      ],
+      "output": "r = 1 (Table 7)"
+    },
+    {
+      "title": "Estimate the VECM",
+      "what": "Estimate long-run vector beta and adjustment coefficients alpha; check stability via companion-matrix eigenvalues.",
+      "why": "Beta gives the long-run elasticity between gold and AUD/USD; alpha shows which variable does the correcting and how fast deviations close.",
+      "tools": [
+        "VECM",
+        "Eigenvalue stability"
+      ],
+      "output": "beta = (1, -0.50); alpha = (-0.0196, 0.0042); stable (Table 8, Fig. 1)"
+    },
+    {
+      "title": "Granger causality in a levels VAR",
+      "what": "Unrestricted 2-variable VAR in log levels, Wald chi-square tests that each variable's lags can be excluded from the other's equation; check VAR stability.",
+      "why": "Following Sims, levels are kept because differencing cointegrated series discards long-run information; the Wald tests answer 'does past gold help predict AUD/USD and vice versa?'.",
+      "tools": [
+        "VAR",
+        "Granger Wald test"
+      ],
+      "output": "Bi-directional causality (Table 9); stable (Table 10)"
+    },
+    {
+      "title": "Structural impulse responses",
+      "what": "SVAR on first differences of logs; trace response of AUD/USD to a gold shock and vice versa.",
+      "why": "Granger tests give yes/no; IRFs show the size and duration of responses, useful for how long a shock matters.",
+      "tools": [
+        "SVAR",
+        "IRF"
+      ],
+      "output": "Responses die out after ~6 and ~5 weeks (Figs. 3-4)"
+    },
+    {
+      "title": "Repeat causality on returns",
+      "what": "VAR on percentage log returns of gold and AUD/USD, Wald tests and stability check.",
+      "why": "Returns are stationary, so standard test distributions apply; confirms the levels result is not an artefact of non-stationarity.",
+      "tools": [
+        "VAR",
+        "Granger Wald test"
+      ],
+      "output": "Bi-directional causality (Tables 11-12)"
+    },
+    {
+      "title": "Measure correlation for valuation",
+      "what": "Spearman rank correlation between gold and AUD/USD at lags 0, 3 and 5.",
+      "why": "Multi-factor stochastic valuation models of mines need a correlation parameter between the uncertainties.",
+      "tools": [
+        "Spearman rho"
+      ],
+      "output": "rho ≈ 0.91 (Table 13)"
+    }
+  ],
+  "method_choices": [
+    {
+      "choice": "Johansen cointegration + VECM",
+      "instead_of": "OLS regression of gold on AUD/USD in levels",
+      "why": "Both series are I(1), so plain OLS could be spurious; Johansen tests for a genuine long-run link and the VECM separates long-run equilibrium (beta) from short-run adjustment (alpha)."
+    },
+    {
+      "choice": "VAR in levels for Granger tests",
+      "instead_of": "VAR in first differences",
+      "why": "With cointegrated I(1) variables, differencing throws away the equilibrium information (Enders 2004, citing Sims). A caveat for learners: Wald tests in levels VARs with unit roots can have non-standard distributions; the returns VAR provides a cross-check."
+    },
+    {
+      "choice": "Two unit-root tests (ADF and DF-GLS)",
+      "instead_of": "ADF alone",
+      "why": "DF-GLS (Elliott-Rothenberg-Stock) has better power when a mean or trend is present, so agreement between the two strengthens the I(1) conclusion."
+    },
+    {
+      "choice": "Spearman rank correlation",
+      "instead_of": "Pearson correlation",
+      "why": "Rank correlation is robust to outliers and non-linear monotonic links. However, computing it on trending price levels rather than returns inflates it - see limitations."
+    }
+  ],
+  "background_technical": [
+    {
+      "concept": "Stationarity, unit roots and I(1)",
+      "plain": "A stationary series has a stable mean and variance over time. A series with a unit root drifts without returning to a fixed level; if its first difference is stationary it is 'integrated of order one', I(1).",
+      "intuition": "A price level is like a hiker's position (wanders away); the weekly change is like the size of each step (stays in a range).",
+      "formula": "X_t = δ X_{t-1} + ε_t ; unit root if δ = 1. ADF: ΔX_t = α + ρ X_{t-1} + ∂t + Σ φ_i ΔX_{t-i} + w_t , H0: ρ = 0",
+      "in_this_paper": "Both log gold and log AUD/USD are I(1), which justifies the cointegration analysis."
+    },
+    {
+      "concept": "Spurious regression",
+      "plain": "Two unrelated trending series often show high correlation and 'significant' regression coefficients just because both trend.",
+      "intuition": "Ice-cream sales and the height of a growing tree both rise over the summer; that does not make them related.",
+      "in_this_paper": "The reason the authors test unit roots first - and the reason the 0.91 correlation on price levels should be read with caution."
+    },
+    {
+      "concept": "Cointegration and the Johansen test",
+      "plain": "Two I(1) series are cointegrated if some combination of them is stationary: they may wander, but they wander together and cannot drift apart for long. Johansen's trace test counts how many such combinations exist.",
+      "intuition": "A dog and its owner on a long leash: both wander through the park, but the distance between them stays bounded.",
+      "formula": "λ_trace(r) = -T Σ_{j=r+1}^{n} ln(1 - λ̂_j)",
+      "in_this_paper": "One cointegrating vector found (trace 18.87 vs 18.17 at r = 0), i.e. a long-run gold-AUD equilibrium."
+    },
+    {
+      "concept": "Vector error correction model (VECM)",
+      "plain": "A VAR in differences plus an 'error-correction' term that pulls variables back toward their long-run equilibrium. Beta defines the equilibrium; alpha says how fast and through which variable the gap closes.",
+      "intuition": "A thermostat: when the room (exchange rate) deviates from the set point implied by gold, it adjusts a little each week.",
+      "formula": "ΔX_t = α β' X_{t-1} + Σ Γ_j ΔX_{t-j} + v + δt + ε_t",
+      "in_this_paper": "beta = (1, -0.50) gives the 0.5 elasticity; alpha = -0.0196 means about 1.9% of a deviation is corrected per week via AUD/USD."
+    },
+    {
+      "concept": "Granger causality",
+      "plain": "X Granger-causes Y if X's past values improve the forecast of Y beyond Y's own past. It is predictive, not proof of mechanism.",
+      "intuition": "If yesterday's gold price helps you guess today's AUD better than yesterday's AUD alone, gold 'Granger-causes' AUD.",
+      "formula": "Y_t = β10 + Σ β1k X_{t-k} + Σ β2k Y_{t-k} + e ; H0: all β1k = 0 (Wald chi-square)",
+      "in_this_paper": "Found in both directions, for price levels (Table 9) and returns (Table 11)."
+    },
+    {
+      "concept": "VAR stability and impulse responses",
+      "plain": "A VAR is stable if all eigenvalues of its companion matrix are inside the unit circle, so shocks die out. An impulse response traces how a one-time shock to one variable affects the other over time; a structural VAR (SVAR) adds assumptions to make shocks interpretable.",
+      "intuition": "Ring a bell: in a stable system the sound fades; the IRF is the recording of the fade.",
+      "in_this_paper": "Largest VAR eigenvalue 0.9998 (just inside), VECM has one imposed unit root; SVAR responses fade within ~5-6 weeks."
+    },
+    {
+      "concept": "Commodity currency",
+      "plain": "A currency whose value tracks the prices of the country's main commodity exports (AUD, CAD, NZD are classic examples, Chen & Rogoff 2003).",
+      "intuition": "When the world pays more for what Australia digs up, more foreign money must be converted into AUD, pushing the AUD up.",
+      "in_this_paper": "The economic rationale for expecting gold -> AUD causality and a positive long-run relation."
+    },
+    {
+      "concept": "Spearman rank correlation",
+      "plain": "Correlation computed on ranks instead of raw values; measures how consistently two variables move in the same direction, robust to outliers.",
+      "intuition": "Do the weeks with the highest gold also tend to be the weeks with the strongest AUD?",
+      "in_this_paper": "rho ≈ 0.91 on levels; for valuation models a correlation of returns is usually what is needed (reviewer note)."
+    }
+  ],
+  "background_business": {
+    "context": "Australia's minerals exports were about AU$151 billion in 2013-14, with iron ore, gold and coal the main contributors, and its currency moves with commodity prices. Gold is priced in USD but Australian miners' cost base is largely in AUD. When the AUD is weak, USD revenue converts into more AUD, which can protect margins (the paper cites gold falling by US$200/oz in April 2013 and the AUD's 14% fall from July to December 2014). Conversely, if gold and AUD rise together, Australian miners capture less of a gold rally in local-currency terms.\n\nThe paper's estimate - a 1% gold rise goes with about 0.5% AUD appreciation in the long run - quantifies this natural partial hedge. That matters for project valuation (cash flows in AUD), hedging (whether to hedge gold, currency or both) and for macro views on the AUD. The paper also discusses 'Dutch disease': booming resource sectors drawing skills and capital away from the rest of the economy.",
+    "stakeholders": [
+      {
+        "who": "Gold mine managers and CFOs",
+        "use": "Use the correlation and elasticity when building AUD-denominated revenue forecasts and multi-factor (gold + FX) project valuations."
+      },
+      {
+        "who": "Mining project evaluators and real-option analysts",
+        "use": "Plug a gold-FX correlation into stochastic valuation models instead of assuming independence."
+      },
+      {
+        "who": "Treasury and hedging teams",
+        "use": "Recognise that AUD-gold co-movement partly offsets gold-price risk in AUD terms; size gold and FX hedges jointly."
+      },
+      {
+        "who": "Commodity and FX traders",
+        "use": "Use gold as an input in AUD/USD views and vice versa, given bi-directional Granger causality."
+      },
+      {
+        "who": "Investors in Australian gold equities",
+        "use": "Understand why AUD-reported margins move less than the USD gold price (general background)."
+      }
+    ],
+    "decisions": [
+      "What correlation between gold price and AUD/USD to assume in a mine valuation or feasibility study.",
+      "Whether to hedge gold price, currency, or both, and in what ratio.",
+      "How to translate a USD gold-price scenario into AUD revenue scenarios for budgeting.",
+      "Whether a weak AUD can be relied on to offset a falling gold price."
+    ]
+  },
+  "walkthrough": "**1. Start from the business problem.** An Australian gold miner earns USD and spends AUD. To value a mine with both gold price and exchange-rate uncertainty, you need to know how the two are related: do they move together in the long run, who leads whom, and how correlated are they? The paper sets out to answer these with standard time-series econometrics.\n\n**2. Prepare the data.** Spot gold (Kitco) and spot AUD/USD (RBA) are averaged to weekly values for 1996-2014, kept nominal and logged. Logs mean that a coefficient of 0.5 can be read as 'a 1% change in one goes with a 0.5% change in the other'. Percentage log returns are also computed for a second, stationary analysis.\n\n**3. Check stationarity first.** Why? If two series both trend, regressing one on the other produces impressive but meaningless results (spurious regression). The ADF test regresses the weekly change on last week's level plus lagged changes; if the level coefficient is not significantly negative, the series has a unit root. Three ADF specifications and the more powerful DF-GLS test (lags 1-20) all say the same: both series are non-stationary in levels (e.g. gold ADF -2.745, p 0.218) and stationary in first differences (gold -15.939, p 0.000). Both are I(1).\n\n**4. Look for a long-run equilibrium.** Two I(1) series can still be tied together - like a dog on a leash. The Johansen trace test with 3 lags checks how many independent stationary combinations exist. At r = 0 the trace statistic 18.87 exceeds the 5% critical value 18.17, so 'no cointegration' is rejected; at r = 1, 3.52 < 3.74, so exactly one long-run relation exists. Note the r = 0 rejection is narrow.\n\n**5. Estimate the error-correction model.** The VECM separates two things. Beta, the cointegrating vector normalised as (1, -0.50), describes the equilibrium: log AUD/USD ≈ 0.5 x log gold + constant, so a 1% gold rise goes with about 0.5% AUD appreciation in the long run. Alpha describes adjustment: the exchange-rate coefficient -0.0196 means roughly 1.9% of any gap from equilibrium is closed each week through the AUD; the gold coefficient 0.0042 is smaller. Eigenvalue checks confirm the VECM is stable with exactly one unit root imposed.\n\n**6. Test predictive causality.** A 2-variable VAR is estimated in levels, following Sims' argument that differencing cointegrated series discards information. Wald tests ask whether three lags of gold can be dropped from the AUD equation (no: chi2 26.77, p 0.000) and vice versa (no: chi2 10.47, p 0.015). Causality runs both ways, stronger from gold to AUD.\n\n**7. Check dynamics and robustness.** A structural VAR on differenced logs shows a gold shock moves AUD/USD significantly for a few weeks, fading after about 6; an AUD shock moves gold for about 5. Repeating the Granger tests on returns (which are stationary, so test distributions are standard) again finds causality both ways (p 0.000 and 0.008).\n\n**8. Quantify co-movement.** Finally the Spearman rank correlation of the two series is 0.91 and barely changes with 3- or 5-week lags. The authors offer this as the correlation input for mining valuation models.",
+  "results_explained": "The core result is the long-run elasticity of about **0.5**: over 1996-2014, when gold was 1% higher, the AUD was on average about 0.5% stronger against the USD (VECM beta, p = 0.000), close to the 0.6 of Apergis & Papoulakos (2013). Economically, half of a USD gold rally is 'given back' to the currency for an Australian producer in the long run, which is a natural partial hedge. The adjustment coefficients say it is mainly the exchange rate that moves to restore equilibrium (1.9% of the gap per week), consistent with the commodity-currency story that gold drives the AUD more than the other way round.\n\nThe Granger results support that ordering in strength: excluding gold from the AUD equation gives chi2 = 26.77 (p < 0.001), while excluding AUD from the gold equation gives 10.47 (p = 0.015). The return-based VAR tells the same story (23.71 and 11.90; note the extracted Table 11 labels both equations LNRGP, so the direction of each line must be taken from the text). The SVAR impulse responses show effects last only about 5-6 weeks, so the short-run predictive link is quickly absorbed.\n\nThe Spearman correlation of 0.91 should be interpreted carefully. It is computed on price *levels*, which both trended strongly upward during the 2001-2011 commodity boom, so it largely reflects shared trends. For a stochastic valuation model, the relevant input is usually the correlation of returns (shocks), which the paper does not report and would likely be much lower. Similarly, the cointegration evidence is only marginal (18.87 vs 18.17), the VAR's largest eigenvalue is 0.9998 (barely stable), and no structural-break tests are run despite the GFC and mining boom in the sample. The direction and rough size of the link are credible; the precise numbers are best treated as indicative.",
+  "limitations": [
+    "Authors: other economic and non-economic factors (other commodities, inflation, exports, supply and demand) influence AUD/USD and gold but are outside the scope (Conclusion).",
+    "Authors: suggest Artificial Neural Networks as future work.",
+    "Reviewer: the Spearman correlation (0.91) is computed on non-stationary price levels, so it is inflated by common trends; valuation models need the correlation of returns, which is not reported.",
+    "Reviewer: cointegration is marginal (trace 18.87 vs 18.17 at 5%), and the deterministic terms (constant/trend) in the Johansen test are not stated; the conclusion could change with specification.",
+    "Reviewer: Granger Wald tests in a levels VAR with I(1) variables can have non-standard distributions unless a Toda-Yamamoto style correction is used; the returns VAR partly addresses this.",
+    "Reviewer: no tests for structural breaks, although the sample spans the 2001-2011 commodity boom and the GFC; the elasticity may not be stable.",
+    "Reviewer: bivariate model with nominal data - USD strength, interest-rate differentials, iron ore and coal prices are omitted, so the gold -> AUD link may partly proxy broader commodity prices.",
+    "Reviewer: weekly averaging introduces artificial autocorrelation in returns; sample size and exact dates are not reported, the period is described as 'almost 17 years' though 1996-2014 spans about 19, and returns are described as 'daily' differences.",
+    "Reviewer: the SVAR identification assumptions are not described."
+  ],
+  "practical_takeaways": [
+    "For Australian gold producers, assume gold and AUD/USD move together in the long run: roughly 0.5% AUD appreciation per 1% gold rise - a natural partial hedge on AUD revenues.",
+    "Gold leads AUD/USD more strongly than the reverse, consistent with the AUD being a commodity currency.",
+    "Short-run spillovers fade within about 5-6 weeks.",
+    "Always test for unit roots before regressing or correlating price series; use cointegration/VECM for I(1) series.",
+    "For valuation inputs, estimate correlations on returns, not price levels, and check stability across sub-periods.",
+    "Model gold-price and exchange-rate risk jointly when evaluating or hedging Australian mining projects."
+  ],
+  "study_questions": [
+    {
+      "q": "Why must unit-root tests come before the cointegration and correlation analysis?",
+      "a": "Because regressions or correlations between trending (I(1)) series can be spurious. Establishing I(1) tells you to use cointegration methods rather than plain OLS."
+    },
+    {
+      "q": "What does beta = (1, -0.50) mean in plain words?",
+      "a": "In long-run equilibrium, log AUD/USD ≈ 0.5 x log gold + constant: a 1% higher gold price is associated with about a 0.5% stronger AUD against the USD."
+    },
+    {
+      "q": "What does the adjustment coefficient -0.0196 on the exchange rate tell you?",
+      "a": "When the two series are away from equilibrium, about 1.9% of the gap is closed each week by movements in AUD/USD, i.e. the currency does most of the adjusting."
+    },
+    {
+      "q": "Why is a Spearman correlation of 0.91 on price levels not a good input for a mine valuation model?",
+      "a": "Both series trended during the sample, which inflates level correlations. Valuation models simulate shocks to returns, so the correlation of returns is the relevant parameter."
+    },
+    {
+      "q": "Why estimate the Granger VAR in levels and then repeat it on returns?",
+      "a": "Levels keep long-run information from the cointegrating relation; returns are stationary so test distributions are standard. Agreement between the two makes the bi-directional causality conclusion more credible."
+    },
+    {
+      "q": "How does AUD-gold co-movement affect an Australian miner when gold rises 10%?",
+      "a": "If the AUD strengthens about 5%, the AUD gold price rises only about 5%, so the miner captures roughly half of the USD rally in local-currency revenue."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "ADF",
+      "definition": "Augmented Dickey-Fuller unit-root test."
+    },
+    {
+      "term": "DF-GLS / ERS",
+      "definition": "Dickey-Fuller test with GLS detrending (Elliott, Rothenberg & Stock 1996), more powerful than ADF."
+    },
+    {
+      "term": "I(1)",
+      "definition": "Integrated of order one: non-stationary in levels, stationary after first differencing."
+    },
+    {
+      "term": "VECM",
+      "definition": "Vector error correction model."
+    },
+    {
+      "term": "SVAR",
+      "definition": "Structural vector autoregression."
+    },
+    {
+      "term": "IRF",
+      "definition": "Impulse response function."
+    },
+    {
+      "term": "LNGP / LNER",
+      "definition": "Natural logs of the gold price and of the AUD/USD exchange rate."
+    },
+    {
+      "term": "ROV",
+      "definition": "Real option valuation of mining projects."
+    },
+    {
+      "term": "Dutch disease",
+      "definition": "A resource boom that harms other sectors via currency appreciation and resource reallocation."
+    }
+  ],
+  "related_in_collection": [
+    {
+      "file": "Kim_Topal_2022_RelationshipIronWithOthers.pdf",
+      "relation": "Same research group (Topal, Curtin University) studying relationships between a mined commodity (iron ore) and other variables; likely a similar mineral-economics workflow."
+    },
+    {
+      "file": "Andreani_2025_TVGC_gold.pdf",
+      "relation": "Also studies gold with currencies (controls for EUR/USD), but lets relationships change over time with a TVP-VAR-SV; a useful contrast to the constant-parameter VECM here."
+    },
+    {
+      "file": "Qin_2020_ShouldGoldBeStored.pdf",
+      "relation": "Gold Granger-causality study that shows full-sample tests can hide time-varying relationships - a caution for the full-sample results here."
+    },
+    {
+      "file": "Magzumov_2025_CointegrationandCausality.pdf",
+      "relation": "Applies the same toolkit (cointegration plus causality testing) in a commodity setting."
+    },
+    {
+      "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+      "relation": "Causality analysis among commodity (steel) prices; a comparable application of Granger-type methods to metals markets."
+    },
+    {
+      "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+      "relation": "Models the gold price, potentially with exchange rates as drivers; follows up on the ANN/ML direction suggested here as future work."
+    }
+  ]
+}

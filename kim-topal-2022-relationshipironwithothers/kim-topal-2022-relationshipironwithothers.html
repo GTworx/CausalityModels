@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron ore vs 12 commodities - Paper Handbook</title><style>:root{
+  --ink:#1d2433; --muted:#5b6475; --line:#e3e1da; --bg:#f7f6f2; --card:#ffffff;
+  --accent:#0f5e66; --accent-soft:#e4f1f1; --gold:#b8860b; --gold-soft:#fbf3dc;
+  --c0:#2a6fdb; --c1:#d9822b; --c2:#1f9d74; --c3:#c2417a; --c4:#7a5af5; --c5:#b8860b; --c6:#0e8fa3; --c7:#d14b3c;
+  --radius:12px; --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em;background:#efede6;padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1d2433 0%,#16404a 60%,#0f5e66 100%);color:#fff;padding:40px 0 34px}
+.hero .crumb{font-size:13px;opacity:.75;margin-bottom:10px}
+.hero .crumb a{color:#fff}
+.hero h1{font-size:clamp(26px,3.4vw,38px);line-height:1.18;margin:0 0 12px;letter-spacing:-.01em;max-width:960px}
+.hero .by{opacity:.88;font-size:15px}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.tag.m{background:rgba(255,214,120,.18);border-color:rgba(255,214,120,.4)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:2px 4px 2px 0;font-weight:500}
+.chip.out{background:var(--gold-soft);color:#7a5a06}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(247,246,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13.5px;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:#ebe9e2;color:var(--ink)}
+
+section{padding:38px 0 8px}
+h2{font-size:25px;margin:0 0 6px;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.lede{color:var(--muted);margin:0 0 20px;max-width:820px}
+h3{font-size:18px;margin:26px 0 10px}
+.prose{max-width:820px}
+.prose p{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+/* infographic: paper */
+.ig{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.ig-q{padding:26px 28px;background:linear-gradient(90deg,var(--gold-soft),#fff);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ig-q .qmark{width:52px;height:52px;border-radius:14px;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.ig-q .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#7a5a06;font-weight:700}
+.ig-q .text{font-size:19px;font-weight:600;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--line)}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.stat .l{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;margin-bottom:6px}
+.stat .nt{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.35}
+.ig-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:0}
+.ig-col{padding:24px 26px}
+.ig-col+.ig-col{border-left:1px solid var(--line)}
+.ig-h{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:0 0 12px}
+.var{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.var:last-child{border-bottom:0}
+.var b{min-width:0;flex:0 0 42%}
+.var span{color:var(--muted)}
+.find{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.find:last-child{border-bottom:0}
+.find .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.find .hd{font-weight:650;line-height:1.3;margin-bottom:3px}
+.find .dt{font-size:14.5px;color:#3a4252}
+.find .ev{font-size:12px;color:var(--muted);margin-top:4px}
+.ig-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line);background:#fbfaf7}
+.ig-foot>div{padding:20px 26px}
+.ig-foot>div+div{border-left:1px solid var(--line)}
+.ig-foot ul{margin:0;padding-left:18px;font-size:14.5px}
+.ig-foot li{margin-bottom:5px}
+
+/* mindmap */
+.mm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.mm-bar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 11px;cursor:pointer;color:var(--ink)}
+.mm-bar button:hover{border-color:var(--accent);color:var(--accent)}
+.mm-hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+.mm-wrap{overflow:auto;max-height:78vh;padding:8px;background:radial-gradient(circle,#ecebe5 1px,transparent 1px) 0 0/18px 18px}
+.mm-svg{display:block}
+.mm-node:hover rect:first-child{filter:brightness(.97)}
+
+/* concepts */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.concept h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.concept h4:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.concept p{margin:0 0 8px;font-size:15px}
+.concept .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:block;margin-bottom:1px}
+.formula{font-family:var(--mono);font-size:13.5px;background:#f3f1ea;border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:6px 0 10px;overflow-x:auto;white-space:pre-wrap}
+.here{background:var(--accent-soft);border-radius:8px;padding:8px 11px;font-size:14px}
+
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.stake{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stake:last-child{border-bottom:0}
+.stake .ico{width:36px;height:36px;border-radius:10px;background:var(--gold-soft);color:#7a5a06;display:grid;place-items:center;font-weight:700}
+.stake b{display:block}
+.stake span{font-size:14.5px;color:#3a4252}
+ul.check{list-style:none;padding:0;margin:0}
+ul.check li{padding:7px 0 7px 28px;position:relative;border-bottom:1px dashed var(--line);font-size:15px}
+ul.check li:last-child{border-bottom:0}
+ul.check li:before{content:"\2713";position:absolute;left:4px;top:7px;color:var(--c2);font-weight:800}
+ul.warn li:before{content:"!";color:var(--c7);left:9px}
+
+/* approach pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 30px;counter-reset:s}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 18px 16px;border-top:5px solid var(--sc)}
+.step:not(:last-child):after{content:"\279C";position:absolute;right:-25px;top:50%;transform:translateY(-50%);color:#b9b6ab;font-size:20px}
+.step .sn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sc);color:#fff;font-weight:750;font-size:14px;margin-bottom:8px}
+.step h4{margin:0 0 8px;font-size:16.5px;line-height:1.3}
+.step .what{font-size:14.5px;margin:0 0 10px}
+.step .why{font-size:13.8px;color:#4a5160;background:#f6f5f0;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.step .why b{color:var(--sc)}
+.step .tools{margin-bottom:6px}
+.step .out{font-size:13px;color:#7a5a06}
+.choices{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.choices th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);background:#fbfaf7;padding:11px 14px;border-bottom:1px solid var(--line)}
+.choices td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.choices tr:last-child td{border-bottom:0}
+.choices td:first-child{font-weight:650;color:var(--accent)}
+.choices td:nth-child(2){color:var(--muted)}
+
+/* study */
+details.qa{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0}
+details.qa summary{cursor:pointer;padding:13px 16px;font-weight:600;list-style:none}
+details.qa summary:before{content:"Q";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--gold);color:#fff;font-size:12px;margin-right:10px}
+details.qa div{padding:0 16px 14px 48px;color:#3a4252}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 22px}
+.gl div{font-size:14.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rel a{font-weight:600}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px}
+
+/* index page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px;text-decoration:none;color:var(--ink);border-top:4px solid var(--accent);transition:transform .12s}
+.pcard:hover{transform:translateY(-2px)}
+.pcard .yr{font-size:12px;color:var(--muted);font-weight:600}
+.pcard h3{margin:4px 0 8px;font-size:17px;line-height:1.3}
+.pcard p{font-size:14px;color:#3a4252;margin:0 0 10px;flex:1}
+.matrix{border-collapse:collapse;font-size:13px;background:#fff;border:1px solid var(--line)}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+.matrix th.rot{height:150px;white-space:nowrap;vertical-align:bottom;padding:4px 2px}
+.matrix th.rot>div{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600}
+.matrix td.p{text-align:left;white-space:nowrap}
+.matrix td.y{background:var(--accent);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+ol.path{counter-reset:p;list-style:none;padding:0}
+ol.path li{counter-increment:p;position:relative;padding:10px 0 10px 48px;border-left:2px solid var(--line);margin-left:16px}
+ol.path li:before{content:counter(p);position:absolute;left:-16px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+@media (max-width:820px){
+  .ig-body,.biz{grid-template-columns:1fr}
+  .ig-col+.ig-col,.ig-foot>div+div{border-left:0;border-top:1px solid var(--line)}
+  .step:not(:last-child):after{content:"\2193";right:50%;top:auto;bottom:-24px;transform:none}
+}
+@media print{
+  nav.toc,.mm-bar{display:none}
+  body{background:#fff;font-size:12.5px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mm-wrap{max-height:none;overflow:visible}
+  .mm-svg{max-width:100%;height:auto}
+  section{break-inside:avoid-page;padding-top:18px}
+  .card,.step,.ig,.mm{box-shadow:none}
+  details.qa div{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="crumb"><a href="../index.html">← Handbook index</a> · Mineral economics / commodity econometrics</div>
+  <h1>Relationship of iron ore price with other major commodity prices</h1>
+  <div class="by">Yoochan Kim, Apurna Ghosh, Erkan Topal, Ping Chang · Mineral Economics 35:295-307 · 2022 · <a href="https://doi.org/10.1007/s13563-022-00301-x" style="color:#fff">doi:10.1007/s13563-022-00301-x</a></div>
+  <div class="tags"><span class="tag m">Cointegration</span><span class="tag m">VECM</span><span class="tag m">Granger causality</span><span class="tag m">VAR</span><span class="tag m">Unit root testing</span><span class="tag">Iron ore</span><span class="tag">Base metals</span><span class="tag">Energy (oil, coal, LNG)</span><span class="tag">Precious metals</span><span class="tag">Mining</span><span class="tag">Empirical</span></div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#overview">Overview</a><a href="#paper-map">Paper map</a><a href="#background">Background</a><a href="#method-map">Method map</a><a href="#approach">Approach</a><a href="#walkthrough">Walkthrough</a><a href="#results">Results</a><a href="#critique">Critique</a><a href="#study">Study</a></div></nav>
+<section id="overview"><div class="wrap"><h2><span class="n">1</span>Paper at a glance</h2><p class="lede">Using about 30 years of monthly prices (1990-2020), the authors ask which of 12 commodity prices move together with the iron ore price in the long run. Unit-root tests, Johansen co-integration (pairwise and all 13 series together), a vector error correction model (VECM) and Granger causality tests point to oil, Australian coal and copper as the commodities most tightly linked to iron ore, with influence running in both directions.</p>
+<div class="ig">
+  <div class="ig-q"><div class="qmark">?</div><div><div class="label">Research question</div><div class="text">Do monthly iron ore prices share long-run equilibrium relationships (co-integration) and short-run predictive links (error correction, Granger causality) with 12 other major commodity prices and a metals price index, and in which direction does influence run?</div></div></div>
+  <div class="stats"><div class="stat"><div class="l">Sample</div><div class="v">1990-2020</div><div class=nt>monthly prices, Indexmundi; ~30 years</div></div><div class="stat"><div class="l">Series</div><div class="v">13</div><div class=nt>iron ore + 11 commodities + IMF-style metals price index (CPI)</div></div><div class="stat"><div class="l">Lags scanned</div><div class="v">0-45 months</div><div class=nt>co-integration re-tested at every lag (Table 3, Fig. 1)</div></div><div class="stat"><div class="l">Significant VECMs</div><div class="v">3 of 12</div><div class=nt>oil, Australian coal, copper (p &lt; 0.05, Table 6)</div></div><div class="stat"><div class="l">Oil elasticity</div><div class="v">≈1.34</div><div class=nt>β1 = -1.3415: +1% oil ↔ +1.34% iron ore (authors&#x27; reading)</div></div><div class="stat"><div class="l">Multivariate rank</div><div class="v">2 → 10</div><div class=nt>number of co-integrating vectors cycles with lag (Fig. 1)</div></div></div>
+  <div class="ig-body">
+    <div class="ig-col"><div class="ig-h">Data &amp; setting</div><p style="font-size:14.5px;margin:0 0 10px">Monthly price series for iron ore and 12 comparison series, all downloaded from Indexmundi (accessed April 2020). The comparison set was chosen to cover the portfolio of a typical diversified miner: energy (oil, Australian thermal coal, LNG) because it fuels industry and steelmaking; base metals (aluminium, copper, nickel, zinc, tin, lead) because they serve end uses similar to steel; precious metals (gold, silver) as gauges of the economic climate and market risk; and a Commodity Price Index for metals (called CPI in the paper - not the consumer price index). Prices are used in natural logarithms for the VECM. The authors give the period as 1990-2020 (their price chart starts at US$37.50/t in March 1990 and discusses prices up to April 2020); the exact number of observations is not reported.</p><div class="var"><b>Period</b><span>c. March 1990 - April 2020</span></div><div class="var"><b>Frequency</b><span>Monthly</span></div><div class="var"><b>Iron ore</b><span>US$/tonne, the target series</span></div><div class="var"><b>Energy</b><span>crude oil, Australian (thermal) coal, LNG</span></div><div class="var"><b>Base metals</b><span>aluminium, copper, nickel, zinc, tin, lead</span></div><div class="var"><b>Precious metals</b><span>gold, silver</span></div><div class="var"><b>CPI (metals)</b><span>Commodity Price Index for metals, a basket index</span></div><div class="var"><b>Sources</b><span>Indexmundi commodity prices, MATLAB Econometrics Toolbox (jcitest, VEC estimation), Microsoft Excel Data Analysis (ADF)</span></div></div>
+    <div class="ig-col"><div class="ig-h">Key findings</div><div class="find"><div class="num" style="background:var(--c0)">1</div><div><div class="hd">All 13 price series are non-stationary in levels</div><div class="dt">ADF p-values stay far above 0.05 at every lag from 0 to 6 months (e.g. iron ore 0.25-0.43, gold 0.95-0.99, LNG 0.12-0.18), so every series has a unit root and co-integration methods are applicable.</div><div class=ev>Evidence: Table 2</div></div></div><div class="find"><div class="num" style="background:var(--c1)">2</div><div><div class="hd">Pairwise co-integration with iron ore is strongest for aluminium and LNG</div><div class="dt">Counting the 46 lag settings (0-45 months), aluminium is co-integrated with iron ore at 45 and LNG at 41; nickel at 22, Australian coal at 11, zinc 9, CPI 6, oil 5, silver 4; copper, tin, lead and gold never reach a full co-integrating relation. Co-integration is most common at lags of 1-10 months.</div><div class=ev>Evidence: Table 3, Appendix Fig. 2</div></div></div><div class="find"><div class="num" style="background:var(--c2)">3</div><div><div class="hd">System-wide co-integration rises and falls in a cycle</div><div class="dt">In the 13-variable Johansen test the co-integration rank is 4 at lag 0, 6 at lag 1, falls to 2 by 8-11 months, climbs to 10 between 20 and 27 months, then drops to 1-2 out to 45 months. The authors fit N = 8·sin[π/15·(L−10)] + 2 and read it as a 20-27 month market-wide adjustment cycle.</div><div class=ev>Evidence: Fig. 1, Eq. 14</div></div></div><div class="find"><div class="num" style="background:var(--c3)">4</div><div><div class="hd">Only oil, Australian coal and copper give significant VECMs</div><div class="dt">Adjustment coefficients α = (α1, α2): oil (−0.0360, 0.0374; p = 0.031, 0.009), coal (−0.0133, 0.0479; p = 0.035, 0.023), copper (−0.0653, 0.3122; p = 0.041, 0.029). The other nine have p &gt; 0.05.</div><div class=ev>Evidence: Table 6</div></div></div><div class="find"><div class="num" style="background:var(--c4)">5</div><div><div class="hd">Long-run elasticities: oil ≈1.34, coal ≈1.29, copper ≈0.017</div><div class="dt">The normalised co-integrating coefficients β1 are −1.3415 (oil), −1.2858 (coal) and −0.0168 (copper), which the authors interpret as a 1% rise in the other price being associated with a 1.34%, 1.29% and 0.017% rise in iron ore.</div><div class=ev>Evidence: Table 6, Conclusions</div></div></div><div class="find"><div class="num" style="background:var(--c5)">6</div><div><div class="hd">Granger causality: iron ore and coal/oil lead each other</div><div class="dt">Iron ore Granger-causes coal and oil from a 1-month lag (statistics 22.2 and 13.8 vs critical 3.84) and copper at 12 and 18 months. Copper Granger-causes iron ore from lag 1 (10.8 vs 3.84), coal from lag 2 (14.3 vs 5.99) and oil from lag 2 (9.9 vs 5.99). Several of these lag details differ from the paper&#x27;s text summary (see limitations).</div><div class=ev>Evidence: Tables 4-5</div></div></div></div>
+  </div>
+  <div class="ig-foot">
+    <div><div class="ig-h">What is new</div><ul><li>First study (per the authors) to examine iron ore against a broad set of 12 commodity prices relevant to diversified mining portfolios, rather than against exchange rates or macro variables only.</li><li>Combines bivariate and multivariate Johansen co-integration and scans the lag length from 0 to 45 months to show how co-integration evidence changes with the lag chosen.</li><li>Uses VECM adjustment speeds and Granger causality to identify oil, Australian coal and copper as the commodities with two-way links to iron ore over 1990-2020.</li><li>Proposes an empirical sine-curve description of the system-wide co-integration rank, interpreted as a 20-27 month adjustment cycle in the commodity pricing system.</li></ul></div>
+    <div><div class="ig-h">So what - takeaways</div><ul><li>Treat iron ore, Australian thermal coal and oil as a linked block when assessing diversification: a portfolio holding all three is less diversified than it looks.</li><li>Gold and lead show almost no long-run link with iron ore in this sample, so they offer more genuine diversification against iron ore price risk.</li><li>Copper may be a useful short-run signal, since it adjusts quickly (α2 ≈ 0.31) and Granger-predicts iron ore from a 1-month lag. Its long-run elasticity is tiny, so do not use it as a level hedge.</li><li>Before relying on any pairwise co-integration result, check that it holds across lag choices and sub-periods. This paper shows the answer can flip with the lag.</li></ul></div>
+  </div>
+</div><h3>Why this question matters</h3><div class="prose"><p>Iron ore is the raw material for steel and one of the most important seaborne commodities; Australia and Brazil supply most exports and China buys about two-thirds of world imports (source paper, citing OEC). Since the mid-2000s iron ore moved from long-term contracts to annual negotiation and then to spot/index pricing, and the price has swung between roughly US$40 and almost US$190 per tonne. For a miner, the price drives the ultimate pit limit and the net present value of a mine; for diversified miners and investors holding several commodities, knowing which prices move together determines how much diversification a portfolio really has. If other, more liquid commodity prices carry information about iron ore, they can feed into short- and long-term iron ore price forecasting tools.</p></div></div></section><section id="paper-map"><div class="wrap"><h2><span class="n">2</span>Mindmap of the paper</h2><p class="lede">The whole paper on one page: question, data, methods, findings, contributions, limitations.</p><div class="mm" id="mm-paper"></div></div></section><section id="background"><div class="wrap"><h2><span class="n">3</span>Background you need</h2><p class="lede">The technical ideas the paper stands on, and the business world it speaks to.</p><h3>Technical background</h3><div class="grid2"><div class="card concept"><h4>Stationarity and unit roots</h4><p><span class="k">In plain words</span>A stationary series fluctuates around a stable mean with stable variance. A series with a unit root has no anchor: shocks are permanent and the series wanders (a random walk, possibly with drift).</p><p><span class="k">Intuition</span>A dog on a short leash (stationary) keeps coming back to its owner; a dog off the leash (unit root) can end up anywhere and stays where it wandered.</p><div class="formula">x_t = ρ·x_{t−1} + ε_t ; unit root when ρ = 1. ADF: Δx_t = α + γ·x_{t−1} + Σ φ_i Δx_{t−i} + ε_t, H0: γ = 0</div><div class="here"><span class="k">In this paper</span>All 13 prices fail to reject the unit-root null (Table 2), which is the entry ticket for co-integration analysis and a warning against running ordinary regressions on price levels.</div></div><div class="card concept"><h4>Co-integration</h4><p><span class="k">In plain words</span>Two or more wandering (I(1)) series are co-integrated if some weighted combination of them is stationary - they can drift, but not apart from each other for long.</p><p><span class="k">Intuition</span>A drunk walking his dog: each path wanders unpredictably, but the leash keeps the distance between them bounded.</p><div class="formula">x_t, y_t ~ I(1); co-integrated if z_t = y_t − β·x_t ~ I(0)</div><div class="here"><span class="k">In this paper</span>Iron ore is tested for such a &#x27;leash&#x27; with each commodity and with all of them together. Aluminium and LNG show it at almost every lag; gold and lead almost never.</div></div><div class="card concept"><h4>Johansen test and co-integration rank</h4><p><span class="k">In plain words</span>A likelihood-based test on a VAR system that counts how many independent stationary combinations (rank r) exist among n series. The trace test checks &#x27;at most r&#x27; against more; the maximum-eigenvalue test checks r against r+1.</p><p><span class="k">Intuition</span>Among 13 prices, the rank counts how many separate &#x27;leashes&#x27; tie them together. Rank 0 = no leash; rank 12 = everything tied to everything.</p><div class="formula">ΔX_t = Π·X_{t−1} + Σ Γ_i ΔX_{t−i} + ε_t ; r = rank(Π), Π = α·β′</div><div class="here"><span class="k">In this paper</span>The multivariate rank moves from 2 to 10 as the lag changes (Fig. 1). Note that rank counts relations in the system, not specifically &#x27;commodities co-integrated with iron ore&#x27;.</div></div><div class="card concept"><h4>Vector error correction model (VECM)</h4><p><span class="k">In plain words</span>A model for co-integrated series in which each price&#x27;s monthly change depends on its recent changes and on yesterday&#x27;s gap from the long-run equilibrium. α (speed of adjustment) says how much of the gap is closed per period.</p><p><span class="k">Intuition</span>A thermostat: when the room (price pair) is away from the set point (equilibrium), the heater pushes it back; α is how hard it pushes each month.</p><div class="formula">ΔFe_t = α1·(Fe_{t−1} − β1·Y_{t−1}) + … ; ΔY_t = α2·(Fe_{t−1} − β1·Y_{t−1}) + …</div><div class="here"><span class="k">In this paper</span>For copper α1 = −0.0653 means about 6.5% of the disequilibrium is corrected per month through iron ore; α2 = 0.3122 means copper also moves strongly to restore the relation (Table 6).</div></div><div class="card concept"><h4>Granger causality</h4><p><span class="k">In plain words</span>X Granger-causes Y if past values of X improve the prediction of Y beyond what Y&#x27;s own past provides. It is about predictive content, not physical cause.</p><p><span class="k">Intuition</span>Dark clouds Granger-cause rain; they do not cause it, but they help you forecast it.</p><div class="formula">Y_t = c + Σ a_k·Y_{t−k} + Σ b_k·X_{t−k} + e_t ; H0: all b_k = 0 (Wald / χ² test)</div><div class="here"><span class="k">In this paper</span>Used to confirm two-way predictive links between iron ore and oil, coal, copper. The statistic is compared with χ² critical values (3.84 for 1 lag, 5.99 for 2, 21.03 for 12, 28.87 for 18).</div></div><div class="card concept"><h4>Spurious regression</h4><p><span class="k">In plain words</span>Regressing one non-stationary series on another unrelated one often gives significant coefficients and high R² purely by chance, because both trend.</p><p><span class="k">Intuition</span>Ice-cream sales and the number of smartphones both rose over 30 years - a regression would &#x27;link&#x27; them.</p><div class="here"><span class="k">In this paper</span>The reason for starting with unit-root tests and using co-integration/VECM instead of plain regressions on price levels. Also why Granger tests run on levels of I(1) prices need care (see limitations).</div></div><div class="card concept"><h4>Elasticity in log-log relations</h4><p><span class="k">In plain words</span>When both prices are in logs, a coefficient tells the percentage change in one associated with a 1% change in the other.</p><p><span class="k">Intuition</span>An elasticity of 1.34 means iron ore tends to move 1.34% for each 1% oil move in the long run.</p><div class="formula">ln Fe_t = β1·ln Oil_t + u_t → β1 = %ΔFe / %ΔOil</div><div class="here"><span class="k">In this paper</span>Used to read β1 for oil (1.34), coal (1.29) and copper (0.017). The sign convention of β = (1, −β1) is not fully explained, so the direction of the long-run relation should be checked before use.</div></div></div><h3>Business &amp; policy context</h3><div class="biz"><div class="card prose"><p>Iron ore is mined mainly in Australia and Brazil (56% of production, 74% of exports) and bought overwhelmingly by China (66% of imports), so supply and demand are concentrated and politically sensitive (source paper, citing OEC 2021 and Wilson 2017). Since 2006 the market has moved from long-term contracts to annual negotiations and then to spot trades at index prices, which raised volatility: the price ran from US$37.90 in Dec 2004 to US$197.12 by early 2008, fell to US$59.78 in April 2009, recovered to US$187.18 in Feb 2011 and dropped to US$40.50 by Dec 2015 (Discussion, Fig. 3).</p><p>Large miners (general background: e.g. companies producing iron ore alongside copper, coal and aluminium) manage a portfolio of commodities. Whether those prices move together determines how much a downturn in one is cushioned by others, how mine plans (pit limits, cut-off grades) should respond, and how investors hedge.</p></div><div class="card"><div class="ig-h">Who uses this</div><div class="stake"><div class="ico">D</div><div><b>Diversified mining companies</b><span>Judge how much diversification an iron ore + coal + copper portfolio really gives, and stress-test NPV against joint price moves.</span></div></div><div class="stake"><div class="ico">M</div><div><b>Mine planners</b><span>Feed related commodity prices into iron ore price scenarios used for pit limits and production targets.</span></div></div><div class="stake"><div class="ico">C</div><div><b>Commodity traders</b><span>Look for relative-value (pairs) opportunities where a co-integrated pair has drifted from equilibrium and is expected to revert at the estimated speed α.</span></div></div><div class="stake"><div class="ico">I</div><div><b>Investors and portfolio managers</b><span>Avoid double exposure by recognising that iron ore, coal and oil exposures share common drivers.</span></div></div><div class="stake"><div class="ico">R</div><div><b>Risk managers</b><span>Use co-movement estimates to set correlation assumptions in Value-at-Risk and scenario analysis.</span></div></div><div class="ig-h" style="margin-top:16px">Decisions it informs</div><ul class="check"><li>How to weight iron ore versus coal, copper and oil in a mining or investment portfolio.</li><li>Whether oil, coal or copper prices should be inputs to iron ore price forecasts and budgets.</li><li>Whether a cross-commodity hedge (e.g. using a more liquid market) is plausible for iron ore exposure - noting that this paper alone does not establish hedge effectiveness.</li><li>How long to expect a shock in one commodity to take to spread through the wider commodity complex (the 20-27 month window suggested by the authors).</li></ul></div></div></div></section><section id="method-map"><div class="wrap"><h2><span class="n">4</span>Mindmap of the scientific methodology</h2><p class="lede">How the paper does science: hypotheses, design, data preparation, estimation, validation and inference.</p><div class="mm" id="mm-method"></div></div></section><section id="approach"><div class="wrap"><h2><span class="n">5</span>The approach, step by step</h2><p class="lede">Each stage of the pipeline: what is done, why it is needed, which tools, and what comes out.</p><div class="pipe"><div class="step" style="--sc:var(--c0)"><div class="sn">1</div><h4>Collect and log-transform prices</h4><p class="what">Download ~30 years of monthly prices for iron ore and 12 comparison series from one source (Indexmundi); use natural logs where elasticities are needed.</p><p class="why"><b>Why:</b> One source gives consistent units and timing. Logs turn level differences into percentage differences, so a long-run coefficient reads as an elasticity and exponential growth becomes linear.</p><div class="tools"><span class="chip">Indexmundi</span><span class="chip">MATLAB</span></div><div class="out"><b>Output →</b> 13 aligned monthly series, 1990-2020</div></div><div class="step" style="--sc:var(--c1)"><div class="sn">2</div><h4>Unit-root testing (ADF)</h4><p class="what">Run augmented Dickey-Fuller tests with 0-6 lags under three specifications (pure AR, AR with drift, trend-stationary) on every series.</p><p class="why"><b>Why:</b> Co-integration only makes sense for series that wander (have a unit root). Regressing one wandering series on another can produce a &#x27;spurious regression&#x27; with high R² and no real link; the test tells us which toolbox is valid.</p><div class="tools"><span class="chip">ADF test</span><span class="chip">Excel Data Analysis</span></div><div class="out"><b>Output →</b> All 13 series I(1): p-values 0.12-0.99 (Table 2)</div></div><div class="step" style="--sc:var(--c2)"><div class="sn">3</div><h4>Bivariate Johansen co-integration</h4><p class="what">For iron ore paired with each commodity, test whether a stationary combination exists, repeating the test for every lag length from 0 to 45 months.</p><p class="why"><b>Why:</b> Pairwise tests show exactly which commodity shares a long-run equilibrium with iron ore; scanning lags shows how fragile that conclusion is to the lag setting.</p><div class="tools"><span class="chip">Johansen test</span><span class="chip">MATLAB jcitest</span></div><div class="out"><b>Output →</b> Co-integration counts per commodity (Table 3): aluminium 45, LNG 41, nickel 22 of 46 settings</div></div><div class="step" style="--sc:var(--c3)"><div class="sn">4</div><h4>Multivariate Johansen co-integration</h4><p class="what">Put all 13 series in one system and estimate the co-integration rank (number of independent long-run relations) at each lag 0-45.</p><p class="why"><b>Why:</b> Commodities move as a system; a multivariate test captures common trends shared by many prices at once and shows how the whole pricing system&#x27;s linkage changes with horizon.</p><div class="tools"><span class="chip">Johansen trace test</span></div><div class="out"><b>Output →</b> Rank cycles from 2 to 10, peak at 20-27 months; sine-curve fit (Fig. 1, Eq. 14)</div></div><div class="step" style="--sc:var(--c4)"><div class="sn">5</div><h4>Estimate pairwise VECMs</h4><p class="what">For each pair, estimate a vector error correction model in log prices, reading α (speed of adjustment) and β (long-run co-integrating vector) and their p-values.</p><p class="why"><b>Why:</b> Co-integration says a long-run link exists; the VECM says how fast and in which direction each price corrects when the pair drifts away from equilibrium, which is what a trader or planner actually uses.</p><div class="tools"><span class="chip">VECM</span><span class="chip">MATLAB estimate</span></div><div class="out"><b>Output →</b> Significant only for oil, Australian coal and copper (Table 6)</div></div><div class="step" style="--sc:var(--c5)"><div class="sn">6</div><h4>Granger causality check</h4><p class="what">Estimate 2x2 VARs between iron ore and each of oil, coal and copper at lags 0, 1, 2, 12 and 18 months and test whether lags of one price help predict the other, in both directions.</p><p class="why"><b>Why:</b> Provides a second, simpler line of evidence on direction of predictive influence to cross-check the VECM selection.</p><div class="tools"><span class="chip">Granger causality (Wald / χ²)</span></div><div class="out"><b>Output →</b> Two-way predictive links from lag 1-12 onward (Tables 4-5)</div></div><div class="step" style="--sc:var(--c6)"><div class="sn">7</div><h4>Economic interpretation</h4><p class="what">Explain the links through the steel &#x27;energy lifecycle&#x27;: thermal coal generates power, copper carries it, iron ore becomes steel, and oil runs steel products (cars, ships, aircraft).</p><p class="why"><b>Why:</b> Statistical links are only useful for decisions if they make economic sense and are likely to persist.</p><div class="tools"><span class="chip">Domain reasoning</span></div><div class="out"><b>Output →</b> Oil, coal and copper flagged as key co-movers for iron ore portfolios</div></div></div><h3>Design choices - and why</h3><table class="choices"><tr><th>Chosen</th><th>Instead of</th><th>Why</th></tr><tr><td>Johansen co-integration test</td><td>Engle-Granger two-step test</td><td>Johansen works in a full system and can find several co-integrating relationships at once, and it does not force the analyst to pick one variable as the &#x27;dependent&#x27; one. Engle-Granger only finds a single relation and its result can depend on which variable is put on the left-hand side.</td></tr><tr><td>Testing every lag from 0 to 45 months</td><td>One lag chosen by an information criterion (AIC/BIC)</td><td>The authors want to see how the co-integration picture changes with horizon and found it cyclical. The trade-off: results at long lags are much less reliable (many parameters), and picking patterns across 46 tests invites over-reading noise.</td></tr><tr><td>VECM</td><td>VAR in first differences</td><td>Differencing I(1) data makes it stationary but throws away the long-run level relationship. A VECM keeps the differenced dynamics and adds the error-correction term, so both short-run moves and pull back to equilibrium are modelled.</td></tr><tr><td>Granger causality as a confirmation step</td><td>Impulse responses or structural identification</td><td>Granger tests are simple and widely understood for &#x27;does X help predict Y&#x27;. They do not identify economic causation; the paper uses them only to confirm direction of predictive links.</td></tr></table></div></section><section id="walkthrough"><div class="wrap"><h2><span class="n">6</span>How it works - a guided walkthrough</h2><div class="prose"><p><b>Step 1 - Are the prices wandering or anchored?</b> Everything starts with the augmented Dickey-Fuller (ADF) test. The test asks whether a price behaves like a random walk (a unit root) or keeps returning to a stable mean. The null hypothesis is &#x27;unit root&#x27;; a p-value above 0.05 means we cannot reject it. The authors run it with 0 to 6 lags and three variants (no constant, with drift, with trend). Every series fails to reject: iron ore p = 0.25-0.43, gold 0.95-0.99, LNG 0.12-0.18 (Table 2). Why this matters: if prices wander, regressing one on another can show a strong &#x27;relationship&#x27; that is pure coincidence (spurious regression). The right tool for wandering series is co-integration.</p><p><b>Step 2 - Is there a leash between iron ore and each commodity?</b> Two wandering prices are co-integrated if some mix of them (for example ln iron ore − β·ln oil) stays stationary. The Johansen test checks this by estimating the matrix Π in ΔX_t = Π·X_{t−1} + … and asking how many independent stationary combinations it contains (its rank). In the bivariate version iron ore is paired with each commodity. MATLAB returns h-values for rank 0 and rank 1, which Table 1 translates into &#x27;none&#x27;, &#x27;between zero and one&#x27; or &#x27;one&#x27; co-integration. Because results depend on the lag length of the underlying VAR, the authors repeat the test for every lag from 0 to 45 months and simply count outcomes (Table 3).</p><p><b>Step 3 - The whole market at once.</b> The multivariate Johansen test puts all 13 series together. With 13 series the rank can range from 0 to 12. The authors plot the rank against lag (Fig. 1) and see a wave: 4 at lag 0, 6 at lag 1, down to 2 by 8-11 months, up to 10 between 20 and 27 months, back to 1-2 after that. They fit a sine curve N = 8·sin[π/15·(L−10)] + 2. This is a descriptive curve fit, not a model with economic content.</p><p><b>Step 4 - How do prices correct when they drift apart?</b> For each pair, a vector error correction model (VECM) is estimated in log prices. It has two key parts. β is the long-run relation (normalised so iron ore has coefficient 1: β = (1, −β1)). α = (α1, α2) are the speeds at which iron ore and the other price respond to yesterday&#x27;s gap from that relation. For the model to be a stable error-correcting system the authors require α1 &lt; 0 and α2 &gt; 0 (the two prices move towards each other). They then keep only the pairs whose α coefficients are statistically significant. That leaves oil, Australian coal and copper.</p><p><b>Step 5 - Who helps predict whom?</b> Finally, Granger causality tests are run between iron ore and these three commodities in both directions. For each lag p, a two-equation VAR is estimated and a Wald statistic tests whether the lags of one price can be dropped from the other&#x27;s equation. The statistic is compared with a χ² critical value (3.84 for 1 lag, 5.99 for 2, 21.03 for 12, 28.87 for 18). &#x27;Lag 0&#x27; is a degenerate case with no lags, so it always gives p = 1.</p><p><b>Why this sequence?</b> Each step only makes sense if the previous one holds. Unit roots justify co-integration. Co-integration justifies the error-correction model. The VECM and Granger tests then give two complementary views of short-run dynamics and direction. The weak points are in the details: how lags are chosen, how many tests are run, and whether causality tests on price levels give valid p-values. These are discussed under limitations.</p></div></div></section><section id="results"><div class="wrap"><h2><span class="n">7</span>Results, explained</h2><div class="prose"><p><b>What is solid.</b> All 13 prices clearly have unit roots (Table 2). This is not surprising for commodity prices, but it confirms the toolset. At the pairwise level, aluminium (co-integrated at 45 of 46 lag settings) and LNG (41) form the most persistent long-run pairs with iron ore, while gold (0, plus 4 &#x27;between&#x27; outcomes) and lead (0) behave independently (Table 3). That fits intuition: gold is driven by monetary and safe-haven demand, not by steel.</p><p><b>The VECM picks a different trio.</b> Only oil, Australian coal and copper have statistically significant adjustment coefficients. Copper adjusts fastest: α2 = 0.3122, so copper closes a large part of any gap with iron ore. Oil (α1 = −0.036) and coal (α1 = −0.0133) adjust slowly, at a few percent of the gap per month. The long-run coefficients imply elasticities of about 1.34 (oil), 1.29 (coal) and only 0.017 (copper) (Table 6). In other words, copper corrects quickly but moves iron ore very little in the long run.</p><p><b>Granger tests broadly support two-way links, but read the tables, not the summary.</b> In Table 4, iron ore predicts coal and oil from a 1-month lag. For copper, it is insignificant at lags 1-2 (p = 0.72, 0.51) and significant only at 12 and 18 months. In Table 5, copper predicts iron ore from lag 1. Coal predicts iron ore only from lag 2 (p = 0.18 at lag 1). Oil is significant at lag 2 (p = 0.007), although the text says oil only matters from 12 months. So the conclusion of &#x27;bi-directional causality from lag 1&#x27; is stronger than the numbers support.</p><p><b>Interpretation and caution.</b> The authors tie the trio together through an energy lifecycle of steel: coal for power, copper for cables, oil for running steel products. This is plausible, but it was not tested. Their claim that &#x27;three commodities co-integrate with iron ore at all lags&#x27; and that these are oil, copper and coal does not match Table 3, where those three are fully co-integrated at only 5, 0 and 11 of the 46 lag settings. The 20-27 month &#x27;market adjustment cycle&#x27; comes from a curve fitted to 46 rank estimates. It is better treated as a hypothesis than a finding.</p></div></div></section><section id="critique"><div class="wrap"><h2><span class="n">8</span>Limitations &amp; practical takeaways</h2><div class="biz"><div class="card"><div class="ig-h">Limitations &amp; caveats</div><ul class="check warn"><li>Authors: relationships may change as reliance on thermal coal and oil declines; the economic reasons for the two-way Granger links are not established and need future economic analysis.</li><li>Authors: results depend on using a long (30-year) sample; shorter windows lose information.</li><li>Reviewer: inconsistencies between text and tables. The text says all VECMs have α1 &lt; 0 and α2 &gt; 0, but Table 6 shows negative α2 for CPI, lead, nickel and zinc. The text says Granger causality runs both ways from lag 1, but Tables 4-5 show iron ore → copper and coal → iron ore insignificant at lag 1. The claim that oil, copper and coal are &#x27;the three commodities co-integrated at all lags&#x27; conflicts with Table 3.</li><li>Reviewer: in a 13-variable VAR, each equation has 13 × L lagged regressors. At long lags this approaches or exceeds the roughly 360 monthly observations, so multivariate ranks at long lags (and the sine-curve &#x27;cycle&#x27;) are unreliable. The paper does not define precisely what &#x27;lag&#x27; means in each test.</li><li>Reviewer: Granger tests are run on price levels of I(1) series, where standard χ² critical values are generally invalid. A Toda-Yamamoto (lag-augmented) test or testing within the VECM would be safer.</li><li>Reviewer: running many tests (12 commodities × 46 lags, plus multiple Granger lags) without any multiple-testing correction makes some &#x27;significant&#x27; results likely to be false positives.</li><li>Reviewer: no structural-break treatment, even though the paper itself describes the 2005-2010 move from contract to spot pricing; relationships may differ across regimes.</li><li>Reviewer: prices are nominal US$ from a secondary aggregator (Indexmundi). There is no deflation, no out-of-sample test and no economic (trading or hedging) evaluation of the links.</li><li>Reviewer: the sign convention for β = (1, −β1) with β1 negative implies a long-run vector (1, +1.34). Depending on how MATLAB normalises the vector, this could describe an inverse rather than a positive relation, so the reported elasticities should be re-derived before use.</li></ul></div><div class="card"><div class="ig-h">Practical takeaways</div><ul class="check"><li>Treat iron ore, Australian thermal coal and oil as a linked block when assessing diversification: a portfolio holding all three is less diversified than it looks.</li><li>Gold and lead show almost no long-run link with iron ore in this sample, so they offer more genuine diversification against iron ore price risk.</li><li>Copper may be a useful short-run signal, since it adjusts quickly (α2 ≈ 0.31) and Granger-predicts iron ore from a 1-month lag. Its long-run elasticity is tiny, so do not use it as a level hedge.</li><li>Before relying on any pairwise co-integration result, check that it holds across lag choices and sub-periods. This paper shows the answer can flip with the lag.</li><li>For researchers: report the information-criterion lag, adjust for multiple tests, and use lag-augmented Granger tests when variables are I(1).</li></ul></div></div></div></section><section id="study"><div class="wrap"><h2><span class="n">9</span>Check your understanding</h2><p class="lede">Try to answer before opening each question.</p><details class="qa"><summary>Why do the authors run ADF tests before anything else?</summary><div><p>Co-integration methods need non-stationary (I(1)) series. Ordinary regressions on such series can produce spurious relationships. All series failing to reject the unit-root null (Table 2) justifies the Johansen/VECM route.</p></div></details><details class="qa"><summary>What does α1 = −0.0653 for the iron ore-copper VECM mean in words?</summary><div><p>If last month iron ore was above its long-run relation with copper, iron ore tends to fall to close about 6.5% of that gap this month. The negative sign means it moves back toward equilibrium.</p></div></details><details class="qa"><summary>Why is a co-integration rank of 10 in the 13-variable system not the same as &#x27;10 commodities are co-integrated with iron ore&#x27;?</summary><div><p>The rank counts independent stationary linear combinations among all 13 series. A combination may involve any subset of the series, and need not include iron ore at all.</p></div></details><details class="qa"><summary>What would happen to the Granger test results if you used differenced prices instead of levels?</summary><div><p>With differences, the standard χ² distribution would be valid. However, the long-run (co-integration) information would be lost unless you add the error-correction term. Results could change, especially at long lags. A Toda-Yamamoto test on levels is a common compromise.</p></div></details><details class="qa"><summary>Why is scanning 46 lag lengths and reading a pattern from them risky?</summary><div><p>Each lag is a separate test, so some results will be &#x27;significant&#x27; by chance. At long lags the model has many parameters relative to observations, so estimates become noisy. A smooth-looking pattern can therefore be partly artefact.</p></div></details><details class="qa"><summary>A trader sees the iron ore/oil spread far from its long-run level. What does the paper suggest and what would you check first?</summary><div><p>The VECM suggests slow reversion, a few percent of the gap per month (α ≈ −0.036, 0.037). First check that the relation is stable in recent data and confirm the sign of β. Also consider whether a structural change (such as energy transition or China demand) has moved the equilibrium.</p></div></details><h3>Glossary</h3><div class="gl"><div><b>ADF</b> - Augmented Dickey-Fuller test for a unit root (null: non-stationary).</div><div><b>I(1)</b> - Integrated of order one: non-stationary in levels, stationary after one difference.</div><div><b>VAR</b> - Vector autoregression: each variable regressed on lags of itself and all others.</div><div><b>VECM</b> - Vector error correction model: a VAR in differences plus an error-correction term for co-integrated series.</div><div><b>α (alpha)</b> - Speed-of-adjustment coefficients in a VECM.</div><div><b>β (beta)</b> - Co-integrating vector defining the long-run equilibrium relation.</div><div><b>Rank (r)</b> - Number of independent co-integrating relations in a Johansen test.</div><div><b>CPI (in this paper)</b> - Commodity Price Index for metals, not the consumer price index.</div><div><b>UPL / NPV</b> - Ultimate pit limit / net present value of a mining project.</div><div><b>LNG</b> - Liquefied natural gas.</div></div><h3>Related papers in this collection</h3><ul class="rel"><li><a href="../haquetopal-2015-relationshipgoldandau/haquetopal-2015-relationshipgoldandau.html">HaqueTopal_2015_RelationshipGoldandAU</a> - Same Curtin research group (Topal); applies the same unit-root / co-integration / causality toolkit to a commodity-currency relationship.</li><li><a href="../jin-xu-2024-causalityoftenmajorsteels/jin-xu-2024-causalityoftenmajorsteels.html">Jin_Xu_2024_CausalityOfTenMajorSteels</a> - Downstream counterpart: causality among steel product prices, the end use of iron ore.</li><li><a href="../magzumov-2025-cointegrationandcausality/magzumov-2025-cointegrationandcausality.html">Magzumov_2025_CointegrationandCausality</a> - Uses the same co-integration + causality toolkit; useful for comparing test choices and how carefully they are applied.</li><li><a href="../esposti-2024-whomovefirstresourceprice/esposti-2024-whomovefirstresourceprice.html">Esposti_2024_WhoMoveFirstResourcePrice</a> - Also asks which resource prices lead and which follow; compare its lead-lag methodology with pairwise Granger tests.</li><li><a href="../andreani-2025-tvgc-gold/andreani-2025-tvgc-gold.html">Andreani_2025_TVGC_gold</a> - Time-varying Granger causality relaxes the constant-relationship assumption that this paper keeps over 30 years.</li><li><a href="../runge-etal-2019-pcmci-org/runge-etal-2019-pcmci-org.html">Runge_etal_2019_PCMCI_org</a> - PCMCI causal discovery tests links conditional on all other series, addressing the confounding that pairwise Granger tests among 13 co-moving commodities cannot rule out.</li><li><a href="../oikonomou-2025-globalitymetalmarkets/oikonomou-2025-globalitymetalmarkets.html">Oikonomou_2025_GlobalitymetalMarkets</a> - Forecasts copper and aluminium, two of the metals studied here, using related series. A forecasting rather than co-integration view of cross-market information.</li></ul></div></section>
+<footer><div class="wrap">Source: Kim_Topal_2022_RelationshipIronWithOthers.pdf. Educational summary generated from the paper; verify figures against the original before citing.</div></footer>
+<script>/* Self-contained collapsible mindmap renderer (horizontal tree, SVG).
+   Usage: Mindmap.render(containerEl, treeData, {collapseDepth: 3})
+   treeData node: {label, note?, children?[]}                                  */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var PALETTE = ['#2a6fdb', '#d9822b', '#1f9d74', '#c2417a', '#7a5af5', '#b8860b', '#0e8fa3', '#d14b3c'];
+  var FONT = '13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var ROOT_FONT = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  var LINE_H = 17, PAD_X = 11, PAD_Y = 7, MAX_W = 230, GAP_X = 46, GAP_Y = 9;
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function wrap(text, font, max) {
+    ctx.font = font;
+    var words = String(text).split(/\s+/), lines = [], cur = '';
+    words.forEach(function (w) {
+      var t = cur ? cur + ' ' + w : w;
+      if (ctx.measureText(t).width > max && cur) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    var w = Math.max.apply(null, lines.map(function (l) { return ctx.measureText(l).width; }));
+    return { lines: lines, w: Math.ceil(w) };
+  }
+
+  function prepare(node, depth, color, collapseDepth) {
+    node._depth = depth;
+    node._color = color;
+    node._kids = node.children || [];
+    node._collapsed = depth >= collapseDepth && node._kids.length > 0;
+    var t = wrap(node.label, depth === 0 ? ROOT_FONT : FONT, depth === 0 ? 200 : MAX_W);
+    node._lines = t.lines;
+    node._w = t.w + PAD_X * 2 + (node._kids.length ? 14 : 0);
+    node._h = t.lines.length * LINE_H + PAD_Y * 2;
+    node._kids.forEach(function (c, i) {
+      prepare(c, depth + 1, depth === 0 ? PALETTE[i % PALETTE.length] : color, collapseDepth);
+    });
+  }
+
+  function visibleKids(n) { return n._collapsed ? [] : n._kids; }
+
+  function measure(n) { // subtree height
+    var k = visibleKids(n);
+    if (!k.length) return (n._sh = n._h);
+    var s = 0;
+    k.forEach(function (c) { s += measure(c); });
+    s += GAP_Y * (k.length - 1);
+    return (n._sh = Math.max(n._h, s));
+  }
+
+  function place(n, x, top) {
+    n._x = x;
+    n._y = top + n._sh / 2;
+    var k = visibleKids(n);
+    var tot = 0;
+    k.forEach(function (c) { tot += c._sh; });
+    tot += GAP_Y * (k.length - 1);
+    var y = top + (n._sh - tot) / 2;
+    k.forEach(function (c) { place(c, x + n._w + GAP_X, y); y += c._sh + GAP_Y; });
+  }
+
+  function walk(n, fn) { fn(n); visibleKids(n).forEach(function (c) { walk(c, fn); }); }
+
+  function count(n) { var s = 0; n._kids.forEach(function (c) { s += 1 + count(c); }); return s; }
+
+  function draw(state) {
+    var root = state.root, svg = state.svg;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    measure(root);
+    place(root, 10, 10);
+    var maxX = 0, maxY = 0;
+    walk(root, function (n) { maxX = Math.max(maxX, n._x + n._w); maxY = Math.max(maxY, n._y + n._h / 2); });
+    var W = maxX + 20, H = Math.max(maxY + 20, root._sh + 20);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    var gl = el('g', {}, svg), gn = el('g', {}, svg);
+    walk(root, function (n) {
+      visibleKids(n).forEach(function (c) {
+        var x1 = n._x + n._w, y1 = n._y, x2 = c._x, y2 = c._y, mx = (x1 + x2) / 2;
+        el('path', {
+          d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2,
+          fill: 'none', stroke: c._color, 'stroke-width': n._depth === 0 ? 2.4 : 1.5, 'stroke-opacity': 0.55
+        }, gl);
+      });
+    });
+    walk(root, function (n) {
+      var g = el('g', { transform: 'translate(' + n._x + ',' + (n._y - n._h / 2) + ')', class: 'mm-node' }, gn);
+      var isRoot = n._depth === 0, isBranch = n._depth === 1;
+      el('rect', {
+        width: n._w, height: n._h, rx: isRoot ? 10 : 7,
+        fill: isRoot ? '#1d2433' : isBranch ? n._color : '#ffffff',
+        'fill-opacity': isRoot ? 1 : isBranch ? 1 : 1,
+        stroke: isRoot ? '#1d2433' : n._color, 'stroke-width': isBranch ? 0 : 1.3
+      }, g);
+      if (n._depth >= 2) el('rect', { width: 4, height: n._h - 6, x: 0, y: 3, rx: 2, fill: n._color }, g);
+      n._lines.forEach(function (l, i) {
+        var t = el('text', {
+          x: PAD_X, y: PAD_Y + LINE_H * i + 13,
+          fill: isRoot || isBranch ? '#ffffff' : '#1d2433',
+          style: 'font:' + (isRoot ? ROOT_FONT : (isBranch ? '600 ' : '') + FONT)
+        }, g);
+        t.textContent = l;
+      });
+      if (n._kids.length) {
+        var bx = n._w - 13, by = n._h / 2;
+        el('circle', { cx: bx + 4, cy: by, r: 6.5, fill: isRoot || isBranch ? 'rgba(255,255,255,.25)' : n._color, 'fill-opacity': isRoot || isBranch ? 1 : 0.15 }, g);
+        var s = el('text', { x: bx + 4, y: by + 4, 'text-anchor': 'middle', fill: isRoot || isBranch ? '#fff' : n._color, style: 'font:700 11px sans-serif' }, g);
+        s.textContent = n._collapsed ? '+' : '−';
+        g.style.cursor = 'pointer';
+        g.addEventListener('click', function () { n._collapsed = !n._collapsed; draw(state); });
+      }
+      var tip = n.note ? n.label + '\n\n' + n.note : n.label;
+      if (n._collapsed) tip += '\n\n(' + count(n) + ' hidden - click to expand)';
+      el('title', {}, g).textContent = tip;
+      if (n.note) el('circle', { cx: n._w - (n._kids.length ? 27 : 7), cy: 6, r: 2.6, fill: isRoot || isBranch ? '#fff' : n._color }, g);
+    });
+  }
+
+  function setAll(n, collapsed, depth) {
+    n._kids.forEach(function (c) { setAll(c, collapsed, depth); });
+    if (n._kids.length) n._collapsed = collapsed && n._depth >= depth;
+  }
+
+  function render(container, data, opts) {
+    opts = opts || {};
+    var root = JSON.parse(JSON.stringify(data));
+    prepare(root, 0, '#1d2433', opts.collapseDepth || 99);
+    var bar = document.createElement('div');
+    bar.className = 'mm-bar';
+    var wrapEl = document.createElement('div');
+    wrapEl.className = 'mm-wrap';
+    var svg = el('svg', { xmlns: NS, class: 'mm-svg' });
+    wrapEl.appendChild(svg);
+    container.appendChild(bar);
+    container.appendChild(wrapEl);
+    var state = { root: root, svg: svg };
+    function btn(txt, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt; b.onclick = fn; bar.appendChild(b);
+    }
+    btn('Expand all', function () { setAll(root, false, 0); draw(state); });
+    btn('Main branches only', function () { setAll(root, true, 1); draw(state); });
+    btn('Download SVG', function () {
+      var clone = svg.cloneNode(true);
+      var blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opts.filename || 'mindmap') + '.svg';
+      a.click();
+    });
+    var hint = document.createElement('span');
+    hint.className = 'mm-hint';
+    hint.textContent = 'Click a node to fold/unfold · hover for details (• = has note)';
+    bar.appendChild(hint);
+    draw(state);
+  }
+
+  window.Mindmap = { render: render };
+})();
+</script>
+<script>
+var MM = {"paper": {"label": "Iron ore vs 12 commodities", "children": [{"label": "Question", "children": [{"label": "Long-run links with iron ore?", "note": "Is iron ore co-integrated with each of 12 commodity prices / index?"}, {"label": "Short-run responses and direction", "note": "Which prices adjust to disequilibrium and who Granger-causes whom?"}, {"label": "Motivation: mining NPV and portfolios", "note": "Price drives pit limits, NPV and portfolio mix of diversified miners"}]}, {"label": "Data", "children": [{"label": "Monthly 1990-2020, Indexmundi", "note": "About 30 years; exact observation count not reported"}, {"label": "Energy: oil, coal, LNG", "note": "Fuels for industry and steelmaking"}, {"label": "Base metals: Al, Cu, Ni, Zn, Sn, Pb", "note": "Industrial metals with end uses similar to steel"}, {"label": "Precious: gold, silver", "note": "Indicators of economic climate and risk appetite"}, {"label": "Metals price index (CPI)", "note": "Commodity Price Index for metals - not consumer prices"}]}, {"label": "Methods", "children": [{"label": "ADF unit-root test", "note": "Null: unit root. Lags 0-6; three test models (AR, AR with drift, trend-stationary)"}, {"label": "Johansen co-integration", "children": [{"label": "Bivariate: iron ore vs each", "note": "Repeated for lags 0-45 months; h = 1 means co-integrated"}, {"label": "Multivariate: all 13 series", "note": "Rank r = number of co-integrating vectors, for each lag"}]}, {"label": "VECM estimation", "note": "Log prices; α = speed of adjustment, β = long-run vector"}, {"label": "Granger causality", "note": "2x2 VARs in levels, lags 0, 1, 2, 12, 18"}]}, {"label": "Findings", "children": [{"label": "All series non-stationary", "note": "ADF p from 0.12 to 0.99 (Table 2)"}, {"label": "Al and LNG co-integrate at most lags", "note": "45/46 and 41/46 lag settings (Table 3)"}, {"label": "System rank cycles 2 to 10", "note": "Peak of 10 at 20-27 months; sine fit (Fig. 1)"}, {"label": "Oil, coal, copper: significant VECMs", "note": "p < 0.05 for both α (Table 6)"}, {"label": "Elasticities 1.34, 1.29, 0.017", "note": "β1 for oil, coal, copper"}, {"label": "Two-way Granger links", "note": "Iron ore ↔ coal, oil, copper at lags ≥ 1-12 (Tables 4-5)"}]}, {"label": "Contributions", "children": [{"label": "Broad commodity cross-section", "note": "12 series covering a miner's portfolio"}, {"label": "Lag-scan of co-integration", "note": "Shows sensitivity of conclusions to lag choice"}, {"label": "Energy-lifecycle interpretation", "note": "Coal powers, copper wires, oil runs steel products"}]}, {"label": "Limitations", "children": [{"label": "Text and tables disagree", "note": "e.g. Granger lags, sign of α2, which 3 commodities persist"}, {"label": "Long lags overfit a 13-variable VAR", "note": "Parameters per equation can exceed observations"}, {"label": "Granger in levels, no breaks", "note": "Non-standard inference; pricing regime change not modelled"}, {"label": "Economic mechanism untested", "note": "Authors call for future economic analysis"}]}]}, "method": {"label": "Methodology", "children": [{"label": "Hypotheses", "children": [{"label": "H1: series are I(1)", "note": "Prerequisite for co-integration"}, {"label": "H2: iron ore co-integrated with others", "note": "A stationary linear combination exists"}, {"label": "H3: short-run adjustment to equilibrium", "note": "Non-zero α in the VECM"}, {"label": "H4: mutual predictive causality", "note": "Lags of one price improve prediction of the other"}]}, {"label": "Research design", "children": [{"label": "Observational time-series study", "note": "No experiment; associations over 1990-2020"}, {"label": "Bivariate and multivariate views", "note": "Pairwise detail vs whole-market picture"}, {"label": "Sensitivity over 46 lag settings", "note": "Lag 0 to 45 months"}]}, {"label": "Data preparation", "children": [{"label": "Single source: Indexmundi", "note": "Consistent monthly nominal US$ prices"}, {"label": "Natural logs for VECM", "note": "β becomes an elasticity"}, {"label": "No deflation or break dummies", "note": "Nominal prices; 2005-2010 pricing shift not modelled"}]}, {"label": "Estimation / identification", "children": [{"label": "ADF in Excel", "note": "p > 0.05 → keep unit-root null"}, {"label": "Johansen trace / max-eigenvalue", "note": "MATLAB jcitest; h-values read via Table 1 rules"}, {"label": "VECM (Engle-Granger style)", "children": [{"label": "α1 < 0, α2 > 0 required", "note": "Error correction pulls prices back to equilibrium"}, {"label": "β normalised on iron ore", "note": "β = (1, −β1)"}]}, {"label": "Granger Wald tests", "note": "Statistic vs χ² critical value, e.g. 3.84 at 1 lag"}]}, {"label": "Validation & robustness", "children": [{"label": "Two methods must agree", "note": "Granger used to confirm VECM picks"}, {"label": "Lag-by-lag consistency", "note": "Pattern of co-integration across lags"}, {"label": "No out-of-sample test", "note": "No forecast evaluation or sub-sample stability check"}]}, {"label": "Inference & interpretation", "children": [{"label": "Oil, coal, copper interlinked with iron ore", "note": "Energy lifecycle of steel production"}, {"label": "20-27 month market adjustment", "note": "Read from peak of multivariate rank"}, {"label": "Use for portfolio mix and NPV risk", "note": "Miners and commodity investors"}, {"label": "Causality = predictive, not structural", "note": "Granger ≠ economic causation"}]}]}};
+Mindmap.render(document.getElementById('mm-paper'), MM.paper, {collapseDepth: 2, filename: 'kim-topal-2022-relationshipironwithothers-paper-mindmap'});
+Mindmap.render(document.getElementById('mm-method'), MM.method, {collapseDepth: 2, filename: 'kim-topal-2022-relationshipironwithothers-methodology-mindmap'});
+window.addEventListener('beforeprint', function(){document.querySelectorAll('details').forEach(function(d){d.open=true})});
+</script>
+</body></html>

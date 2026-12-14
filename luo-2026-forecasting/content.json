@@ -1,0 +1,690 @@
+{
+ "meta": {
+  "title": "Exploring the long-term period trend potential for enhancing coal price forecasting with adaptive influencing factor analysis",
+  "short_title": "Coal Price Forecasting with MFA-GRDN",
+  "authors": [
+   "Jiang Luo",
+   "Yalin Wang",
+   "Chenliang Liu",
+   "Yishun Liu",
+   "Keke Huang",
+   "Weihua Gui"
+  ],
+  "year": 2026,
+  "venue": "Mineral Economics (Springer)",
+  "doi": "10.1007/s13563-026-00605-2",
+  "source_file": "Luo_2026_forecasting.pdf",
+  "field": "Applied machine learning / energy commodity economics",
+  "method_tags": [
+   "Deep learning",
+   "Machine learning forecasting",
+   "Explainable AI",
+   "VAR",
+   "Forecast evaluation"
+  ],
+  "domain_tags": [
+   "Coal",
+   "Energy commodities",
+   "China"
+  ],
+  "paper_type": "Applied ML"
+ },
+ "tldr": "The paper builds a deep-learning model, MFA-GRDN, that forecasts next month's thermal coal price at China's Qinhuangdao Port from its own history plus 14-15 market and macro factors. A gated residual network and a variable selection network give each factor a time-varying weight, and a gated recurrent network (GRU-type) learns the time dynamics. On two coal grades (5,800 and 4,500 kcal/kg, monthly 2005-2022, 57 test months) it has the lowest RMSE: 0.0239 vs 0.0373 for the best baseline on grade A (about 36% lower) and 0.0312 vs 0.0379 on grade B. Its R² is also the highest (0.959 and 0.923). It still wins when the coal price's own history is removed from the inputs.",
+ "research_question": "Can a deep network that adaptively weights many external influencing factors over time (GRN + VSN) and learns temporal dependence (GRU-type recurrent network) forecast monthly Qinhuangdao thermal coal prices more accurately than statistical (ARIMA, VAR, VECM, regression) and standard neural benchmarks?",
+ "why_it_matters": "Coal is still a major fuel for power and steel, and Qinhuangdao Port prices are a barometer of the Chinese coal market. Utilities, steelmakers, miners and policymakers make procurement, budgeting and early-warning decisions on coal price expectations. Coal prices respond to many forces - international coal prices, exchange rates, imports/exports, domestic production, competing fuels and the macro cycle - and the importance of each force shifts over time. Pure time-series models ignore these drivers. Classical multivariate models weight them with fixed coefficients. The paper's contribution is an architecture that re-weights the drivers at every time step and reports average importance weights, a step toward forecasts that are both accurate and interpretable. (source: Luo_2026_forecasting.pdf)",
+ "at_a_glance": [
+  {
+   "label": "Sample",
+   "value": "Sep 2005 - Jan 2022",
+   "note": "187 monthly obs: 130 train (to Aug 2016), 57 test (Sec. Experiment validation)"
+  },
+  {
+   "label": "Targets",
+   "value": "2 coal grades",
+   "note": "Qinhuangdao thermal coal 5,800 kcal/kg (A) and 4,500 kcal/kg (B)"
+  },
+  {
+   "label": "Influencing factors",
+   "value": "14-15",
+   "note": "international market, supply-demand, alternative energy, macro (Tables 1-2)"
+  },
+  {
+   "label": "RMSE, grade A",
+   "value": "0.0239 vs 0.0373",
+   "note": "MFA-GRDN vs best baseline GRNN, normalised scale (~36% lower; Table 3)"
+  },
+  {
+   "label": "R², A / B",
+   "value": "0.959 / 0.923",
+   "note": "vs GRNN 0.901 / 0.887; ARIMA 0.570 / 0.214 (Table 3)"
+  },
+  {
+   "label": "Without own price history",
+   "value": "R² 0.779 (A)",
+   "note": "still best; GRNN 0.652 (Table 4)"
+  }
+ ],
+ "data": {
+  "description": "Monthly prices of two thermal coal grades at Qinhuangdao Port, the world's largest coal port and a reference for Chinese coal prices, plus 14 influencing indicators grouped into four blocks (Table 1). Table 2 lists 15 indicators: it adds Brent crude. The data come from a commercial database (Qianzhan Data Intelligence Platform). All series are min-max normalised to [0,1] using training-set parameters, so the reported errors are on the normalised scale, not CNY/t. The split is chronological: 130 months to train and 57 months to test. (source: Luo_2026_forecasting.pdf)",
+  "period": "30 Sep 2005 - 30 Jan 2022 (train to 30 Aug 2016; test afterwards)",
+  "frequency": "Monthly (187 observations)",
+  "variables": [
+   {
+    "name": "Qinhuangdao coal price A / B",
+    "detail": "5,800 and 4,500 kcal/kg thermal coal, CNY/t (targets)"
+   },
+   {
+    "name": "International market",
+    "detail": "Australian coal price (FOB), gold price, RMB/USD exchange rate, coal import quantity, coal export amount"
+   },
+   {
+    "name": "Supply and demand",
+    "detail": "coal export quantity, coal import amount, raw coal production, crude steel production"
+   },
+   {
+    "name": "Alternative energy",
+    "detail": "WTI crude oil, natural gas price (and Brent crude in Table 2)"
+   },
+   {
+    "name": "Macroeconomic environment",
+    "detail": "PMI, PPI, CPI"
+   }
+  ],
+  "sources": [
+   "Qianzhan Data Intelligence Platform (d.qianzhan.com, paid subscription)"
+  ]
+ },
+ "key_findings": [
+  {
+   "headline": "MFA-GRDN has the lowest RMSE and highest R² on both grades",
+   "detail": "Grade A: RMSE 0.0239, MAE 0.0188, R² 0.9592 vs GRNN 0.0373 / 0.0301 / 0.9013. Grade B: RMSE 0.0312, R² 0.9230 vs GRNN 0.0379 / 0.8865. On grade B, GRNN's MAE (0.0258) is slightly lower than MFA-GRDN's (0.0268).",
+   "evidence": "Table 3"
+  },
+  {
+   "headline": "Statistical benchmarks lag far behind",
+   "detail": "R² for ARIMA 0.570 / 0.214, VAR 0.646 / 0.285, VECM 0.615 / 0.361, multiple regression 0.732 / 0.461 (grade A / B). ARIMA mostly reproduces last month's price with a one-month lag.",
+   "evidence": "Table 3, Figs. 8-9"
+  },
+  {
+   "headline": "Recurrent gating beats a plain feed-forward net",
+   "detail": "LSTM (R² 0.819 / 0.800) and GRNN (0.901 / 0.887) beat the FNN (0.698 / 0.652), which has no memory of earlier inputs.",
+   "evidence": "Table 3"
+  },
+  {
+   "headline": "Model stays best when only external factors are used",
+   "detail": "Without the coal price's own history, every model gets worse, but MFA-GRDN still has the highest R² (0.779 on A vs GRNN 0.652; 0.654 on B vs GRNN 0.563).",
+   "evidence": "Table 4, Figs. 12-15"
+  },
+  {
+   "headline": "Australian coal price is the dominant driver",
+   "detail": "Average factor importance for grade A: Australian coal price 9.473, natural gas -5.06, coal import quantity 1.830, gold 1.529, exchange rate -1.163. For grade B, PPI (3.301) and the Australian coal price (2.514) lead.",
+   "evidence": "Table 2, Figs. 16-17"
+  }
+ ],
+ "contributions": [
+  "Integrates many drivers of coal prices (international market, supply-demand, alternative energy, macroeconomy) into one forecasting framework, not only the price's own history.",
+  "Uses a gated residual network (GRN) based variable selection network (VSN) to give each factor a time-varying, data-driven weight, replacing static pre-selection (correlation, grey relational analysis, PCA).",
+  "Feeds the weighted factors into a gated recurrent network (GRNN) to learn long-term temporal patterns, giving the MFA-GRDN hybrid.",
+  "Benchmarks against four statistical and three neural models on two coal grades, and tests a factor-only setting with no autoregressive input.",
+  "Reports average factor-importance weights and SHAP plots for interpretation."
+ ],
+ "paper_mindmap": {
+  "label": "Coal Price Forecasting with MFA-GRDN",
+  "children": [
+   {
+    "label": "Question",
+    "children": [
+     {
+      "label": "Forecast next-month coal price",
+      "note": "One-step-ahead, Qinhuangdao Port."
+     },
+     {
+      "label": "Weight drivers adaptively",
+      "note": "Importance of factors changes over time."
+     },
+     {
+      "label": "Beat statistical and neural baselines",
+      "note": "ARIMA, VAR, VECM, MR, FNN, LSTM, GRNN."
+     }
+    ]
+   },
+   {
+    "label": "Data",
+    "children": [
+     {
+      "label": "Two thermal coal grades",
+      "note": "5,800 and 4,500 kcal/kg."
+     },
+     {
+      "label": "Monthly 2005-2022, 187 obs",
+      "note": "130 train / 57 test, chronological."
+     },
+     {
+      "label": "Four factor blocks",
+      "children": [
+       {
+        "label": "International market",
+        "note": "Australian coal, gold, FX, trade."
+       },
+       {
+        "label": "Supply and demand",
+        "note": "Production, steel output, imports/exports."
+       },
+       {
+        "label": "Alternative energy",
+        "note": "WTI, Brent, natural gas."
+       },
+       {
+        "label": "Macroeconomy",
+        "note": "PMI, PPI, CPI."
+       }
+      ]
+     },
+     {
+      "label": "Min-max normalisation",
+      "note": "Fitted on the training set."
+     }
+    ]
+   },
+   {
+    "label": "Methods",
+    "children": [
+     {
+      "label": "Gated residual network (GRN)",
+      "note": "Gates control how much non-linearity is used."
+     },
+     {
+      "label": "Variable selection network (VSN)",
+      "note": "Softmax weights per factor and time."
+     },
+     {
+      "label": "Gated recurrent network (GRNN)",
+      "note": "Update/reset gates, GRU-type."
+     },
+     {
+      "label": "Evaluation metrics",
+      "note": "MAE, RMSE, RRMSE, adjusted R²."
+     }
+    ]
+   },
+   {
+    "label": "Findings",
+    "children": [
+     {
+      "label": "Best RMSE and R² on both grades",
+      "note": "A: RMSE 0.0239, R² 0.959."
+     },
+     {
+      "label": "About 36% RMSE cut on grade A",
+      "note": "vs GRNN 0.0373 (Table 3)."
+     },
+     {
+      "label": "Factor-only setting still best",
+      "note": "R² 0.779 on A (Table 4)."
+     },
+     {
+      "label": "Australian coal price dominates",
+      "note": "Importance 9.47 for grade A."
+     }
+    ]
+   },
+   {
+    "label": "Contributions",
+    "children": [
+     {
+      "label": "Multi-factor integration",
+      "note": "Four dimensions of drivers."
+     },
+     {
+      "label": "Dynamic factor weighting",
+      "note": "VSN instead of static selection."
+     },
+     {
+      "label": "Interpretable weights + SHAP",
+      "note": "Average contributions in Table 2."
+     }
+    ]
+   },
+   {
+    "label": "Limitations",
+    "children": [
+     {
+      "label": "Monthly data only",
+      "note": "Misses intra-month volatility."
+     },
+     {
+      "label": "Predefined factor set",
+      "note": "No news or policy text."
+     },
+     {
+      "label": "Single market",
+      "note": "Chinese port prices only."
+     },
+     {
+      "label": "No significance tests",
+      "note": "Small test set, no DM test."
+     }
+    ]
+   }
+  ]
+ },
+ "methodology_mindmap": {
+  "label": "Methodology",
+  "children": [
+   {
+    "label": "Hypotheses",
+    "children": [
+     {
+      "label": "External factors add information",
+      "note": "Beyond the price's own history."
+     },
+     {
+      "label": "Factor importance varies over time",
+      "note": "Static weights are inadequate."
+     },
+     {
+      "label": "Gating captures long-term trends",
+      "note": "Recurrent memory helps."
+     }
+    ]
+   },
+   {
+    "label": "Research design",
+    "children": [
+     {
+      "label": "Proposed vs 7 benchmarks",
+      "note": "4 statistical + 3 neural."
+     },
+     {
+      "label": "Two datasets (A, B)",
+      "note": "Different calorific values."
+     },
+     {
+      "label": "Ablation: no own-price input",
+      "note": "Tests factor-only forecasting."
+     }
+    ]
+   },
+   {
+    "label": "Data preparation",
+    "children": [
+     {
+      "label": "Factor selection by correlation",
+      "note": "14-15 indicators, Table 1."
+     },
+     {
+      "label": "Chronological split 130/57",
+      "note": "Train to Aug 2016."
+     },
+     {
+      "label": "Min-max scaling",
+      "note": "Training-set parameters reused."
+     }
+    ]
+   },
+   {
+    "label": "Estimation / identification",
+    "children": [
+     {
+      "label": "GRN per factor",
+      "children": [
+       {
+        "label": "ELU + linear layers",
+        "note": "η2 = ELU(W x + W y + b)."
+       },
+       {
+        "label": "GLU gate",
+        "note": "σ(·) ⊙ (·) controls non-linear part."
+       },
+       {
+        "label": "Residual + LayerNorm",
+        "note": "Output = LayerNorm(x + GLU(η1))."
+       }
+      ]
+     },
+     {
+      "label": "VSN weighting",
+      "note": "v_t = softmax(GRN(X_t, y_t)); ξ_t = Σ v_t x̃_t."
+     },
+     {
+      "label": "GRNN forecaster",
+      "note": "Layers [15,64,64,1], lr 0.01, batch 5."
+     },
+     {
+      "label": "Benchmark settings",
+      "note": "ARIMA(2,1,4) by AIC; VECM lag 3."
+     }
+    ]
+   },
+   {
+    "label": "Validation & robustness",
+    "children": [
+     {
+      "label": "Out-of-sample metrics",
+      "note": "MAE, RMSE, RRMSE, R² (Table 3)."
+     },
+     {
+      "label": "Prediction curves and scatter",
+      "note": "Figs. 8-11."
+     },
+     {
+      "label": "Factor-only experiment",
+      "note": "Table 4, Figs. 12-15."
+     }
+    ]
+   },
+   {
+    "label": "Inference & interpretation",
+    "children": [
+     {
+      "label": "Average VSN weights",
+      "note": "Table 2 factor contributions."
+     },
+     {
+      "label": "SHAP plots",
+      "note": "Direction of each factor (Figs. 16-17)."
+     },
+     {
+      "label": "Economic reading",
+      "note": "Benchmark coal price, gas substitution."
+     }
+    ]
+   }
+  ]
+ },
+ "approach_pipeline": [
+  {
+   "title": "Select and group influencing factors",
+   "what": "Pick 14-15 indicators correlated with coal prices and group them into international market, supply-demand, alternative energy and macroeconomic blocks.",
+   "why": "Coal is both an industrial commodity and a financial asset. A model fed only past prices cannot react to shifts in trade, competing fuels or the economic cycle.",
+   "tools": [
+    "Correlation screening",
+    "Domain knowledge"
+   ],
+   "output": "Multivariate monthly series X_t (Table 1)"
+  },
+  {
+   "title": "Split chronologically and normalise",
+   "what": "Train on Sep 2005 - Aug 2016 (130 months), test on the following 57 months. Min-max scale each series using training-set minima and maxima only.",
+   "why": "A time-ordered split mimics real forecasting. Using training-set scaling parameters avoids leaking information from the test period, and scaling puts variables of very different units on a common range so the network trains stably.",
+   "tools": [
+    "Min-max scaling"
+   ],
+   "output": "Normalised train and test sets"
+  },
+  {
+   "title": "Encode each factor with a gated residual network",
+   "what": "Each factor (with the price series) passes through a GRN: linear layers with ELU activation, a gated linear unit (GLU) and a residual connection with layer normalisation.",
+   "why": "We do not know beforehand how non-linear each factor's effect is. The GLU gate lets the network switch the non-linear path off (keeping a near-linear skip connection) when the data are small or noisy, which limits over-fitting.",
+   "tools": [
+    "GRN",
+    "GLU",
+    "ELU",
+    "LayerNorm"
+   ],
+   "output": "Processed factor representations x̃_t^(j)"
+  },
+  {
+   "title": "Weight factors with the variable selection network",
+   "what": "A GRN followed by a softmax produces weights v_t that sum to 1 across factors at each time step. The weighted sum ξ_t = Σ v_t^(j) x̃_t^(j) forms the new input.",
+   "why": "Driver importance changes, e.g. supply indicators matter more during supply shocks. Learned, time-varying weights replace fixed coefficients or one-off feature selection and also give an interpretable importance measure.",
+   "tools": [
+    "VSN",
+    "Softmax"
+   ],
+   "output": "Weighted input ξ_t and importance weights (Table 2)"
+  },
+  {
+   "title": "Learn dynamics with a gated recurrent network",
+   "what": "Feed ξ_t (and price history) through two recurrent layers with update and reset gates (64 units each). A dense layer then outputs next month's price.",
+   "why": "Gates decide how much past information to keep, which captures long-term trends and cycles without the vanishing-gradient problems of plain RNNs. The GRU-type cell is lighter than an LSTM.",
+   "tools": [
+    "GRNN (GRU-type)",
+    "Dense output"
+   ],
+   "output": "One-step-ahead forecast ŷ_{t+1}"
+  },
+  {
+   "title": "Benchmark and evaluate",
+   "what": "Compare with ARIMA(2,1,4), VECM (lag 3), multiple regression, VAR, FNN, LSTM and GRNN on MAE, RMSE, RRMSE and adjusted R², using one-step-ahead rolling-origin forecasts on the 57 test months.",
+   "why": "A new model is only useful if it beats simple and standard alternatives on unseen data. Several metrics guard against one metric hiding problems.",
+   "tools": [
+    "MAE",
+    "RMSE",
+    "RRMSE",
+    "Adjusted R²"
+   ],
+   "output": "Table 3; Figs. 8-11"
+  },
+  {
+   "title": "Stress-test and interpret",
+   "what": "Remove the coal price's own history and re-run all models (Table 4). Report average VSN weights and SHAP plots.",
+   "why": "The autoregressive input is a strong crutch. Removing it shows whether the factor-weighting mechanism itself carries predictive information, and the weights show which drivers the model relies on.",
+   "tools": [
+    "Ablation",
+    "SHAP",
+    "VSN weights"
+   ],
+   "output": "Factor-only accuracy (Table 4); driver ranking (Table 2, Figs. 16-17)"
+  }
+ ],
+ "method_choices": [
+  {
+   "choice": "Learned, time-varying factor weights (VSN)",
+   "instead_of": "Static pre-selection (correlation, grey relational analysis, PCA) or fixed VAR/regression coefficients",
+   "why": "The dominant coal-price drivers change across periods. Embedding selection inside the network lets weights adapt at each time step and yields an importance measure."
+  },
+  {
+   "choice": "Gated residual network blocks",
+   "instead_of": "Plain dense layers",
+   "why": "Gates and skip connections let the model use only as much non-linearity as the data support, which matters with only 130 training months."
+  },
+  {
+   "choice": "GRU-type recurrent forecaster (GRNN)",
+   "instead_of": "LSTM or feed-forward network",
+   "why": "Gating handles long-term dependence. The GRU has fewer parameters than an LSTM (faster, less over-fitting), and the FNN has no memory of earlier inputs."
+  },
+  {
+   "choice": "Factor-only ablation",
+   "instead_of": "Reporting only the full-input result",
+   "why": "It separates the value of the external-factor mechanism from the easy gains of using last month's price."
+  }
+ ],
+ "background_technical": [
+  {
+   "concept": "Recurrent neural networks and gating (GRU)",
+   "plain": "A recurrent network reads a sequence step by step and keeps a hidden state as memory. Gated versions (GRU, LSTM) learn when to keep old memory and when to overwrite it with new information.",
+   "intuition": "A trader's notebook: an update gate decides how much of yesterday's notes to keep, a reset gate decides whether to ignore them when news breaks.",
+   "formula": "z_t = σ(W_z[h_{t-1}, x_t]); r_t = σ(W_r[h_{t-1}, x_t]); h̃_t = tanh(W_h[r_t ⊙ h_{t-1}, x_t]); h_t = (1 - z_t) ⊙ h_{t-1} + z_t ⊙ h̃_t",
+   "in_this_paper": "The 'GRNN' is this GRU-type network. Two layers of 64 units produce the final forecast from the weighted factors."
+  },
+  {
+   "concept": "Gated residual network (GRN) and GLU",
+   "plain": "A small network block with a skip connection (input added back to output) and a gate that scales the non-linear part between 0 and 1.",
+   "intuition": "A dimmer switch on the complicated part of the model: if extra complexity does not help, the gate turns it down and the block passes the input through almost unchanged.",
+   "formula": "GRN(x) = LayerNorm(x + GLU(η1)); GLU(γ) = σ(W4γ + b4) ⊙ (W5γ + b5); η2 = ELU(W2x + W3y + b2)",
+   "in_this_paper": "Each influencing factor is processed by a GRN before weighting. (general background: the design follows the Temporal Fusion Transformer of Lim et al. (2021), which the paper does not cite)"
+  },
+  {
+   "concept": "Variable selection network (softmax weighting)",
+   "plain": "A layer that outputs one weight per input variable, all positive and summing to 1 (softmax), recomputed at each time step. Inputs are multiplied by their weights before forecasting.",
+   "intuition": "An attention budget of 100% shared among drivers, reallocated every month.",
+   "formula": "v_t = softmax(GRN(X_t, y_t)); ξ_t = Σ_j v_t^(j) x̃_t^(j)",
+   "in_this_paper": "Averaged weights are reported as factor importance (Table 2). The signs shown there come from the factor's correlation with price, since softmax weights themselves are positive."
+  },
+  {
+   "concept": "Statistical benchmarks: ARIMA, VAR, VECM",
+   "plain": "ARIMA forecasts a series from its own past values and past errors after differencing. VAR models several series jointly from their lags. VECM is a VAR for cointegrated series that also pulls them back toward a long-run equilibrium.",
+   "intuition": "ARIMA: 'tomorrow looks like today, adjusted for recent momentum'. VECM: 'prices can drift apart but are pulled back toward their usual relationship'.",
+   "formula": "VECM: Δy_t = αβ'y_{t-1} + Σ Γ_i Δy_{t-i} + ε_t",
+   "in_this_paper": "ARIMA(2,1,4) and VECM(lag 3) are baselines. ARIMA shows the classic one-step lag, and the linear models smooth over turning points."
+  },
+  {
+   "concept": "Forecast accuracy metrics",
+   "plain": "MAE: average absolute error. RMSE: square root of the mean squared error, which punishes large misses. RRMSE: RMSE divided by the mean actual value, a scale-free percentage. R²: share of variance explained, here adjusted for the number of factors.",
+   "intuition": "RMSE of 0.024 on a 0-1 scaled price means typical errors of about 2.4% of the training-period price range.",
+   "formula": "RMSE = √(1/m Σ(y - ŷ)²);  RRMSE = RMSE/ȳ × 100%;  R²_adj = 1 - (n-1)/(n-1-f) · SSE/SST",
+   "in_this_paper": "All errors are on min-max normalised prices. The '36%' headline is the RMSE reduction on grade A (0.0373 → 0.0239)."
+  },
+  {
+   "concept": "One-step-ahead forecasting and look-ahead bias",
+   "plain": "Predicting only the next period using information available now. Look-ahead bias arises when information from the future (including test-set results) influences the model.",
+   "intuition": "Grading a weather forecaster only on tomorrow's forecasts, and never letting them see tomorrow's weather before forecasting.",
+   "formula": "ŷ_{t+1} = f(y_t, y_{t-1}, ..., X_t)",
+   "in_this_paper": "The authors state that only information up to t is used and the split is chronological. However, Fig. 6 describes re-training until test performance is 'satisfactory', which uses the test set for model selection."
+  },
+  {
+   "concept": "Ablation study",
+   "plain": "Removing one component or input to measure how much it contributes.",
+   "intuition": "Taking a player off the field to see how much the team's score drops.",
+   "formula": "Δ performance = metric(full) - metric(without component)",
+   "in_this_paper": "Dropping the coal price's own history lowers MFA-GRDN's R² on grade A from 0.959 to 0.779. It is still the best model, which suggests the factor mechanism carries real signal."
+  }
+ ],
+ "background_business": {
+  "context": "China is the world's largest coal producer and consumer, and Qinhuangdao Port spot prices for thermal coal (5,800 and 4,500 kcal/kg) are watched as an indicator of the domestic market (general background; the paper calls Qinhuangdao the world's largest coal port). Coal prices feed into power-generation costs, steel production costs and mining revenues. The paper's driver ranking matches market intuition. The Australian coal price, a seaborne benchmark, carries the highest weight for the high-grade coal. Natural gas acts as a substitute. Import volumes and macro indicators (PPI for the lower grade) also matter. For business users, the value is a monthly forecasting and monitoring tool that shows which external signals currently drive the price. The study uses monthly data on normalised prices up to January 2022, and does not report accuracy in CNY/t or statistical significance.",
+  "stakeholders": [
+   {
+    "who": "Power utilities and steelmakers (coal buyers)",
+    "use": "Monthly price outlooks for procurement timing, contract negotiation and budget planning."
+   },
+   {
+    "who": "Coal miners and traders",
+    "use": "Sales planning and hedging; watch the Australian benchmark, import volumes and gas prices as leading signals."
+   },
+   {
+    "who": "Port operators and logistics firms",
+    "use": "Anticipate throughput and pricing conditions at Qinhuangdao."
+   },
+   {
+    "who": "Policymakers and energy regulators",
+    "use": "Early-warning signals for coal price spikes affecting power prices and inflation."
+   },
+   {
+    "who": "Risk managers and investors",
+    "use": "Scenario analysis using factor weights; note that model results need significance testing before use in risk limits."
+   }
+  ],
+  "decisions": [
+   "When to lock in coal purchase contracts vs buy spot, based on next-month forecasts.",
+   "Which external indicators (Australian FOB coal, natural gas, imports, PPI) to monitor for coal price risk.",
+   "Whether to replace simple ARIMA/regression forecasts with a factor-aware deep model, after independent out-of-sample testing.",
+   "How to adjust hedge ratios when the model shifts weight toward supply-side or substitute-fuel factors."
+  ]
+ },
+ "walkthrough": "**The problem.** Coal prices are pushed around by international benchmarks, trade flows, domestic output, competing fuels and the macro cycle, and which force dominates changes over time. Earlier work either used the price history alone (ARIMA, decomposition + neural nets) or used several factors with fixed importance. The authors want a model that (a) uses many factors, (b) re-weights them every period and (c) still captures long-term trends.\n\n**Step 1 - Inputs.** Fourteen indicators in four blocks (Table 1; Table 2 lists 15, adding Brent crude) are collected monthly from Sep 2005 to Jan 2022 together with two Qinhuangdao coal prices. Every series is min-max scaled to [0,1] with parameters from the training period only. *Why:* prices, tonnages and indices have very different units, and unscaled inputs would make some factors dominate the gradients.\n\n**Step 2 - Gated residual network (GRN).** Each factor, together with the price series, goes through a GRN block. The input is transformed by a linear layer and an ELU activation, then by a gated linear unit (GLU): one branch computes a candidate output and a sigmoid branch decides how much of it to let through. The block's original input is added back (residual connection) and the result is layer-normalised. *Why:* the true relationship between, say, the exchange rate and coal prices is unknown and may be nearly linear. The gate lets the network apply non-linear processing only where it helps, an important safeguard with 130 training months.\n\n**Step 3 - Variable selection network (VSN).** Another GRN, fed with all factors and the price, ends in a softmax that outputs one weight per factor, positive and summing to one, at every time step. The weighted factor representations are summed into a new input ξ_t. *Why:* this is the 'adaptive influencing factor analysis' of the title. Instead of deciding once which drivers matter, the network shifts attention month by month, and averaging the weights over time gives an importance ranking (Table 2).\n\n**Step 4 - Gated recurrent network (GRNN).** The weighted inputs feed two GRU-type recurrent layers of 64 units. An update gate decides how much of the previous hidden state to keep; a reset gate decides how much past memory to use when forming the new candidate state. The last hidden state goes through a dense layer to give the next-month price. *Why:* gating lets the model carry information about long cycles and trends without vanishing gradients, and the GRU is lighter than an LSTM.\n\n**Step 5 - Training and evaluation.** Training uses learning rates of 0.005 (VSN, 1,000 epochs) and 0.01 (GRNN), with mini-batches of 5. Each model forecasts one month ahead over the 57-month test period using only information up to t. Benchmarks are ARIMA(2,1,4), VECM, multiple regression, VAR, FNN, LSTM and a plain GRNN, compared on MAE, RMSE, RRMSE and adjusted R².\n\n**Step 6 - Ablation and interpretation.** All models are rerun without the coal price's own history to see whether the factor mechanism carries signal by itself. VSN weights and SHAP plots are then read economically: a high weight on the Australian coal price (a global benchmark) and a negative sign on natural gas (substitution).",
+ "results_explained": "**Main comparison (Table 3).** On grade A (5,800 kcal/kg), MFA-GRDN cuts RMSE from 0.0373 (best baseline, plain GRNN) to 0.0239, about 36% lower - the paper's headline. R² rises from 0.901 to 0.959. On grade B (4,500 kcal/kg) the gain is smaller: RMSE 0.0379 → 0.0312 (about 18% lower), R² 0.887 → 0.923. GRNN even has a marginally lower MAE (0.0258 vs 0.0268). The ranking is consistent: statistical models (R² 0.21-0.73) < FNN < LSTM < GRNN < MFA-GRDN. *Interpretation:* most of the gain over classical models comes from recurrent gating; the VSN layer adds a further, smaller improvement. The errors are on a 0-1 normalised scale, so an RMSE of 0.024 is roughly 2.4% of the training-period price range, not CNY/t.\n\n**Factor-only setting (Table 4).** Without the coal price's own history every model degrades. MFA-GRDN still leads on grade A (R² 0.779 vs GRNN 0.652; RMSE 0.0557 vs 0.0700) and on grade B by R² (0.654 vs 0.563). This is the more convincing evidence that adaptive weighting of external factors adds information.\n\n**Drivers (Table 2).** For grade A the Australian coal price dominates (9.47), followed by natural gas (-5.06), import quantity (1.83) and gold (1.53). For grade B, PPI (3.30), the Australian coal price (2.51) and import quantity (2.18) lead, consistent with lower-grade coal tracking the domestic industrial cycle.\n\n**Caveats.** There are no significance tests (e.g. Diebold-Mariano) and only 57 test months. Fig. 6 also implies the test set guided training. Some table entries look like typos (see limitations), so treat the margins as indicative.",
+ "limitations": [
+  "Authors: monthly aggregation smooths intra-month volatility and limits use for high-frequency trading.",
+  "Authors: the factor set is predefined; unstructured information (news sentiment, policy announcements) is not included.",
+  "Authors: the GRN-VSN-GRNN cascade is computationally heavy and may not scale to long histories or many factors.",
+  "Authors: only one national market (Chinese port prices) is studied; transfer to other commodities and regions is untested.",
+  "Reviewer: the forecasting framework (Fig. 6) loops back to retraining until test-set performance is 'satisfactory' - test data used for model selection, which inflates reported accuracy.",
+  "Reviewer: no statistical test of forecast superiority (Diebold-Mariano / Giacomini-White) on just 57 test points; results come from a single training run, with no seeds or variance across runs.",
+  "Reviewer: errors are reported only on min-max normalised prices, so economic accuracy (CNY/t) is unknown.",
+  "Reviewer: table inconsistencies - VECM grade A RMSE (0.1795) exceeds its RRMSE (0.0736), suggesting swapped columns; in Table 4, GRNN grade B RMSE (0.0534) is below its MAE (0.0744), which is impossible; MFA-GRDN grade B RRMSE is printed as '1555'. Table 1 lists 14 factors but Table 2 lists 15 (adds Brent).",
+  "Reviewer: the 'VAR' benchmark is described with an RBF kernel and BoxConstraint/Epsilon hyperparameters, which are support-vector-regression settings, so the benchmark's exact identity is unclear.",
+  "Reviewer: the VSN/GRN design closely mirrors the Temporal Fusion Transformer (Lim et al. 2021, general background), which is not cited or used as a benchmark."
+ ],
+ "practical_takeaways": [
+  "For monthly commodity forecasting, gated recurrent models (GRU/LSTM) clearly beat ARIMA/VAR-type baselines in this study; adaptive factor weighting adds a further but smaller gain.",
+  "Track the seaborne benchmark (Australian coal), natural gas prices and import volumes when monitoring Chinese thermal coal prices.",
+  "Ask for an ablation without the target's own lag: it shows whether external drivers really add information.",
+  "Before adopting such a model, re-test it on a truly untouched period, report errors in price units and run a Diebold-Mariano/Giacomini-White test against a random walk.",
+  "Use learned factor weights as a monitoring dashboard (which drivers matter now), not as causal effects."
+ ],
+ "study_questions": [
+  {
+   "q": "What does the GLU gate inside the GRN do, and why is it useful with only 130 training months?",
+   "a": "It scales the non-linear branch between 0 and 1, so the block can fall back to an almost linear skip connection when extra complexity does not help. This reduces over-fitting on small data."
+  },
+  {
+   "q": "How does the VSN differ from selecting features once with a correlation threshold?",
+   "a": "It computes softmax weights for every factor at every time step inside the trained network, so importance can shift with market conditions. A correlation screen fixes the inputs once."
+  },
+  {
+   "q": "Why does ARIMA look good in a price chart yet score poorly on R²?",
+   "a": "It largely repeats last month's price, so its curve looks like the actual series shifted by one period. It misses every turning point, which shows up in RMSE and R²."
+  },
+  {
+   "q": "Why is the factor-only experiment (Table 4) stronger evidence than Table 3?",
+   "a": "Using the target's own lag gives every model a strong baseline. Removing it isolates how much predictive power comes from the external-factor weighting."
+  },
+  {
+   "q": "Name two reasons the reported 36% RMSE reduction might overstate real-world gains.",
+   "a": "Test data were used to decide when training was 'satisfactory', and there is no significance test on 57 points (plus normalised-scale errors and a single run)."
+  },
+  {
+   "q": "Natural gas gets a negative average weight for grade A. What economic story do the authors give?",
+   "a": "A periodic substitution effect: gas and coal compete in power generation, so their relationship with coal price varies in sign."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "MFA-GRDN",
+   "definition": "Multi-feature-aware gated residual deep network: the proposed GRN + VSN + GRNN model."
+  },
+  {
+   "term": "GRN",
+   "definition": "Gated residual network: a block with a GLU gate, residual connection and layer normalisation."
+  },
+  {
+   "term": "VSN",
+   "definition": "Variable selection network: produces softmax weights for each input factor."
+  },
+  {
+   "term": "GRNN",
+   "definition": "Gated recurrent neural network as used here: a GRU-type recurrent model (not the 'general regression neural network')."
+  },
+  {
+   "term": "GLU",
+   "definition": "Gated linear unit: sigmoid gate multiplied element-wise by a linear transformation."
+  },
+  {
+   "term": "ELU",
+   "definition": "Exponential linear unit activation: x if x ≥ 0, α(eˣ - 1) otherwise."
+  },
+  {
+   "term": "RRMSE",
+   "definition": "Relative RMSE: RMSE divided by the mean of actual values, in %."
+  },
+  {
+   "term": "FNN",
+   "definition": "Feed-forward neural network (no memory)."
+  },
+  {
+   "term": "VECM",
+   "definition": "Vector error correction model for cointegrated series."
+  },
+  {
+   "term": "PMI / PPI / CPI",
+   "definition": "Purchasing Managers' Index / Producer Price Index / Consumer Price Index."
+  },
+  {
+   "term": "FOB",
+   "definition": "Free on board: the export price at the loading port, before freight."
+  }
+ ],
+ "related_in_collection": [
+  {
+   "file": "Giacomini_2006_TestsofConditionalPredictive.pdf",
+   "relation": "Supplies the formal test (equal predictive ability, including nested and estimated-model comparisons) that this paper's RMSE/R² comparison lacks."
+  },
+  {
+   "file": "Gozali_2026_EconometricModelGoldUsingML.pdf",
+   "relation": "Parallel study: commodity (gold) price prediction from macro and commodity drivers with ML and SHAP; contrasts small annual regression with monthly deep learning."
+  },
+  {
+   "file": "Oikonomou_2025_shorttermForecastingBaseMetals.pdf",
+   "relation": "Also in Mineral Economics: short-term forecasting of commodity (base-metal) prices; a natural comparison for forecasting design."
+  },
+  {
+   "file": "Jin_Xu_2024_CausalityOfTenMajorSteels.pdf",
+   "relation": "Chinese steel price dynamics using VECM + DAG causal discovery. Steel output is a coal-demand driver here, and Luo cites the same Xu-group VECM/DAG tradition as background for factor relationships."
+  },
+  {
+   "file": "Nair_2026_ExplainableCausalDL.pdf",
+   "relation": "Combines deep learning (LSTM) with causal inference (double ML) for explainability - a causal alternative to the correlational VSN/SHAP importance used here."
+  }
+ ]
+}
